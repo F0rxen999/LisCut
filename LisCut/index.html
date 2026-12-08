@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>LisCut</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fox" viewBox="0 0 64 64">
+    <path fill="#f28a34" d="M6 6c9 2 16 7 20 13a30 30 0 0 1 12 0C42 13 49 8 58 6c3 11 2 20-2 27L34 57a3 3 0 0 1-4 0L8 33C4 26 3 17 6 6z"/>
+    <path fill="#fff3e2" d="M8 33c8-1 15 3 20 11l4 13.8a3 3 0 0 1-2-.8zM56 33c-8-1-15 3-20 11l-4 13.8a3 3 0 0 0 2-.8z"/>
+    <path fill="#211d29" d="M11 12c5 2 9 5 11 9-4 1-7 3-9 6-2-5-3-10-2-15zM53 12c-5 2-9 5-11 9 4 1 7 3 9 6 2-5 3-10 2-15zM27.5 52.5h9L34 57a3 3 0 0 1-4 0z"/>
+    <path stroke="#211d29" stroke-width="3.4" stroke-linecap="round" d="M18.5 33.5l6 2.5M45.5 33.5l-6 2.5"/>
+  </symbol>
+  <symbol id="gear" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M3 6h6M13.5 6H17M3 14h3.5M11 14h6"/><circle cx="11.2" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8.8" cy="14" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="play" viewBox="0 0 16 16"><path fill="currentColor" d="M4 2.6v10.8c0 .7.8 1.2 1.4.8l8-5.4c.6-.4.6-1.2 0-1.6l-8-5.4c-.6-.4-1.4 0-1.4.8z"/></symbol>
+  <symbol id="stop" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+  <symbol id="x" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="star" viewBox="0 0 16 16"><path d="M8 1.8l1.9 4 4.300.5-3.200 3 .9 4.300L8 11.400l-3.900 2.200.9-4.300-3.200-3 4.300-.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header>
+  <svg class="logo"><use href="#fox"/></svg>
+  <h1>LisCut</h1>
+  <nav id="tabs" role="tablist"><button role="tab" data-tab="cut">Cenzura</button><button role="tab" data-tab="cap">Napisy</button></nav>
+  <button id="bSet" class="icon" title="Ustawienia" aria-label="Ustawienia"><svg><use href="#gear"/></svg></button>
+</header>
+
+<section id="source">
+  <div class="seg" id="kind" role="radiogroup" aria-label="Rodzaj filmu" hidden>
+    <button role="radio" data-kind="short">Krótki film</button>
+    <button role="radio" data-kind="long">Długi film</button>
+  </div>
+  <div class="seg" id="mode" role="radiogroup" aria-label="Zakres">
+    <button role="radio" data-mode="io">In–Out</button>
+    <button role="radio" data-mode="sel">Zaznaczone klipy</button>
+    <button role="radio" data-mode="all">Cała sekwencja</button>
+  </div>
+  <div id="tracks"></div>
+  <div class="go">
+    <p id="range"></p>
+    <button id="bGo" class="primary">Analizuj</button>
+  </div>
+</section>
+
+<div id="note" hidden role="status"><p></p><div class="acts"></div><button class="icon" aria-label="Zamknij"><svg><use href="#x"/></svg></button></div>
+
+<main id="main"></main>
+<main id="caps" hidden></main>
+
+<section id="insp" hidden aria-label="Wybrane słowo"></section>
+
+<footer id="foot" hidden>
+  <button id="bPlay" class="ghost"><svg><use href="#play"/></svg><span>Odsłuch</span></button>
+  <span id="clock"></span>
+  <button id="bUndo" class="ghost">Cofnij</button>
+  <button id="bApply" class="primary"></button>
+</footer>
+
+<footer id="cfoot" hidden>
+  <button id="cPlay" class="ghost"><svg><use href="#play"/></svg><span>Odtwórz</span></button>
+  <span id="cClock"></span>
+  <button id="cMore" class="ghost" title="Inne sposoby zapisu">Więcej</button>
+  <button id="cAdd" class="primary">Dodaj na oś czasu</button>
+</footer>
+
+<div id="sheet" hidden></div>
+
+<script src="js/core.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/captions.js"></script>
+<script src="js/styles.js"></script>
+<script src="js/player.js"></script>
+<script src="js/app.js"></script>
+<script src="js/napisy.js"></script>
+</body>
+</html>
