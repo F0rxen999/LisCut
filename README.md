@@ -2,7 +2,7 @@
 
 LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowane napisy i wstawia watermark. Działa po polsku, angielsku i niemiecku, na Twoim komputerze.
 
-**[Pobierz najnowszą wersję](https://github.com/F0rxen999/LisCut/releases/latest)**
+**[Pobierz LisCut 1.1 na Windows](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1-Setup.exe)**, albo [paczkę ZIP](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.zip). Co nowego: [lista zmian](ZMIANY.md).
 
 ![Panel LisCut: menu startowe, auto cenzura, watermark i style napisów](zrzuty/panel.png)
 
@@ -33,12 +33,12 @@ LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowan
 
 ![Instalator LisCut](zrzuty/instalator.png)
 
-1. Pobierz `LisCut-1.1-Setup.exe` z [najnowszego wydania](https://github.com/F0rxen999/LisCut/releases/latest) i uruchom.
+1. Pobierz [`LisCut-1.1-Setup.exe`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1-Setup.exe) i uruchom.
 2. Jeśli Windows ostrzeże o nieznanym wydawcy, wybierz „Więcej informacji”, potem „Uruchom mimo to”. Plik nie ma płatnego podpisu.
 3. Zamknij Premiere Pro, gdy instalator o to poprosi.
 4. Otwórz Premiere i wybierz **Window > Extensions > LisCut**.
 
-Bez instalatora: pobierz `LisCut-1.1.zip`, rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
+Bez instalatora: pobierz [`LisCut-1.1.zip`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.zip), rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
 
 Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
 
