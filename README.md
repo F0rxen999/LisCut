@@ -1,13 +1,16 @@
 # LisCut by Lisek & Claude
 
-LisCut to panel do Premiere Pro, który sam wycisza przekleństwa i robi animowane napisy po polsku. 179 stylów, szybka edycja i praca bez internetu.
+LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowane napisy i wstawia watermark. Działa po polsku, angielsku i niemiecku, na Twoim komputerze.
 
-![Panel LisCut: wybór rodzaju filmu, poprawianie tekstu i biblioteka stylów](zrzuty/panel.png)
+**[Pobierz najnowszą wersję](https://github.com/F0rxen999/LisCut/releases/latest)**
+
+![Panel LisCut: menu startowe, auto cenzura, watermark i style napisów](zrzuty/panel.png)
 
 ## Co potrafi
 
-**Cenzura**
+**Auto cenzura**
 - Spisuje wybrany fragment osi czasu i sam znajduje przekleństwa.
+- Ścieżki do ocenzurowania wybierasz na rysunku osi czasu.
 - Wycisza tylko środek słowa, więc słychać początek i koniec.
 - Pokazuje całą transkrypcję. Kliknięcie słowa wykreśla je albo przywraca.
 - Zmienia wyłącznie głośność klipów, niczego nie tnie. Wszystko można cofnąć.
@@ -19,14 +22,23 @@ LisCut to panel do Premiere Pro, który sam wycisza przekleństwa i robi animowa
 - Cenzura w tekście, np. `k***a`.
 - Zapis jako klip z przezroczystym tłem, zwykłe napisy Premiere albo plik SRT.
 
+**Watermark**
+- Gotowe miejsca: rogi i środek na dole. Możesz też przeciągnąć logo myszką.
+- Odstęp od krawędzi ustawiasz w pikselach, a ścieżkę wybierasz z listy.
+- Może dodawać się sam razem z wyciszeniem i napisami.
+
 ![Przykładowe style napisów](zrzuty/style.png)
 
 ## Instalacja na Windows
 
-1. Kliknij **Code > Download ZIP** i rozpakuj całe archiwum.
-2. Zamknij Premiere Pro.
-3. Uruchom `Zainstaluj-Windows.bat`. Jeśli Windows ostrzeże o nieznanym wydawcy, wybierz „Więcej informacji”, potem „Uruchom mimo to”.
+![Instalator LisCut](zrzuty/instalator.png)
+
+1. Pobierz `LisCut-1.1-Setup.exe` z [najnowszego wydania](https://github.com/F0rxen999/LisCut/releases/latest) i uruchom.
+2. Jeśli Windows ostrzeże o nieznanym wydawcy, wybierz „Więcej informacji”, potem „Uruchom mimo to”. Plik nie ma płatnego podpisu.
+3. Zamknij Premiere Pro, gdy instalator o to poprosi.
 4. Otwórz Premiere i wybierz **Window > Extensions > LisCut**.
+
+Bez instalatora: pobierz `LisCut-1.1.zip`, rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
 
 Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
 
@@ -34,14 +46,14 @@ Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premier
 
 Wersja na Maca nie była jeszcze testowana.
 
-1. Rozpakuj archiwum i w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
+1. Pobierz i rozpakuj `LisCut-1.1.zip`, a potem w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
 2. Do transkrypcji na komputerze zainstaluj Whisper: `brew install whisper-cpp`.
 
 ## Wymagania
 
 - Premiere Pro 2022 lub nowszy.
 - Internet przy pierwszym uruchomieniu: panel pobiera model mowy (około 580 MB) i program do renderowania napisów (około 22 MB).
-- Karta NVIDIA nie jest konieczna, ale może przyspieszyć transkrypcję. Wymaga dodatkowego pobrania.
+- Karta graficzna nie jest konieczna, ale mocno przyspiesza transkrypcję. Działa NVIDIA, AMD i Intel Arc. Panel pobierze wtedy dodatkowe 33 MB.
 
 ## Prywatność
 
@@ -49,6 +61,14 @@ Domyślnie mowa jest spisywana na Twoim komputerze i nagranie nigdzie nie trafia
 
 Dokładny opis obsługi jest w pliku [INSTRUKCJA.txt](INSTRUKCJA.txt).
 
+## Budowanie instalatora
+
+Źródła są w folderze `instalator`. Skrypt `buduj.sh` działa na Linuksie i wymaga pakietów `mono-mcs` i `zip` oraz pakietów Pythona `ziglang`, `cairosvg` i `pillow`:
+
+```
+bash instalator/buduj.sh LisCut LisCut-1.1-Setup.exe
+```
+
 ## Składniki
 
-[whisper.cpp](https://github.com/ggml-org/whisper.cpp) i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), czcionki na licencjach OFL i Apache 2.0 (teksty licencji w `LisCut/fonts`).
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp), [ggml](https://github.com/ggml-org/llama.cpp) i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), czcionki na licencjach OFL i Apache 2.0 (teksty licencji w `LisCut/fonts`).

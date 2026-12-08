@@ -19,8 +19,9 @@
      Każda reguła dzieli słowo na: to, co zostaje | to, co wyciszamy | to, co zostaje.
      Poziomy: 2 = mocne (domyślnie wyciszane), 1 = łagodne (opcjonalnie). */
 
-  var V = 'aąeęioóuy';
-  var RULES = [
+  var V = 'aąeęioóuyäöü';
+  var RULES = {};
+  RULES.pl = [
     // kurwa -> k[urw]a, wkurwiony -> wk[urwi]ony, skurwysyn -> sk[urwy]syn
     [2, 'kurwa', /^(.*?k)(ur(?:w|ew)(?:i(?=.)|y(?=s))?)(.*)$/],
     [2, 'kurwa', /^((?:w|za|na|pod)k)(urni)((?:on|a|ł|e).*)$/], // częste przesłyszenie: "wkurniony"
@@ -31,16 +32,16 @@
     // chuj -> ch[u]j, chujowy -> ch[ujo]wy; lista przedrostków chroni "podsłuchuje", "zakochuję"
     [2, 'chuj', /^((?:na|po|do|w|o|za|nie|ni|z|s|wy|roz|pod)?c?h)(uj(?:[oaeuęi](?=.)|[n](?=.))?)(.*)$/],
     [2, 'pizda', /^(.*?p)(i(?:zd|źdz|zdz|źd))(.*)$/],
-    [2, 'cipa', /^(c)(ip)(a|y|ę|ą|o|ie|ka|ki|kę|ką|ko|ce|ek|sko|ska|ulka|ulki)$/],
+    [2, 'cipa', /^(c)(ip)(a|y|ę|ą|o|ie|om|ami|ach|k.*|ce|ek|sk.*|ulk.*|cia|ci[ęąo])$/],
     [2, 'kutas', /^(k)(uta)(s.*)$/],
-    [2, 'fiut', /^(f)(iu)(t(?:a|y|ek|em|owi|ów|ku|ki)?|cie)$/],
-    [2, 'cwel', /^(c)(we)(l(?:a|e|u|em|owi|i|ów|ami)?)$/],
+    [2, 'fiut', /^(f)(iu)(t(?:a|y|e[kc].*|em|owi.*|ów|om|ami|ach|k.*)?|cie)$/],
+    [2, 'cwel', /^(c)(we)(l(?:a|e|o|u|em|owi|i|ów|om|ami|ach|uch.*|i[ćłlsm].*|on.*)?)$/],
     [2, 'dziwka', /^(dz)(iw(?:k|c|e))(.*)$/, /^dziw(k[aioęą]|ce|ek|kom|kami|kach|karz.*|karst.*)$/],
     [2, 'sukinsyn', /^(s)(ukin)(syn.*|kot.*)$/],
     [2, 'ruchać', /^((?:wy|po|prze|za|na|od|z)?r)(uch)(a.*)$/, /ruch(ać|am|asz|a|amy|acie|ają|aj|ał.*|ali.*|any|ana|ane|anie|ani|anko|anka)$/],
-    [2, 'dupa', /^((?:za|o|w)?d)(up)(.*)$/, /dup(a|y|ie|ę|ą|o|om|ami|sko|ska|ek|ku|ki|kiem|ka|kę|ko|cia|cię|ci|ny|na|ne|czy.*|erel.*|iasty|iasta)$/],
+    [2, 'dupa', /^((?:za|o|w)?d)(up)(.*)$/, /dup(a|y|ie|ę|ą|o|om|ami|sko|ska|ek|ku|ki|kiem|ka|kę|ko|cia|cię|ci|ny|na|ne|ach|czy.*|ecz[ek].*|encj.*|erel.*|iasty|iasta)$/],
     [2, 'gówno', /^((?:za)?g)([óo]w(?:n|ie))(.*)$/, /g(ówn|ówien|own[oaiu])/],
-    [2, 'srać', /^((?:ze|za|ob|o|na|wy|po|prze|u|do)?s)(ra)(.*)$/, /sra(ć|m|sz|my|cie|ją|j|ł.*|li.*|ny|na|ne|ni|nie|czk.*|ka|jąc.*)?$/],
+    [2, 'srać', /^((?:ze|za|ob|o|na|wy|po|prze|u|do)?s)(ra)(.*)$/, /sra(ć|m|sz|my|cie|ją|j|jcie|jmy|ł.*|li.*|ny|na|ne|ni|nie|czk.*|ka|jąc.*)?$/],
     [2, 'szczać', /^((?:ze|za|ob|na|wy|o)?szcz)(a)(ć|m|sz|ł|ła|łem|łam|ny|na|ne|li)$/],
     [2, 'fuck', /^(.*?f)(uc|ucki?)(k.*|ng.*)$/],
     [2, 'shit', /^((?:bull)?sh|sz)(i)(t(?:ty|s|e|em|u)?)$/],
@@ -65,6 +66,80 @@
     [1, 'burdel', /^(b)(urde)(l.*)$/]
   ];
 
+  /* English. Wyjątki w czwartym polu chronią zwykłe słowa: cocktail, class, Dickens, scrapbook. */
+  RULES.en = [
+    [2, 'fuck', /^(.*?f)(uck)((?:ing?|ed|er|up|off|face|head|wit|able|ery).*)$/],
+    [2, 'fuck', /^(.*?f)(uc)(k.*)$/],
+    [2, 'shit', /^((?:bull|horse|bat|dip|chicken|ape|dog)?sh)(i)(t.*)$/, /^(bull|horse|bat|dip|chicken|ape|dog)?shit(s|ty|tier|tiest|ting|ted|ter|head|heads|hole|holes|show|storm|post|posting|less|load|face|bag|faced)?$/],
+    [2, 'bitch', /^((?:son-of-a-)?b)(i)(tch.*)$/],
+    [2, 'asshole', /^(a)(ssho)(les?)$/],
+    [2, 'ass', /^((?:dumb|jack|bad|fat|smart|kick|lazy|hard|half)?-?a)(s)(s(?:es|hat|hats|wipe)?)$/, /^(dumb|jack|bad|fat|smart|kick|lazy|hard|half)?-?ass(es|hat|hats|wipe)?$/],
+    [2, 'arse', /^(a)(rs)(e(?:s|hole|holes)?)$/],
+    [2, 'cunt', /^(c)(un)(t(?:s|y|ing)?)$/],
+    [2, 'dick', /^(d)(ic)(k(?:s|head|heads|less)?)$/],
+    [2, 'cock', /^(c)(oc)(k(?:s|sucker|suckers|sucking)?)$/],
+    [2, 'pussy', /^(p)(uss)(y|ies)$/],
+    [2, 'whore', /^(wh)(or)(es?)$/],
+    [2, 'slut', /^(sl)(u)(t(?:s|ty)?)$/],
+    [2, 'bastard', /^(b)(asta)(rds?)$/],
+    [2, 'motherf', /^(m)(otherf)(.*)$/],
+    [2, 'nigga', /^(n)(igg)((?!ard).+)$/],
+    [2, 'faggot', /^(f)(agg?o)(ts?)$/],
+    [2, 'prick', /^(pr)(ic)(ks?)$/],
+    [2, 'twat', /^(tw)(a)(ts?)$/],
+    [2, 'wank', /^(w)(an)(k(?:er|ers|ing|s|ed)?)$/],
+    [2, 'piss', /^(p)(is)(s)$/], [2, 'piss', /^(p)(iss)(ed|ing|es|er|y)$/],
+    [2, 'goddamn', /^(g)(odda)(mn.*|m.*)$/],
+    [2, 'douche', /^(d)(ou)(che.*)$/],
+    [2, 'tits', /^(t)(i)(ts|tties|tty)$/],
+    [1, 'damn', /^(d)(am)(n(?:ed|it)?)$/],
+    [1, 'crap', /^(cr)(a)(p(?:py|s)?)$/],
+    [1, 'hell', /^(h)(el)(l)$/],
+    [1, 'bloody', /^(bl)(ood)(y)$/],
+    [1, 'bollocks', /^(b)(olloc)(ks)$/],
+    [1, 'idiot', /^(i)(dio)(t(?:s|ic)?)$/],
+    [1, 'moron', /^(m)(oro)(n(?:s|ic)?)$/],
+    [1, 'retard', /^(r)(etar)(d(?:s|ed)?)$/],
+    [1, 'jerk', /^(j)(er)(ks?)$/],
+    [1, 'stupid', /^(st)(upi)(d)$/],
+    [1, 'wtf', /^(w)(t)(f)$/], [1, 'stfu', /^(s)(tf)(u)$/]
+  ];
+  RULES.de = [
+    [2, 'scheiße', /^(.*?sch)(ei(?:ß|ss))(e.*|$)/, /^(ver|be|an|ge|zu)?schei(ß|ss)(e|en|er|es|em|t|st|egal|erei|haufen|kerl|dreck|laden|tag|ding|typ|wetter)?$/],
+    [2, 'scheiß', /^(.*?sch)(ei)((?:ß|ss).*)$/, /^(ver|be|an|ge|zu)?schei(ß|ss)(t|st|egal|haufen|kerl|dreck|laden|tag|ding|typ|wetter)?$/],
+    [2, 'beschissen', /^((?:be|ge|ver|an|zu)+sch)(iss)(en.*)$/], [2, 'schiss', /^(sch)(i)(ss)$/],
+    [2, 'ficken', /^((?:ge|ver|ab|durch|rum)*f)(ick)((?:en|er|t|te|st|s|e|rig).*)$/, /^(ge|ver|ab|durch|rum)*fick(en|er|ern|ers|t|te|ter|tes|ten|tem|st|s|e|rig)$/], [2, 'fick', /^(f)(ic)(k)$/],
+    [2, 'arschloch', /^(a)(rschlo)(ch.*)$/], [2, 'arschloch', /^(a)(rschlö)(cher.*)$/],
+    [2, 'arsch', /^((?:ver|fett|klug|lahm)?a)(rs)(ch(?:t|en|e|st|geige|geigen|backe|backen|gesicht|kriecher|karte)?)$/], [2, 'ärsche', /^(ä)(rs)(chen?)$/],
+    [2, 'hurensohn', /^(h)(uren)(s.*)$/], [2, 'hure', /^(h)(ur)(en?)$/],
+    [2, 'fotze', /^(f)(otz)(en?)$/],
+    [2, 'wichser', /^((?:ge|ver|ab)?w)(ichs)(er.*|en|t|te)$/], [2, 'wichse', /^(w)(ich)(se?)$/],
+    [2, 'schlampe', /^(schl)(amp)(en?)$/],
+    [2, 'nutte', /^(n)(utt)(en?)$/], [2, 'nuttensohn', /^(n)(utten)(.+)$/],
+    [2, 'missgeburt', /^(m)(i(?:ss|ß)gebu)(rt(?:en)?)$/],
+    [2, 'pissen', /^((?:ver|an|ge|be)*p)(i(?:ss|ß))(e|en|er|t|te|ten|ter|st)$/], [2, 'piss', /^((?:ver)?p)(i)(ss|ß)$/],
+    [2, 'kacke', /^((?:ver|ge|be|ab)*k)(ack)(e|en|t|te|st|er)$/], [2, 'kack', /^(k)(ac)(k)$/],
+    [2, 'schwuchtel', /^(schw)(uch)(teln?)$/],
+    [2, 'kanake', /^(k)(ana)(ken?)$/],
+    [2, 'titten', /^(t)(itt)(en?)$/],
+    [2, 'drecksau', /^(dr)(ecks?s?)(au|äue|ack|äcke)$/],
+    [2, 'spast', /^(sp)(as)(t(?:i|is|en)?)$/],
+    [2, 'fuck', /^((?:ge|ver|ab)*f)(uck)(ing?|ed|er|t|en|te|up)$/], [2, 'fuck', /^(f)(uc)(k)$/], [2, 'motherfucker', /^(motherf)(uck)(er.*|ing)$/],
+    [2, 'shit', /^((?:bull)?sh)(i)(t(?:ty|s|storm)?)$/], [2, 'bitch', /^(b)(i)(tch(?:es)?)$/],
+    [1, 'verdammt', /^(verd)(amm)(t.*|nis)$/],
+    [1, 'mist', /^(m)(is)(t)$/], [1, 'miststück', /^(m)(iststü)(ck.*)$/],
+    [1, 'schwanz', /^(schw)(an)(z)$/],
+    [1, 'fresse', /^(fr)(ess)(e)$/],
+    [1, 'bastard', /^(b)(asta)(rde?n?)$/],
+    [1, 'idiot', /^((?:voll)?i)(dio)(t.*)$/],
+    [1, 'depp', /^(d)(ep)(p(?:en)?)$/],
+    [1, 'trottel', /^(tr)(ott)(eln?)$/],
+    [1, 'arschkalt', /^(a)(rschk)(alt.*)$/],
+    [1, 'verflucht', /^(verfl)(uch)(t.*)$/]
+  ];
+  C.LANGS = ['pl', 'en', 'de'];
+  C.lang = 'pl'; // język mowy, gdy nie podano innego
+
   function bools(a, b, c) {
     var m = [], i;
     for (i = 0; i < a; i++) m.push(false);
@@ -73,16 +148,24 @@
     return m;
   }
 
-  /** Zwraca {level, root, mask} albo null. */
-  C.detect = function (key) {
+  /** Zwraca {level, root, mask} albo null. Przeciągane "kuuurwa" rozpoznaje po skróceniu, a maskę rozciąga z powrotem. */
+  C.detect = function (key, lang) {
+    var d = detect(key, lang); if (d || !key || !/(.)\1\1|([aeiouyąęó])\2/.test(key)) return d;
+    var at = [], sh = '', i, c;
+    for (i = 0; i < key.length; i++) { c = key[i]; if (i && c === key[i - 1] && (V.indexOf(c) >= 0 || (c === key[i - 2]) || c === key[i + 1])) { at.push(sh.length - 1); continue; } at.push(sh.length); sh += c; }
+    if (sh === key || !(d = detect(sh, lang)) || d.level < 2) return null;
+    return { level: d.level, root: d.root, mask: at.map(function (k) { return d.mask[k]; }) };
+  };
+  function detect(key, lang) {
+    var rules = RULES[lang] || RULES[C.lang];
     if (!key) return null;
     // Model sam ocenzurował słowo: "k***a"
     if (/\p{L}\*+|\*+\p{L}/u.test(key)) {
       return { level: 2, root: key, mask: key.split('').map(function (c) { return c === '*'; }) };
     }
     if (key.length < 3) return null;
-    for (var i = 0; i < RULES.length; i++) {
-      var r = RULES[i];
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
       if (r[3] && !r[3].test(key)) continue;
       var m = r[2].exec(key);
       if (!m) continue;
@@ -93,7 +176,7 @@
     return null;
   };
 
-  var DI = ['dzi', 'ch', 'cz', 'sz', 'rz', 'dz', 'dź', 'dż'];
+  var DI = ['dzi', 'sch', 'ck', 'sh', 'th', 'ch', 'cz', 'sz', 'rz', 'dz', 'dź', 'dż'];
 
   /** Domyślna maska dla zwykłego słowa: zostaje początek (spółgłoski) i ostatnia litera. */
   C.defaultMask = function (key) {
@@ -108,13 +191,13 @@
   };
 
   /** Maska dla pojedynczego słowa lub całej frazy (spacje zawsze false). */
-  C.autoMask = function (text) {
+  C.autoMask = function (text, lang) {
     var out = [];
     var parts = text.split(' ');
-    var any = parts.some(function (p) { return C.detect(p); });
+    var any = parts.some(function (p) { return C.detect(p, lang); });
     parts.forEach(function (p, i) {
       if (i) out.push(false);
-      var d = C.detect(p);
+      var d = C.detect(p, lang);
       out = out.concat(d ? d.mask : any ? bools(p.length, 0, 0) : C.defaultMask(p));
     });
     return out;
@@ -153,14 +236,14 @@
    */
   C.scan = function (words, custom, opts) {
     var keys = words.map(function (w) { return C.key(w.text); });
-    var hits = keys.map(function (k) {
-      var d = C.detect(k);
+    var lang = opts && opts.lang, hits = keys.map(function (k) {
+      var d = C.detect(k, lang);
       if (!d || (d.level < 2 && !(opts && opts.mild))) return null;
       return { mask: d.mask, form: k, root: d.root, level: d.level, custom: null };
     });
     (custom || []).forEach(function (c) {
       var parts = c.text.split(' ');
-      var mask = c.mask ? C.parseMask(c.mask) : C.autoMask(c.text);
+      var mask = c.mask ? C.parseMask(c.mask) : C.autoMask(c.text, lang);
       for (var i = 0; i + parts.length <= keys.length; i++) {
         var ok = true;
         for (var j = 0; j < parts.length && ok; j++) ok = C.wordMatches(parts[j], keys[i + j], c.forms);
@@ -243,6 +326,7 @@
   C.ranges = function (word, mask, pad) {
     var t = C.letterTimes(word), out = [], n = mask.length, i = 0;
     pad = pad || 0;
+    if (n <= 4 && pad) pad += 0.04;   // w krótkim słowie wycinek jest malutki, więc drobna pomyłka czasu już odsłania całość
     while (i < n) {
       if (!mask[i]) { i++; continue; }
       var j = i;
@@ -282,8 +366,52 @@
     });
   };
   /** Obcina ciszę na początku słowa i wydłuża końcówkę, póki głos jeszcze brzmi. */
+  /** Głośność pasma mowy co 10 ms, w decybelach. Różnica sąsiednich próbek ścina bas z muzyki i przydźwięk. */
+  function loud(pcm, rate, from, to) {
+    var H = Math.round(rate * 0.01), a = Math.max(1, Math.round(from * rate)), n = Math.max(0, Math.floor((Math.min(pcm.length, to * rate) - a) / H)), o = new Float32Array(n), i, k, d, e;
+    for (i = 0; i < n; i++) { e = 0; for (k = a + i * H; k < a + (i + 1) * H; k++) { d = pcm[k] - 0.86 * pcm[k - 1]; e += d * d; } o[i] = 10 * Math.log10(e / H + 4); }
+    return o;
+  }
+  function pct(a, q) { var b = Array.prototype.slice.call(a).sort(function (x, y) { return x - y; }); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * q))] : 0; }
+  /** Tempo mówienia: ile sekund przypada na jednostkę długości głoski. Liczone z głosek w środku słów, bo tam nie ma pauz. */
+  function pace(words) {
+    var own = words.map(function (w) {
+      var key = C.key(w.text), wt = weights(key), p = 0, t = 0, u = 0;
+      (w.anchors || []).forEach(function (a, k) { var x = 0, i; for (i = 0; i < a.n; i++) x += wt[p + i] || 1; p += a.n; if (k && a.end > a.start) { t += a.end - a.start; u += x; } });
+      return u >= 1.5 ? t / u : 0;
+    }), all = pct(own.filter(Boolean), 0.5) || 0.075;
+    all = Math.max(0.05, Math.min(0.12, all));
+    return words.map(function (w, i) {
+      var l = own.slice(Math.max(0, i - 12), i + 13).filter(Boolean), m = l.length >= 4 ? pct(l, 0.5) : all;
+      return Math.max(0.045, Math.min(0.14, (m + all) / 2));
+    });
+  }
+  /**
+   * Początek słowa. Whisper dobrze zna koniec, ale pauzę sprzed słowa dolicza do jego początku.
+   * Idziemy więc od końca pierwszej głoski wstecz: tempo mówi, ile mogła trwać, a dźwięk, gdzie głos wyrasta ponad to, co słychać w pauzie.
+   */
+  function onset(pcm, rate, from, to, need) {
+    var lo = Math.max(from, to - need * 2.1 - 0.04), hi = to - Math.min(need * 0.55, (to - from) * 0.5), guess = Math.max(from, to - need * 1.2 - 0.02);
+    if (hi <= lo + 0.015) return from;
+    var e = loud(pcm, rate, from, to + 0.03), n = e.length, i, k, x;
+    if (n < 4) return guess;
+    var top = pct(e.subarray ? e.subarray(Math.max(0, n - Math.ceil(need * 100) - 3)) : e, 0.8), gap = Math.round((lo - from) * 100);
+    // tło: to, co gra w pauzie. Przy krótkiej pauzie najcichszy moment okolicy.
+    var floor = gap >= 12 ? pct(e.subarray(0, gap), 0.6) : pct(e, 0.08);
+    if (top - floor < 4) return guess;                       // głos ginie w tle, zostaje tempo
+    var thr = floor + Math.max(3, (top - floor) * 0.4), a = Math.round((lo - from) * 100), b = Math.min(n - 1, Math.round((hi - from) * 100)), best = -1, score = -1e9;
+    for (i = Math.max(0, a); i <= b; i++) {                  // najlepsza granica: przed nią cicho, za nią głośno, blisko spodziewanego miejsca
+      var l = 0, r = 0, nl = 0, nr = 0;
+      for (k = Math.max(0, i - 8); k < i; k++) { l += Math.min(1, Math.max(-1, (thr - e[k]) / 6)); nl++; }
+      for (k = i; k < Math.min(n, i + 8); k++) { r += Math.min(1, Math.max(-1, (e[k] - thr) / 6)); nr++; }
+      x = (nl ? l / nl : 0.3) + (nr ? r / nr : 0) - Math.pow((from + i / 100 - guess) / (need + 0.05), 2) * 0.5;
+      if (x > score) { score = x; best = i; }
+    }
+    if (best < 0 || score < 0.25) return guess;
+    return Math.max(from, from + best / 100 - 0.015);        // spółgłoska zaczyna się ciszej niż samogłoska
+  }
   C.refine = function (words, pcm, rate) {
-    var H = Math.round(rate * 0.01);
+    var H = Math.round(rate * 0.01), unit = pace(words);
     for (var i = 0; i < words.length; i++) {
       var w = words[i], a = w.anchors;
       var next = words[i + 1] ? words[i + 1].start : pcm.length / rate;
@@ -291,10 +419,18 @@
       for (p = w.start * rate; p < w.end * rate; p += H) peak = Math.max(peak, rms(pcm, p, p + H));
       if (peak < 60) continue;
       var thr = Math.max(30, peak * 0.06);
-      var firstEnd = a ? a[0].end : w.end;
-      var s = w.start, lim = w.start + (firstEnd - w.start) * 0.6;
-      while (s < lim && rms(pcm, s * rate, s * rate + H) < thr) s += 0.01;
-      if (s >= lim) s = w.start;
+      var wt = weights(C.key(w.text)), need = 0, q;
+      while (a && a.length > 1 && a[1].end - a[1].start < 0.35 * a[1].n * unit[i]) a.splice(0, 2, { n: a[0].n + a[1].n, start: a[0].start, end: a[1].end });
+      var n0 = a ? a[0].n : wt.length;
+      for (q = 0; q < n0; q++) need += (wt[q] || 1) * unit[i];
+      need = Math.max(0.06, need);
+      var firstEnd = a ? a[0].end : w.end, s = w.start;
+      if (firstEnd - w.start > need * 1.45 + 0.03) s = onset(pcm, rate, w.start, firstEnd, need);
+      else {
+        var lim = w.start + (firstEnd - w.start) * 0.6;
+        while (s < lim && rms(pcm, s * rate, s * rate + H) < thr) s += 0.01;
+        if (s >= lim) s = w.start;
+      }
       if (w.end < next && (!a || w.loose)) {
         var e = w.end, stop = Math.min(next, w.end + 0.25);
         while (e < stop && rms(pcm, e * rate, e * rate + H) >= thr) e += 0.01;
@@ -316,19 +452,42 @@
   function letters(t) { return C.split(t).core.length; }
 
   /** whisper.cpp -ojf (z DTW lub bez). t_dtw to koniec tokenu w setnych sekundy. */
-  C.fromWhisperCpp = function (json) {
-    var words = [], prevEnd = 0;
+  /** Znaczniki DTW do niczego: wiele kolejnych głosek w tej samej chwili. Zdarza się na szumie i muzyce. */
+  function stuck(t) { var n = 0, i; for (i = 1; i < t.length; i++) if (t[i].t_dtw <= t[i - 1].t_dtw) n++; return t.length > 4 ? n > (t.length - 1) * 0.3 : t.length > 2 && n === t.length - 1; }
+  /** Długość tokenu w jednostkach głosek. Interpunkcja trwa tyle co nic. */
+  function heft(text) { var k = C.split(text).core.toLowerCase(), w, x = 0, i; if (!k) return 0.15; w = weights(k); for (i = 0; i < w.length; i++) x += w[i]; return x || 0.5; }
+  /**
+   * Koniec każdego tokenu. Gdy kilka dostało ten sam czas, pewny jest tylko ostatni z nich:
+   * wcześniejsze cofamy od niego w naturalnym tempie. Zapasowe czasy Whispera są o pół sekundy za wczesne, więc ich nie używamy.
+   */
+  function ends(toks, from, to) {
+    var n = toks.length, T = toks.map(function (t) { return t.t_dtw >= 0 ? t.t_dtw / 100 : -1; }), out = new Array(n), h = toks.map(function (t) { return heft(t.text); }), i, j, k, prev = from, sum, u, t;
+    for (i = 0; i < n; i = j) {
+      j = i + 1;
+      while (j < n && (T[j] < 0 || T[j] <= T[i] || T[i] < 0)) { if (T[i] < 0 && T[j] >= 0) { j++; break; } if (T[i] >= 0 && T[j] < 0) break; j++; }
+      t = T[j - 1] >= 0 ? T[j - 1] : T[i]; sum = 0; for (k = i; k < j; k++) sum += h[k];
+      if (t < 0) t = Math.min(Math.max(to, prev), prev + sum * 0.085);   // brak czasu do końca zdania
+      t = Math.max(t, prev); u = Math.min(0.085, (t - prev) / sum);
+      var e = t; for (k = j - 1; k >= i; k--) { out[k] = e; e -= h[k] * u; }
+      prev = t;
+    }
+    return out;
+  }
+  /** o: {dtw: false = nie ufaj znacznikom DTW, stat: tu trafi liczba zdań z niepewnymi czasami} */
+  C.fromWhisperCpp = function (json, o) {
+    var words = [], prevEnd = 0; o = o || {};
     (json.transcription || []).forEach(function (seg) {
       var toks = (seg.tokens || []).filter(function (t) { return !/^\[_|^<\|/.test(t.text); });
-      var dtw = toks.length > 0 && toks.every(function (t) { return t.t_dtw >= 0; });
-      var segStart = seg.offsets.from / 1000, cur = null, first = true;
-      if (dtw) prevEnd = toks[0].t_dtw_start >= 0 ? toks[0].t_dtw_start / 100 : Math.max(prevEnd, Math.min(segStart, toks[0].t_dtw / 100));
-      toks.forEach(function (t) {
+      var dtw = o.dtw !== false && toks.some(function (t) { return t.t_dtw >= 0; }), bad = dtw && stuck(toks);
+      if (o.stat) { o.stat.segments = (o.stat.segments || 0) + 1; if (bad) o.stat.fixed = (o.stat.fixed || 0) + 1; }
+      var segStart = seg.offsets.from / 1000, cur = null, first = true, E = null;
+      if (dtw) { var t1 = toks.filter(function (t) { return t.t_dtw >= 0; })[0].t_dtw / 100; prevEnd = toks[0].t_dtw_start >= 0 ? toks[0].t_dtw_start / 100 : Math.max(prevEnd, Math.min(segStart, t1)); E = ends(toks, prevEnd, seg.offsets.to / 1000); }
+      toks.forEach(function (t, ti) {
         var s, e;
-        if (dtw) { s = prevEnd; e = Math.max(s, t.t_dtw / 100); prevEnd = e; }
+        if (dtw) { s = prevEnd; e = Math.max(s, E[ti]); prevEnd = e; }
         else {
-          var o = t.offsets || seg.offsets;
-          s = o.from / 1000; e = o.to / 1000;
+          var o2 = t.offsets || seg.offsets;
+          s = o2.from / 1000; e = Math.max(s, o2.to / 1000); prevEnd = e;
         }
         var txt = t.text;
         if (first || /^\s/.test(txt) || !cur) {

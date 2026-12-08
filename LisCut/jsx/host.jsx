@@ -69,14 +69,16 @@ $.liscut = (function () {
     function isSel(c) { try { return !!c.isSelected(); } catch (e) { return false; } }
     function muted(tr) { try { return !!tr.isMuted(); } catch (e) { return false; } }
 
+    /* Gdy nic nie jest zaznaczone, nie ma po co pytac kazdego klipu z osobna (przy setkach klipow to widac) */
+    function nothingSelected(seq) { try { var s = seq.getSelection(); return s instanceof Array && s.length === 0; } catch (e) { return false; } }
     function info() {
-        var seq = seqOrFail(), io = inOut(seq), tracks = [], i, j, tr, c, sel = [], n, mus;
+        var seq = seqOrFail(), io = inOut(seq), tracks = [], i, j, tr, c, sel = [], n, mus, skip = nothingSelected(seq);
         for (i = 0; i < seq.audioTracks.numTracks; i++) {
             tr = seq.audioTracks[i]; n = 0; mus = tr.clips.numItems > 0;
-            for (j = 0; j < tr.clips.numItems; j++) {
+            for (j = 0; j < tr.clips.numItems && (mus || !skip); j++) {
                 c = tr.clips[j];
                 if (mus && !/\.mp3$/i.test(String(c.name))) mus = false;
-                if (isSel(c)) { n++; sel.push({ track: i, start: tk(c.start) / TPS, end: tk(c.end) / TPS }); }
+                if (!skip && isSel(c)) { n++; sel.push({ track: i, start: tk(c.start) / TPS, end: tk(c.end) / TPS }); }
             }
             tracks.push({ index: i, name: String(tr.name || ('A' + (i + 1))), clips: tr.clips.numItems, selected: n, muted: muted(tr), music: mus || /muz|music|sfx|efekt|beat|podk/i.test(String(tr.name)) });
         }
@@ -84,6 +86,28 @@ $.liscut = (function () {
             id: String(seq.sequenceID), name: String(seq.name), project: String(app.project.path || app.project.name),
             frame: Number(seq.timebase) / TPS, timebase: String(seq.timebase), width: Number(seq.frameSizeHorizontal), height: Number(seq.frameSizeVertical), io: io, tracks: tracks, selection: sel, app: String(app.path), version: String(app.version)
         };
+    }
+
+    /* Rysunek osi czasu dla panelu: gdzie na ktorej sciezce leza klipy. a.skip = wlasny watermark */
+    function lanes(a) {
+        var seq = seqOrFail(), tiny = contentEnd(seq) / 700, own = {}, i;
+        for (i = 0; a && a.skip && i < a.skip.length; i++) own[a.skip[i]] = 1;
+        function side(group, letter) {
+            var out = [], i, j, tr, c, l, s, e, p;
+            for (i = 0; i < group.numTracks; i++) {
+                tr = group[i]; l = [];
+                for (j = 0; j < tr.clips.numItems; j++) {
+                    c = tr.clips[j];
+                    if (a && a.skip && a.skip.length && own[String(c.nodeId)]) continue;
+                    s = tk(c.start) / TPS; e = tk(c.end) / TPS; p = l.length ? l[l.length - 1] : null;
+                    if (p && s - p[1] < tiny && e - p[0] < tiny * 3) p[1] = e; // drobnicy i tak nie widac
+                    else l.push([s, e]);
+                }
+                out.push({ index: i, name: String(tr.name || (letter + (i + 1))), muted: muted(tr), locked: locked(tr), clips: l });
+            }
+            return out;
+        }
+        return { audio: side(seq.audioTracks, 'A'), video: side(seq.videoTracks, 'V') };
     }
 
     function has(list, x) { for (var i = 0; i < list.length; i++) if (list[i] === x) return true; return false; }
@@ -157,11 +181,11 @@ $.liscut = (function () {
     function near(a, b) { return Math.abs(a - b) <= 0.0005 + Math.abs(b) * 0.02; }
 
     /* Jeden fragment ciszy. Czas kluczy = czas materialu (inPoint + przesuniecie w klipie). */
-    function writeRegion(p, plan, st) {
+    function writeRegion(p, plan, st, ks) {
         var v1 = clean(p.getValueAtTime(T(plan.pre === null ? plan.a : plan.pre)));
         var v2 = clean(p.getValueAtTime(T(plan.post === null ? plan.b : plan.post)));
         if (st.isStatic) { v1 = st.level; v2 = st.level; }
-        var lo = plan.pre === null ? plan.a : plan.pre, hi = plan.post === null ? plan.b : plan.post, ks = keysOf(p), i, t;
+        var lo = plan.pre === null ? plan.a : plan.pre, hi = plan.post === null ? plan.b : plan.post, i, t;
         // w klipie bez animacji jedyny obcy klucz to ten, ktory Premiere dodaje samo przy jej wlaczeniu
         if (st.isStatic) { for (i = 0; i < ks.length; i++) if (ks[i] > lo && ks[i] < hi) p.removeKey(T(ks[i])); }
         else for (i = 0; i < ks.length; i++) if (ks[i] >= lo && ks[i] <= hi && !has(st.mine, ks[i])) {
@@ -176,14 +200,17 @@ $.liscut = (function () {
         return ok;
     }
     function dropNew(p, before) {
-        var ks = keysOf(p), i;
-        for (i = 0; i < ks.length; i++) if (!has(before, ks[i])) p.removeKey(T(ks[i]));
+        var ks = keysOf(p), i, left = [];
+        for (i = 0; i < ks.length; i++) if (!before['k' + ks[i]]) p.removeKey(T(ks[i])); else left.push(ks[i]);
+        return left;
     }
+    /* Slownik zamiast przeszukiwania listy: przy setkach wyciszen roznica jest ogromna */
+    function setOf(list) { var o = {}, i; for (i = 0; i < list.length; i++) o['k' + list[i]] = 1; return o; }
 
     /* a: {ranges:[{start,end}], fade, tracks, only:[{track,start,end}]|null} */
     function apply(a) {
         var seq = seqOrFail(), fr = Number(seq.timebase), fade = a.fade * TPS, i, j, r, tr, c, p, out = { clips: [], done: 0, speed: [], locked: [], failed: [], snapped: 0 };
-        var cs, ce, off, st, stateBefore, plan, s, e, hit, covered = {}, o, inSel, mid, changed, lk, f2, nRem, back;
+        var cs, ce, off, st, stateBefore, plan, s, e, hit, covered = {}, o, inSel, mid, changed, lk, f2, nRem, back, ks, mineSet;
         for (i = 0; i < seq.audioTracks.numTracks; i++) {
             if (!has(a.tracks, i)) continue;
             tr = seq.audioTracks[i]; lk = false;
@@ -196,6 +223,7 @@ $.liscut = (function () {
                     if (!inSel) continue;
                 }
                 for (r = 0; r < a.ranges.length; r++) {
+                    if (a.ranges[r].start * TPS >= ce) break; // miejsca sa po kolei
                     s = Math.max(cs, a.ranges[r].start * TPS); e = Math.min(ce, a.ranges[r].end * TPS);
                     if (e - s < TPS * 0.004) continue;
                     if (!st) {
@@ -206,27 +234,28 @@ $.liscut = (function () {
                         st = { node: String(c.nodeId), track: i, name: String(c.name), isStatic: !p.isTimeVarying(), level: 0, mine: [], removed: [] };
                         off = tk(c.inPoint) - cs;
                         if (st.isStatic) { st.level = clean(p.getValue()); p.setTimeVarying(true); }
+                        ks = keysOf(p); mineSet = {};
                     }
                     plan = { a: Math.round(s + off), b: Math.round(e + off) };
                     plan.pre = s - fade > cs && plan.a - fade >= 0 ? Math.round(plan.a - fade) : null;
                     plan.post = e + fade < ce ? Math.round(plan.b + fade) : null;
-                    stateBefore = st.isStatic ? st.mine.slice(0) : keysOf(p);
+                    stateBefore = st.isStatic ? setOf(st.mine) : setOf(ks);
                     hit = false; nRem = st.removed.length;
-                    try { hit = writeRegion(p, plan, st); } catch (e1) { hit = false; }
+                    try { hit = writeRegion(p, plan, st, ks); } catch (e1) { hit = false; }
                     if (!hit) {
                         // klucze zaokraglone do klatek: powtorz z zapasem pelnych klatek
-                        dropNew(p, stateBefore);
+                        ks = dropNew(p, stateBefore);
                         f2 = { a: Math.max(cs, Math.floor(s / fr) * fr), b: Math.min(ce, Math.ceil(e / fr) * fr) };
                         plan = { a: f2.a + off, b: f2.b + off, pre: f2.a - fr >= cs ? f2.a - fr + off : null, post: f2.b + fr <= ce ? f2.b + fr + off : null };
-                        try { hit = writeRegion(p, plan, st); } catch (e2) { hit = false; }
+                        try { hit = writeRegion(p, plan, st, ks); } catch (e2) { hit = false; }
                         if (hit) out.snapped++;
                         else {
                             dropNew(p, stateBefore);
                             while (st.removed.length > nRem) { back = st.removed.pop(); setKey(p, Number(back.t), back.v); }
                         }
                     }
-                    mid = keysOf(p);
-                    for (o = 0; o < mid.length; o++) if (!has(stateBefore, mid[o]) && !has(st.mine, mid[o])) st.mine.push(mid[o]);
+                    mid = ks = keysOf(p);
+                    for (o = 0; o < mid.length; o++) if (!stateBefore['k' + mid[o]] && !mineSet['k' + mid[o]]) { st.mine.push(mid[o]); mineSet['k' + mid[o]] = 1; }
                     if (hit) covered[r] = 1; else out.failed.push(String(c.name));
                 }
                 if (st) {
@@ -244,11 +273,13 @@ $.liscut = (function () {
     }
 
     function undo(list) {
-        var seq = seqOrFail(), i, j, k, c, p, st, ks, mine, left, restored = 0, missing = 0, found;
+        var seq = seqOrFail(), i, j, k, c, p, st, ks, mine, left, restored = 0, missing = 0, found, want = {}, at = {};
+        // jedno przejscie po osi czasu zamiast osobnego szukania kazdego klipu
+        for (k = 0; k < list.length; k++) want[list[k].node] = 1;
+        for (i = 0; list.length && i < seq.audioTracks.numTracks; i++)
+            for (j = 0; j < seq.audioTracks[i].clips.numItems; j++) { c = seq.audioTracks[i].clips[j]; k = String(c.nodeId); if (want[k] && !at[k]) at[k] = c; }
         for (k = 0; k < list.length; k++) {
-            st = list[k]; found = null;
-            for (i = 0; i < seq.audioTracks.numTracks && !found; i++)
-                for (j = 0; j < seq.audioTracks[i].clips.numItems; j++) if (String(seq.audioTracks[i].clips[j].nodeId) === st.node) { found = seq.audioTracks[i].clips[j]; break; }
+            st = list[k]; found = at[st.node] || null;
             p = found ? levelOf(found) : null;
             if (!p) { missing++; continue; }
             mine = {}; for (j = 0; j < st.mine.length; j++) mine[st.mine[j]] = 1;
@@ -279,13 +310,16 @@ $.liscut = (function () {
         fail('IMPORT');
     }
     function locked(tr) { try { return !!tr.isLocked(); } catch (e) { return false; } }
+    function trackBusy(tr, s, e) {
+        var j, c;
+        for (j = 0; j < tr.clips.numItems; j++) { c = tr.clips[j]; if (tk(c.end) > s + 1000 && tk(c.start) < e - 1000) return true; }
+        return false;
+    }
     function freeTrack(seq, s, e) {
         // najnizsza sciezka, nad ktora w tym zakresie nic juz nie lezy
-        var i, j, c, busy, best = -1;
+        var i, best = -1;
         for (i = seq.videoTracks.numTracks - 1; i >= 0; i--) {
-            busy = false;
-            for (j = 0; j < seq.videoTracks[i].clips.numItems; j++) { c = seq.videoTracks[i].clips[j]; if (tk(c.end) > s + 1000 && tk(c.start) < e - 1000) { busy = true; break; } }
-            if (busy) break;
+            if (trackBusy(seq.videoTracks[i], s, e)) break;
             if (!locked(seq.videoTracks[i])) best = i;
         }
         return best;
@@ -295,20 +329,74 @@ $.liscut = (function () {
         for (i = 0; i < seq.videoTracks.numTracks; i++) for (j = 0; j < seq.videoTracks[i].clips.numItems; j++) if (String(seq.videoTracks[i].clips[j].nodeId) === node) return { clip: seq.videoTracks[i].clips[j], track: i };
         return null;
     }
+    /* Ta sama sciezka co poprzednio, jesli sie da. Inaczej wolna u gory albo nowa. */
+    function pickTrack(seq, s, e, prev) {
+        var tr;
+        if (prev >= 0 && !locked(seq.videoTracks[prev]) && !trackBusy(seq.videoTracks[prev], s, e)) return prev;
+        tr = freeTrack(seq, s, e);
+        if (tr >= 0) return tr;
+        return newTrack(seq);
+    }
+    function clipAt(tr, s, fr) { for (var i = 0; i < tr.clips.numItems; i++) if (Math.abs(tk(tr.clips[i].start) - s) < fr * 0.6) return tr.clips[i]; return null; }
+    function newTrack(seq) {
+        var n = seq.videoTracks.numTracks;
+        app.enableQE();
+        qe.project.getActiveSequence().addTracks(1, n, 0, 1, seq.audioTracks.numTracks, 0, 0);
+        if (seq.videoTracks.numTracks <= n) fail('TRACK');
+        return seq.videoTracks.numTracks - 1;
+    }
+    /* Nieruchomy obraz na caly zakres. a: {file, start, end, old: [nodeId], track: 'auto' | 'new' | numer} */
+    function placeStill(a) {
+        var seq = seqOrFail(), fr = Number(seq.timebase), s = Math.round(a.start * TPS / fr) * fr, e = Math.round(a.end * TPS / fr) * fr, prev = -1, i, f, tr, t, c, at, nodes = [], item, pickd = typeof a.track === 'number' && a.track < seq.videoTracks.numTracks, j, own = {};
+        if (pickd) { // najpierw sprawdz, potem ruszaj cokolwiek: cudzych klipow nie wolno nadpisac
+            t = seq.videoTracks[a.track];
+            if (locked(t)) fail('LOCKED');
+            for (i = 0; i < a.old.length; i++) own[a.old[i]] = 1;
+            for (j = 0; j < t.clips.numItems; j++) { c = t.clips[j]; if (tk(c.end) > s + 1000 && tk(c.start) < e - 1000 && !own[String(c.nodeId)]) fail('BUSY'); }
+        }
+        item = importOne(a.file);
+        for (i = 0; i < a.old.length; i++) { f = findVideo(seq, a.old[i]); if (f) { prev = f.track; f.clip.remove(false, false); } }
+        // dlugosc obrazu ustalamy przed wstawieniem, a potem jeszcze raz na klipie
+        try { item.setInPoint(0, 4); item.setOutPoint((e - s) / TPS, 4); } catch (e0) { }
+        if (pickd) tr = a.track;
+        else if (a.track === 'new') tr = prev === seq.videoTracks.numTracks - 1 && prev > 0 && !locked(seq.videoTracks[prev]) && !seq.videoTracks[prev].clips.numItems ? prev : newTrack(seq);
+        else tr = pickTrack(seq, s, e, prev);
+        t = seq.videoTracks[tr]; at = s;
+        while (at < e - fr * 0.5 && nodes.length < 400) {
+            t.overwriteClip(item, T(at));
+            c = clipAt(t, at, fr);
+            if (!c) fail('PLACE');
+            if (Math.abs(tk(c.end) - e) > fr * 0.5) { try { c.end = T(e); } catch (e1) { } c = clipAt(t, at, fr); }
+            nodes.push(String(c.nodeId));
+            if (tk(c.end) <= at) fail('PLACE');
+            at = tk(c.end); // gdy Premiere nie wydluzy obrazu, dokladamy kolejne kopie
+        }
+        return { nodes: nodes, track: tr + 1, start: s / TPS, end: at / TPS };
+    }
+    function removeClips(nodes) { var seq = seqOrFail(), n = 0, i, f; for (i = 0; i < nodes.length; i++) { f = findVideo(seq, nodes[i]); if (f) { f.clip.remove(false, false); n++; } } return n; }
+    function haveClips(nodes) { var seq = seqOrFail(), i; for (i = 0; i < nodes.length; i++) if (!findVideo(seq, nodes[i])) return false; return nodes.length > 0; }
+    /* Obrazy z panelu projektu */
+    function projectImages() {
+        var out = [], seen = {}, count = 0;
+        function walk(b, deep) {
+            var i, it, p;
+            for (i = 0; i < b.children.numItems && count < 6000; i++) {
+                it = b.children[i]; count++;
+                if (it.type === 2) { if (deep < 12) walk(it, deep + 1); continue; }
+                p = ''; try { p = String(it.getMediaPath()); } catch (e) { }
+                if (/\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(p) && !seen[p]) { seen[p] = 1; out.push({ name: String(it.name), path: p }); }
+            }
+        }
+        walk(app.project.rootItem, 0);
+        return out;
+    }
     /* a: {file, start, end, old: nodeId|null} */
     function placeCaptions(a) {
-        var seq = seqOrFail(), s = a.start * TPS, e = a.end * TPS, fr = Number(seq.timebase), old = a.old ? findVideo(seq, a.old) : null, item = importOne(a.file), tr, i, c, best = null, n;
+        var seq = seqOrFail(), s = a.start * TPS, e = a.end * TPS, fr = Number(seq.timebase), old = a.old ? findVideo(seq, a.old) : null, item = importOne(a.file), tr, i, c, best = null;
         try { var fi = item.getFootageInterpretation(); if (fi && fi.alphaUsage !== undefined && fi.alphaUsage !== 1) { fi.alphaUsage = 1; item.setFootageInterpretation(fi); } } catch (e0) { }
         s = Math.round(s / fr) * fr;
         if (old) old.clip.remove(false, false);
-        tr = freeTrack(seq, s, e);
-        if (tr < 0) {
-            n = seq.videoTracks.numTracks;
-            app.enableQE();
-            qe.project.getActiveSequence().addTracks(1, n, 0, 1, seq.audioTracks.numTracks, 0, 0);
-            if (seq.videoTracks.numTracks <= n) fail('TRACK');
-            tr = seq.videoTracks.numTracks - 1;
-        }
+        tr = pickTrack(seq, s, e, old ? old.track : -1);
         seq.videoTracks[tr].overwriteClip(item, T(s));
         for (i = 0; i < seq.videoTracks[tr].clips.numItems; i++) { c = seq.videoTracks[tr].clips[i]; if (Math.abs(tk(c.start) - s) < fr * 1.5) best = c; }
         if (!best) fail('PLACE');
@@ -322,15 +410,20 @@ $.liscut = (function () {
         if (ok === false) fail('NOCAPS');
         return true;
     }
-    /* Klatka z podgladu Premiere jako tlo. Sciezka bez rozszerzenia. */
-    function frame(out) {
-        var f = new File(out + '.png'); if (f.exists) f.remove();
+    /* Klatka z podgladu Premiere jako tlo. a: {out: sciezka bez rozszerzenia, hide: [nodeId]} */
+    function frame(a) {
+        var f = new File(a.out + '.png'), seq = seqOrFail(), off = [], i, v, q;
+        if (f.exists) f.remove();
         app.enableQE();
-        var q = qe.project.getActiveSequence();
-        q.exportFramePNG(q.CTI.timecode, out);
-        f = new File(out + '.png');
+        try {
+            // wlasne napisy i watermark chowamy, zeby nie bylo ich widac podwojnie
+            for (i = 0; i < a.hide.length; i++) { v = findVideo(seq, a.hide[i]); if (v && v.clip.disabled === false) { v.clip.disabled = true; off.push(v.clip); } }
+            q = qe.project.getActiveSequence();
+            q.exportFramePNG(q.CTI.timecode, a.out);
+        } finally { for (i = 0; i < off.length; i++) off[i].disabled = false; }
+        f = new File(a.out + '.png');
         if (f.exists) return f.fsName;
-        f = new File(out); return f.exists ? f.fsName : null;
+        f = new File(a.out); return f.exists ? f.fsName : null;
     }
 
     function seek(sec) { seqOrFail().setPlayerPosition(digits(sec * TPS)); return true; }
@@ -339,6 +432,7 @@ $.liscut = (function () {
         return f ? f.fsName : null;
     }
 
-    return { info: run(info), layout: run(layout), exportAudio: run(exportAudio), apply: run(apply), undo: run(undo), seek: run(seek), pick: run(pick),
-        placeCaptions: run(placeCaptions), removeCaptions: run(removeCaptions), nativeCaptions: run(nativeCaptions), frame: run(frame) };
+    return { info: run(info), lanes: run(lanes), layout: run(layout), exportAudio: run(exportAudio), apply: run(apply), undo: run(undo), seek: run(seek), pick: run(pick),
+        placeCaptions: run(placeCaptions), removeCaptions: run(removeCaptions), nativeCaptions: run(nativeCaptions), frame: run(frame),
+        placeStill: run(placeStill), removeClips: run(removeClips), haveClips: run(haveClips), projectImages: run(projectImages) };
 })();

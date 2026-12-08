@@ -36,13 +36,14 @@ function readHeader(fd) {
   throw new Error('Plik WAV nie zawiera dźwięku.');
 }
 
-function sampler(f) {
-  const k = f.bits / 8;
-  if (f.tag === 3 && f.bits === 32) return { k, get: (b, o) => b.readFloatLE(o) };
+/** Zwraca funkcję mieszającą n ramek do mono. Osobna pętla na format, bo to najgorętsze miejsce wczytywania. */
+function mixer(f) {
+  const ch = f.ch, al = f.align, g = 1 / ch;
+  if (f.tag === 3 && f.bits === 32) return (b, m) => { const v = new DataView(b.buffer, b.byteOffset, b.byteLength); for (let i = 0, p = 0; i < m.length; i++, p += al) { let x = 0; for (let c = 0, q = p; c < ch; c++, q += 4) x += v.getFloat32(q, true); m[i] = x * g; } };
   if (f.tag !== 1) throw new Error('Nieobsługiwany format WAV. Wybierz preset PCM.');
-  if (f.bits === 16) return { k, get: (b, o) => b.readInt16LE(o) / 32768 };
-  if (f.bits === 24) return { k, get: (b, o) => b.readIntLE(o, 3) / 8388608 };
-  if (f.bits === 32) return { k, get: (b, o) => b.readInt32LE(o) / 2147483648 };
+  if (f.bits === 16) return (b, m) => { for (let i = 0, p = 0; i < m.length; i++, p += al) { let x = 0; for (let c = 0, q = p; c < ch; c++, q += 2) x += (b[q] | b[q + 1] << 8) << 16 >> 16; m[i] = x * g / 32768; } };
+  if (f.bits === 24) return (b, m) => { for (let i = 0, p = 0; i < m.length; i++, p += al) { let x = 0; for (let c = 0, q = p; c < ch; c++, q += 3) x += (b[q] | b[q + 1] << 8 | b[q + 2] << 16) << 8 >> 8; m[i] = x * g / 8388608; } };
+  if (f.bits === 32) return (b, m) => { for (let i = 0, p = 0; i < m.length; i++, p += al) { let x = 0; for (let c = 0, q = p; c < ch; c++, q += 4) x += b[q] | b[q + 1] << 8 | b[q + 2] << 16 | b[q + 3] << 24; m[i] = x * g / 2147483648; } };
   throw new Error('Nieobsługiwana głębia bitowa WAV: ' + f.bits);
 }
 
@@ -50,7 +51,7 @@ function sampler(f) {
 async function load(file, onProgress) {
   const fd = fs.openSync(file, 'r');
   try {
-    const f = readHeader(fd), s = sampler(f);
+    const f = readHeader(fd), mix = mixer(f);
     const frames = Math.floor(f.len / f.align);
     const ratio = f.rate / RATE;
     const outN = Math.floor(frames / ratio);
@@ -74,20 +75,22 @@ async function load(file, onProgress) {
       const a = Math.max(0, Math.floor(o * ratio) - half), z = Math.min(frames, Math.ceil((o + n) * ratio) + half + 1);
       const raw = Buffer.alloc((z - a) * f.align);
       fs.readSync(fd, raw, 0, raw.length, f.pos + a * f.align);
-      const mono = new Float32Array(z - a);
-      for (let i = 0, p = 0; i < mono.length; i++, p += f.align) {
-        let v = 0;
-        for (let c = 0; c < f.ch; c++) v += s.get(raw, p + c * s.k);
-        mono[i] = v / f.ch;
-      }
+      const mono = new Float32Array(z - a), len = 2 * half, M = mono.length;
+      mix(raw, mono);
       for (let i = 0; i < n; i++) {
         const x = (o + i) * ratio;
         let b = Math.floor(x), ph = Math.round((x - b) * PH);
         if (ph === PH) { ph = 0; b++; }
         const t = tab[ph], st = b - half + 1 - a;
         let v = 0;
-        for (let j = 0; j < t.length; j++) { const q = st + j; if (q >= 0 && q < mono.length) v += mono[q] * t[j]; }
-        out[o + i] = Math.max(-32768, Math.min(32767, Math.round(v * 32767)));
+        if (st >= 0 && st + len <= M) { // środek nagrania: cztery sumy naraz, procesor liczy je równolegle
+          let v0 = 0, v1 = 0, v2 = 0, v3 = 0, q = st, j = 0;
+          for (; j + 3 < len; j += 4, q += 4) { v0 += mono[q] * t[j]; v1 += mono[q + 1] * t[j + 1]; v2 += mono[q + 2] * t[j + 2]; v3 += mono[q + 3] * t[j + 3]; }
+          for (; j < len; j++, q++) v0 += mono[q] * t[j];
+          v = v0 + v1 + v2 + v3;
+        } else for (let j = st < 0 ? -st : 0, e = st + len > M ? M - st : len; j < e; j++) v += mono[st + j] * t[j];
+        v = Math.round(v * 32767);
+        out[o + i] = v < -32768 ? -32768 : v > 32767 ? 32767 : v;
       }
       if (onProgress) onProgress((o + n) / outN);
       await new Promise(r => setTimeout(r, 0));

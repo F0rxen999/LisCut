@@ -7,12 +7,16 @@
 
   /* ================= Tekst: podział na napisy ================= */
 
-  var SHORTW = /^(a|i|o|u|w|z|na|do|za|po|od|ze|we|że|to|co|nie|jak|by|ale|lub|czy|dla|bo|się)$/i;
+  var SHORTS = {
+    en: /^(a|an|the|i|to|of|in|on|at|by|is|it|and|or|but|if|as|so|my|we|he|for|with|you|your|that)$/i,
+    de: /^(der|die|das|den|dem|des|ein|eine|einen|und|oder|aber|zu|in|im|an|am|auf|mit|von|vom|für|ich|du|er|es|ist|so|als|wie|dass|wenn|nicht)$/i,
+    pl: /^(a|i|o|u|w|z|na|do|za|po|od|ze|we|że|to|co|nie|jak|by|ale|lub|czy|dla|bo|się)$/i
+  };
   function bare(t) { return t.replace(/[^\p{L}\p{N}]/gu, ''); }
 
   /** Zwraca indeksy słów, od których zaczynają się kolejne napisy. */
   N.chunk = function (words, o) {
-    var br = [], i = 0, n = words.length;
+    var br = [], i = 0, n = words.length, SHORTW = SHORTS[o.lang] || SHORTS.pl;
     while (i < n) {
       br.push(i);
       var j = i + 1, chars = words[i].text.length;
@@ -58,7 +62,7 @@
     var k1 = old.map(function (w) { return bare(w.text).toLowerCase(); }), k2 = nw.map(function (t) { return bare(t).toLowerCase(); });
     var L = [];
     for (i = m; i >= 0; i--) { L[i] = []; for (j = n; j >= 0; j--) L[i][j] = i === m || j === n ? 0 : k1[i] === k2[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]); }
-    var out = new Array(n); i = j = 0;
+    var out = new Array(n), x; i = j = 0;
     while (i < m && j < n) { if (k1[i] === k2[j]) { out[j] = Object.assign({}, old[i], { text: nw[j] }); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
     if (m) { start = old[0].start; end = old[m - 1].end; }
     for (j = 0; j < n;) {
@@ -68,9 +72,15 @@
       if (e - s < 0.06 * (j - a)) { // brak miejsca: pożycz od poprzedniego słowa
         if (a) { var p = out[a - 1], len = p.end - p.start; s = p.start + len / (j - a + 1); p.end = s; } e = Math.max(e, s + 0.06 * (j - a));
       }
-      var tot = 0, x; for (x = a; x < j; x++) tot += nw[x].length + 1;
-      for (x = a; x < j; x++) { var d = (e - s) * (nw[x].length + 1) / tot; out[x] = { text: nw[x], start: s, end: s + d }; s += d; tot -= nw[x].length + 1; e = e; }
+      var tot = 0; for (x = a; x < j; x++) tot += nw[x].length + 1;
+      for (x = a; x < j; x++) { var d = (e - s) * (nw[x].length + 1) / tot; out[x] = { text: nw[x], start: s, end: s + d }; s += d; tot -= nw[x].length + 1; }
     }
+    // gdy dopisane słowa nie mieszczą się między sąsiadami, przesuwamy dalsze, a całość zostaje w czasie napisu
+    for (x = 0; x < n; x++) {
+      if (x && out[x].start < out[x - 1].end) out[x].start = out[x - 1].end;
+      if (out[x].end < out[x].start + 0.03) out[x].end = out[x].start + 0.03;
+    }
+    if (m && out[n - 1].end > end + 1e-6) { var z = (end - start) / (out[n - 1].end - start); out.forEach(function (w) { w.start = start + (w.start - start) * z; w.end = start + (w.end - start) * z; }); }
     return out;
   };
 
@@ -235,7 +245,7 @@
     var id = cap.words.map(function (w) { return w.text + (w.hl ? '*' : ''); }).join(' ') + '|' + cap.i;
     var L = this.lay.get(id); if (L) return L;
     var st = this.style, pl = this.place, W = this.W, unit = Math.min(W, this.H) / 1080, px = st.size * pl.scale * unit, txt = cap.words.map(function (w) {
-      var t = pl.text ? pl.text(w) : w.text; return st.upper ? t.toLocaleUpperCase('pl') : t;
+      var t = pl.text ? pl.text(w) : w.text; return st.upper ? t.toLocaleUpperCase() : t;
     });
     var maxW = W * pl.maxW, tries = 0, ms, space, lines;
     for (;;) {

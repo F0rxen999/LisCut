@@ -1,0 +1,645 @@
+/* LisCut – słownik panelu: polski | angielski | niemiecki, po jednym wpisie w linii. */
+(function () {
+  'use strict';
+  var T = `
+LisCut|LisCut|LisCut
+Wróć do menu|Back to menu|Zurück zum Menü
+Watermark|Watermark|Wasserzeichen
+Ustawienia|Settings|Einstellungen
+Rodzaj filmu|Type of video|Art des Videos
+Krótki film|Short video|Kurzes Video
+Długi film|Long video|Langes Video
+Zakres|Range|Bereich
+In–Out|In–Out|In–Out
+Zaznaczone klipy|Selected clips|Ausgewählte Clips
+Cała sekwencja|Whole sequence|Ganze Sequenz
+Język mowy|Spoken language|Gesprochene Sprache
+Polski|Polish|Polnisch
+Angielski|English|Englisch
+Niemiecki|German|Deutsch
+Analizuj|Analyze|Analysieren
+Zamknij|Close|Schließen
+Wybrane słowo|Selected word|Ausgewähltes Wort
+Odsłuch|Listen|Anhören
+Cofnij|Undo|Rückgängig
+Odtwórz|Play|Abspielen
+Inne sposoby zapisu|Other ways to save|Andere Speicherarten
+Więcej|More|Mehr
+Dodaj na oś czasu|Add to timeline|Zur Timeline hinzufügen
+Otwórz sekwencję na osi czasu.|Open a sequence in the timeline.|Öffne eine Sequenz in der Timeline.
+Auto cenzura|Auto censor|Auto-Zensur
+Znajduje przekleństwa i wycisza środek słowa.|Finds swear words and mutes the middle of each one.|Findet Schimpfwörter und schaltet die Wortmitte stumm.
+Napisy|Captions|Untertitel
+Animowane napisy do krótkich i długich filmów.|Animated captions for short and long videos.|Animierte Untertitel für kurze und lange Videos.
+Wkrótce|Coming soon|Demnächst
+Tylko te ścieżki zostaną przeanalizowane i wyciszone|Only these tracks are analyzed and muted|Nur diese Spuren werden analysiert und stummgeschaltet
+Głos na ścieżkach|Voice on tracks|Stimme auf Spuren
+Wycisz środek przekleństwa, zostaw początek i koniec|Mute the middle of a swear word, keep the start and the end|Wortmitte stumm, Anfang und Ende bleiben
+Ustaw In i Out na osi czasu albo zaznacz klipy, potem kliknij Analizuj. Zobaczysz listę znalezionych słów i całą transkrypcję. Montaż zostaje nietknięty, zmienia się tylko głośność.|Set In and Out in the timeline or select clips, then click Analyze. You will see the words it found and the full transcript. Your edit stays untouched, only the volume changes.|Setze In und Out in der Timeline oder wähle Clips aus und klicke auf Analysieren. Du siehst die gefundenen Wörter und das ganze Transkript. Dein Schnitt bleibt unverändert, nur die Lautstärke ändert sich.
+Wróć|Back|Zurück
+Wybierz swoje logo|Choose your logo|Wähle dein Logo
+Najlepiej PNG z przezroczystym tłem. Trafi od razu w prawy górny róg i na środek na dole, a potem ustawisz je po swojemu.|A PNG with a transparent background works best. It goes straight to the top right corner and the bottom center, then you can move it wherever you like.|Am besten ein PNG mit transparentem Hintergrund. Es landet gleich oben rechts und unten in der Mitte, danach setzt du es, wohin du willst.
+Z komputera|From computer|Vom Computer
+Z projektu|From project|Aus dem Projekt
+Gotowe miejsca|Preset positions|Feste Positionen
+Lewy górny róg|Top left|Oben links
+Prawy górny róg|Top right|Oben rechts
+Środek na dole|Bottom center|Unten Mitte
+Dodaj własne miejsce|Add custom spot|Eigene Position
+Przeciągnij logo myszką. Róg ramki zmienia wielkość, strzałki przesuwają o 1 piksel.|Drag the logo with the mouse. The corner of the frame changes its size, arrow keys move it by 1 pixel.|Zieh das Logo mit der Maus. Die Ecke des Rahmens ändert die Größe, die Pfeiltasten verschieben um 1 Pixel.
+Wielkość|Size|Größe
+Widoczność|Opacity|Deckkraft
+Odstęp od krawędzi|Distance from edge|Abstand zum Rand
+Mniej|Less|Weniger
+Gdzie go wstawić|Where to place it|Wo einfügen
+Wybrany fragment|Selected range|Gewählter Bereich
+Dodawaj automatycznie|Add automatically|Automatisch hinzufügen
+Razem z wyciszeniem przekleństw i z napisami.|Together with muting and captions.|Zusammen mit dem Stummschalten und den Untertiteln.
+Usuń to logo|Remove this logo|Dieses Logo entfernen
+Zdejmij z osi czasu|Remove from timeline|Aus der Timeline entfernen
+Watermark dodany|Watermark added|Wasserzeichen hinzugefügt
+Zaktualizuj watermark|Update watermark|Wasserzeichen aktualisieren
+Obraz z projektu|Image from project|Bild aus dem Projekt
+W projekcie nie ma jeszcze obrazów. Zaimportuj logo do Premiere albo wybierz plik z komputera.|There are no images in the project yet. Import your logo into Premiere or choose a file from your computer.|Im Projekt gibt es noch keine Bilder. Importiere dein Logo in Premiere oder wähle eine Datei vom Computer.
+Watermark jest już na osi czasu.|The watermark is already in the timeline.|Das Wasserzeichen ist schon in der Timeline.
+Watermark zdjęty z osi czasu.|Watermark removed from the timeline.|Wasserzeichen aus der Timeline entfernt.
+Najpierw wybierz obraz.|Choose an image first.|Wähle zuerst ein Bild.
+Nie udało się wczytać obrazu watermarka.|The watermark image could not be loaded.|Das Wasserzeichenbild konnte nicht geladen werden.
+Ten obraz jest całkiem przezroczysty.|This image is completely transparent.|Dieses Bild ist komplett transparent.
+Ten format nie jest obsługiwany. Użyj PNG, JPG, WEBP, GIF, BMP albo SVG.|This format is not supported. Use PNG, JPG, WEBP, GIF, BMP or SVG.|Dieses Format wird nicht unterstützt. Nimm PNG, JPG, WEBP, GIF, BMP oder SVG.
+Premiere nie zaimportowało obrazu watermarka.|Premiere did not import the watermark image.|Premiere hat das Wasserzeichenbild nicht importiert.
+Premiere nie wstawiło watermarka. Obraz czeka w projekcie, w koszu LisCut.|Premiere did not place the watermark. The image is in your project, in the LisCut bin.|Premiere hat das Wasserzeichen nicht eingefügt. Das Bild liegt im Projekt in der Ablage LisCut.
+Przygotowuję transkrypcję|Preparing the transcription|Transkription wird vorbereitet
+Przerwij|Cancel|Abbrechen
+Pobieram dźwięk z osi czasu|Getting the audio from the timeline|Audio wird aus der Timeline geholt
+Premiere na chwilę się zatrzyma|Premiere will pause for a moment|Premiere hält kurz an
+Wczytuję dźwięk|Loading the audio|Audio wird geladen
+Słucham i spisuję|Listening and transcribing|Hört zu und schreibt mit
+Pobieram program do transkrypcji|Downloading the transcription engine|Transkriptionsprogramm wird geladen
+Pobieram model mowy|Downloading the speech model|Sprachmodell wird geladen
+Pobieram program do renderowania|Downloading the renderer|Renderprogramm wird geladen
+Przekleństwa|Swear words|Schimpfwörter
+nic do wyciszenia|nothing to mute|nichts stummzuschalten
+Dopisz swoje słowo lub zwrot|Add your own word or phrase|Eigenes Wort oder Ausdruck
+Dopisz słowo|Add a word|Wort hinzufügen
+Dodaj|Add|Hinzufügen
+Przejdź do kolejnego miejsca|Go to the next spot|Zur nächsten Stelle
+Kliknij litery, żeby zmienić, która część słowa ma zniknąć.|Click the letters to change which part of the word disappears.|Klicke auf die Buchstaben, um zu ändern, welcher Teil des Wortes verschwindet.
+Nie słychać tu przekleństw. Dopisz własne słowo albo kliknij je w transkrypcji.|No swear words here. Add your own word or click one in the transcript.|Hier gibt es keine Schimpfwörter. Füge ein eigenes Wort hinzu oder klicke eines im Transkript an.
+Transkrypcja|Transcript|Transkript
+kliknij słowo, żeby je wykreślić lub przywrócić|click a word to cross it out or bring it back|klicke ein Wort an, um es zu streichen oder zurückzuholen
+Odtwórz od tego miejsca|Play from here|Ab hier abspielen
+Wycisz|Mute|Stummschalten
+Wyciszone|Muted|Stummgeschaltet
+Zastosuj zmiany|Apply changes|Änderungen anwenden
+Analizuj ponownie|Analyze again|Erneut analysieren
+Posłuchaj|Listen|Anhören
+Wycisz całe słowo|Mute the whole word|Ganzes Wort stumm
+Pokaż na osi czasu|Show in timeline|In Timeline zeigen
+Przywróć automatyczne|Back to automatic|Zurück zu automatisch
+Zatrzymaj|Stop|Stopp
+Cofnięto. Głośność klipów jest taka jak przed wyciszeniem.|Undone. The clip volume is the same as before muting.|Rückgängig gemacht. Die Lautstärke ist wie vor dem Stummschalten.
+Wszystkie wyciszenia usunięte.|All mutes removed.|Alle Stummschaltungen entfernt.
+Kliknij, żeby zmienić|Click to change|Zum Ändern klicken
+z odmianą|all forms|alle Formen
+dokładnie tak|exact word|genau so
+z odmianą, nie pada|all forms, not heard here|alle Formen, kommt nicht vor
+dokładnie tak, nie pada|exact word, not heard here|genau so, kommt nicht vor
+Gotowe|Done|Fertig
+Język panelu|Panel language|Sprache des Panels
+Na tym komputerze|On this computer|Auf diesem Computer
+Za darmo i bez internetu. Nagranie nigdzie nie jest wysyłane.|Free and offline. Your recording is not sent anywhere.|Kostenlos und ohne Internet. Deine Aufnahme wird nirgendwohin gesendet.
+ElevenLabs|ElevenLabs|ElevenLabs
+Groq|Groq|Groq
+Podaje czas każdej litery, więc tnie najdokładniej. Płatne, wysyła dźwięk do ElevenLabs.|Gives the timing of every letter, so it cuts most precisely. Paid, sends the audio to ElevenLabs.|Liefert die Zeit jedes Buchstabens und schneidet am genauesten. Kostenpflichtig, sendet das Audio an ElevenLabs.
+Bardzo szybkie, z darmowym limitem. Wysyła dźwięk do Groq.|Very fast, with a free allowance. Sends the audio to Groq.|Sehr schnell, mit Gratiskontingent. Sendet das Audio an Groq.
+Model|Model|Modell
+Licz na karcie graficznej|Use the graphics card|Grafikkarte verwenden
+Dużo szybciej niż na procesorze. NVIDIA, AMD albo Intel.|Much faster than the CPU. NVIDIA, AMD or Intel.|Viel schneller als der Prozessor. NVIDIA, AMD oder Intel.
+Nowa obsługa karty graficznej|New graphics card support|Neue Grafikkarten-Unterstützung
+Mowę spisze karta zamiast procesora. Model, który już masz, zostaje. Trzeba jednorazowo pobrać|The card will transcribe instead of the CPU. The model you already have stays. One-time download:|Die Karte transkribiert statt des Prozessors. Dein vorhandenes Modell bleibt. Einmaliger Download:
+Ta karta może być wolniejsza od procesora.|This card may be slower than the CPU.|Diese Karte kann langsamer sein als der Prozessor.
+Licz zawsze na procesorze|Always use the CPU|Immer den Prozessor nutzen
+Którą ścieżkę ocenzurować|Which track to censor|Welche Spur zensieren
+Z której ścieżki spisać mowę|Which track to transcribe|Welche Spur transkribieren
+Kliknij, żeby włączyć lub wyłączyć ścieżkę. Dwuklik zostawia tylko ją.|Click to turn a track on or off. Double-click keeps only that one.|Klicken schaltet eine Spur ein oder aus. Doppelklick lässt nur diese aktiv.
+wyciszona|muted|stumm
+Ścieżka watermarka|Watermark track|Spur für das Wasserzeichen
+Automatycznie|Automatic|Automatisch
+pierwsza wolna nad filmem|first free one above the video|erste freie über dem Film
+Nowa ścieżka|New track|Neue Spur
+na samej górze|at the very top|ganz oben
+zablokowana|locked|gesperrt
+zajęta|in use|belegt
+wolna|free|frei
+zasłonią ją klipy wyżej|clips above will cover it|Clips darüber verdecken sie
+Na wybranej ścieżce już coś leży w tym fragmencie. Wybierz inną ścieżkę dla watermarka.|There is already something on the chosen track in this part. Choose another track for the watermark.|Auf der gewählten Spur liegt in diesem Abschnitt schon etwas. Wähle eine andere Spur für das Wasserzeichen.
+Wybrana ścieżka jest zablokowana. Odblokuj ją albo wybierz inną dla watermarka.|The chosen track is locked. Unlock it or choose another one for the watermark.|Die gewählte Spur ist gesperrt. Entsperre sie oder wähle eine andere für das Wasserzeichen.
+Zaznaczone ścieżki są inne niż przy analizie.|The selected tracks differ from the analysis.|Die gewählten Spuren sind andere als bei der Analyse.
+Wycisz na zaznaczonych|Mute on the selected ones|Auf den gewählten stummschalten
+Karta zaczęła liczyć, ale przerwała z błędem. Szczegóły są w dzienniku.|The card started but stopped with an error. Details are in the log.|Die Karte hat begonnen, aber mit einem Fehler abgebrochen. Details stehen im Protokoll.
+Karta źle zapisuje mowę, więc lepiej policzy procesor.|The card gets the speech wrong, so the CPU will do better.|Die Karte erkennt die Sprache falsch, der Prozessor ist besser.
+Składam film z napisami|Assembling the caption video|Untertitelvideo wird zusammengesetzt
+Sprawdź kartę|Check the card|Karte prüfen
+Pokaż dziennik|Show log|Protokoll zeigen
+Przycisk niżej pokaże, czy karta naprawdę liczy.|The button below shows whether the card really does the work.|Die Taste unten zeigt, ob die Karte wirklich rechnet.
+Sprawdzam kartę. Za pierwszym razem potrwa to dłużej.|Checking the card. The first time takes longer.|Karte wird geprüft. Beim ersten Mal dauert es länger.
+Pobieram obsługę karty graficznej|Downloading graphics card support|Grafikkarten-Unterstützung wird geladen
+Na karcie zabrakło wolnej pamięci. Zamknij inne programy używające karty albo wybierz lżejszy model.|The card ran out of free memory. Close other programs that use it or choose a lighter model.|Auf der Karte war zu wenig Speicher frei. Schließe andere Programme, die sie nutzen, oder wähle ein leichteres Modell.
+Sterownik karty przerwał obliczenia. Zaktualizuj go i spróbuj ponownie.|The card driver stopped the work. Update it and try again.|Der Kartentreiber hat die Berechnung abgebrochen. Aktualisiere ihn und versuche es erneut.
+Karta nie dała rady, liczy procesor|The card gave up, the CPU takes over|Karte hat aufgegeben, der Prozessor übernimmt
+Karta policzyła tylko część nagrania, resztę procesor.|The card did only part of the recording, the CPU did the rest.|Die Karte hat nur einen Teil berechnet, den Rest der Prozessor.
+Program nie widzi karty. Zaktualizuj sterownik karty graficznej i uruchom ponownie komputer.|The program cannot see the card. Update the graphics driver and restart the computer.|Das Programm erkennt die Karte nicht. Aktualisiere den Grafiktreiber und starte den Computer neu.
+Cenzura|Censoring|Zensur
+Wyciszaj też łagodne słowa|Also mute mild words|Auch milde Wörter stummschalten
+Na przykład kurde, cholera, debil, frajer.|For example damn, crap, hell, idiot.|Zum Beispiel Mist, verdammt, Idiot, Trottel.
+Zapas ciszy z każdej strony|Extra silence on each side|Zusätzliche Stille auf jeder Seite
+Zwiększ, jeśli wciąż słychać kawałek wyciętych liter.|Increase it if you can still hear part of the removed letters.|Erhöhe den Wert, wenn noch ein Stück der entfernten Buchstaben zu hören ist.
+Eksport dźwięku|Audio export|Audioexport
+Preset WAV dobierany automatycznie z Premiere.|The WAV preset is picked automatically from Premiere.|Die WAV-Vorgabe wird automatisch aus Premiere gewählt.
+Wskaż własny preset|Choose your own preset|Eigene Vorgabe wählen
+Wróć do automatycznego|Back to automatic|Zurück zu automatisch
+Wskaż preset|Choose preset|Vorgabe wählen
+Preset zapisany.|Preset saved.|Vorgabe gespeichert.
+Klucz API ElevenLabs|ElevenLabs API key|ElevenLabs-API-Schlüssel
+Klucz API Groq|Groq API key|Groq-API-Schlüssel
+Skąd go wziąć?|Where do I get it?|Wo bekomme ich ihn?
+Zapisuje się tylko na tym komputerze.|Saved only on this computer.|Wird nur auf diesem Computer gespeichert.
+Szybszy silnik transkrypcji|Faster transcription engine|Schnellere Transkription
+Pierwsze uruchomienie|First start|Erster Start
+Ta wersja spisuje mowę znacznie szybciej. Model, który już masz, zostaje. Trzeba jednorazowo pobrać|This version transcribes much faster. The model you already have stays. One-time download:|Diese Version transkribiert viel schneller. Dein vorhandenes Modell bleibt. Einmaliger Download:
+LisCut spisuje mowę na Twoim komputerze, bez wysyłania nagrań w sieć. Trzeba jednorazowo pobrać|LisCut transcribes speech on your computer, without sending recordings online. One-time download:|LisCut transkribiert auf deinem Computer, ohne Aufnahmen ins Netz zu senden. Einmaliger Download:
+Najszybciej. Bez tego liczy procesor.|Fastest option. Without it the CPU does the work.|Am schnellsten. Sonst rechnet der Prozessor.
+Pobierz i zacznij|Download and start|Laden und starten
+Wolę usługę online z kluczem API|I prefer an online service with an API key|Ich nehme lieber einen Onlinedienst mit API-Schlüssel
+Zrób napisy|Make captions|Untertitel erstellen
+Jaki film robisz?|What are you making?|Was für ein Video machst du?
+Shorts, Reels, TikTok. Po kilka dużych słów naraz.|Shorts, Reels, TikTok. A few big words at a time.|Shorts, Reels, TikTok. Wenige große Wörter auf einmal.
+Zwykły odcinek. Spokojne napisy na dole, do dwóch linijek.|A regular video. Calm captions at the bottom, up to two lines.|Ein normales Video. Ruhige Untertitel unten, bis zu zwei Zeilen.
+Napisy do krótkiego filmu|Captions for a short video|Untertitel für ein kurzes Video
+Napisy do długiego filmu|Captions for a long video|Untertitel für ein langes Video
+Wybierz fragment osi czasu i kliknij Zrób napisy. Zanim cokolwiek trafi do Premiere, poprawisz tekst i wybierzesz wygląd.|Choose a part of the timeline and click Make captions. You can fix the text and pick a look before anything goes into Premiere.|Wähle einen Teil der Timeline und klicke auf Untertitel erstellen. Du kannst Text und Aussehen anpassen, bevor etwas in Premiere landet.
+Zmień rodzaj filmu|Change the type of video|Art des Videos ändern
+Użyłem gotowej transkrypcji tego fragmentu.|Used the existing transcript of this range.|Das vorhandene Transkript dieses Bereichs wurde verwendet.
+Użyj klatki spod głowicy w Premiere jako tła podglądu|Use the frame under the Premiere playhead as the preview background|Bild unter dem Premiere-Abspielkopf als Hintergrund der Vorschau nehmen
+Klatka z Premiere|Frame from Premiere|Bild aus Premiere
+Nowe napisy|New captions|Neue Untertitel
+Tekst|Text|Text
+Styl|Style|Stil
+Dopasuj|Adjust|Anpassen
+Powiększ|Zoom in|Vergrößern
+Cały kadr|Full frame|Ganzes Bild
+Słów naraz|Words at a time|Wörter auf einmal
+Liter w napisie|Letters per caption|Zeichen pro Untertitel
+Interpunkcja|Punctuation|Satzzeichen
+Cenzura przekleństw|Censor swear words|Schimpfwörter zensieren
+Cenzura przekleństw w tekście|Censor swear words in the text|Schimpfwörter im Text zensieren
+Brak|None|Keine
+Zamień wszędzie słowo|Replace this word everywhere|Wort überall ersetzen
+Słowo do zamiany|Word to replace|Zu ersetzendes Wort
+na|with|durch
+Nowe słowo|New word|Neues Wort
+Zamień|Replace|Ersetzen
+Nie ma takiego słowa w napisach.|That word is not in the captions.|Dieses Wort kommt in den Untertiteln nicht vor.
+Odtwórz od tego napisu|Play from this caption|Ab diesem Untertitel abspielen
+Usuń napis|Delete caption|Untertitel löschen
+Enter dzieli napis w miejscu kursora. Backspace na początku łączy go z poprzednim.|Enter splits the caption at the cursor. Backspace at the start joins it with the previous one.|Enter teilt den Untertitel am Cursor. Rücktaste am Anfang verbindet ihn mit dem vorherigen.
+Wyróżnij|Highlight|Betonen
+Ocenzuruj|Censor|Zensieren
+Szukaj stylu|Search styles|Stil suchen
+Nie ma takiego stylu.|No such style.|Kein solcher Stil.
+Usuń styl|Delete style|Stil löschen
+Losuj|Surprise me|Zufall
+Ulubione|Favorites|Favoriten
+Ulubiony|Favorite|Favorit
+Moje|Mine|Meine
+Popularne|Popular|Beliebt
+Karaoke|Karaoke|Karaoke
+Pudełka|Boxes|Boxen
+3D|3D|3D
+Neon|Neon|Neon
+Gaming|Gaming|Gaming
+Komiks|Comic|Comic
+Retro|Retro|Retro
+Filmowe|Film|Film
+Czyste|Clean|Schlicht
+Eleganckie|Elegant|Elegant
+Odręczne|Handwritten|Handschrift
+Zabawne|Fun|Lustig
+Horror|Horror|Horror
+Technika|Tech|Technik
+Do długich|For long videos|Für lange Videos
+Wszystkie|All|Alle
+Zmień coś w zakładce Dopasuj i zapisz jako swój styl. Pojawi się tutaj.|Change something in Adjust and save it as your own style. It will show up here.|Ändere etwas unter Anpassen und speichere es als eigenen Stil. Er erscheint dann hier.
+Kliknij gwiazdkę przy stylu, żeby go tu dodać.|Click the star on a style to add it here.|Klicke auf den Stern bei einem Stil, um ihn hier abzulegen.
+Litery|Letters|Buchstaben
+Czcionka|Font|Schriftart
+Grubość|Weight|Stärke
+Cienka|Light|Dünn
+Zwykła|Regular|Normal
+Średnia|Medium|Mittel
+Półgruba|Semibold|Halbfett
+Gruba|Bold|Fett
+Bardzo gruba|Extra bold|Extrafett
+Najgrubsza|Black|Schwarz
+Rozmiar|Size|Größe
+Odstęp liter|Letter spacing|Zeichenabstand
+Pochylenie|Slant|Neigung
+Same wielkie litery|All caps|Nur Großbuchstaben
+Kolory|Colors|Farben
+Kolor|Color|Farbe
+Barwa|Hue|Farbton
+Nasycenie|Saturation|Sättigung
+Jasność|Lightness|Helligkeit
+Kod koloru|Color code|Farbcode
+przejście do|fade to|Verlauf zu
+Mówione słowo|Spoken word|Gesprochenes Wort
+Bez ruchu|No motion|Keine Bewegung
+Podskok skali|Scale pop|Aufspringen
+Skok|Jump|Sprung
+Uniesienie|Lift|Anheben
+Przechył|Tilt|Kippen
+Cios|Punch|Schlag
+Wstrząs|Jolt|Ruck
+Powiększenie słowa|Word zoom|Wort vergrößern
+Wyróżnione słowa|Highlighted words|Betonte Wörter
+Efekty|Effects|Effekte
+Obrys|Outline|Kontur
+Drugi obrys|Second outline|Zweite Kontur
+Cień|Shadow|Schatten
+Poświata|Glow|Leuchten
+Głębia 3D|3D depth|3D-Tiefe
+Tło|Background|Hintergrund
+Rodzaj|Type|Art
+Pasek pod linijką|Bar behind each line|Balken hinter jeder Zeile
+Jedno pudełko|One box|Eine Box
+Pudełko na słowo|Box per word|Box pro Wort
+Pod mówionym słowem|Behind the spoken word|Hinter dem gesprochenen Wort
+Zaokrąglenie|Roundness|Rundung
+Animacja|Animation|Animation
+Wejście|Entrance|Einblenden
+Pojawienie|Fade in|Erscheinen
+Pop|Pop|Pop
+Odbicie|Bounce|Abprallen
+Guma|Elastic|Gummi
+Pieczątka|Stamp|Stempel
+Przybliżenie|Zoom|Zoom
+Z dołu|From below|Von unten
+Z góry|From above|Von oben
+Z lewej|From the left|Von links
+Z prawej|From the right|Von rechts
+Obrót|Spin|Drehung
+Przerzut|Flip|Umklappen
+Klapka|Flap|Klappe
+Rozciągnięcie|Stretch|Dehnen
+Wyostrzenie|Focus|Scharfstellen
+Wysunięcie|Rise|Aufsteigen
+Odsłonięcie|Reveal|Aufdecken
+Huśtawka|Swing|Schaukel
+Turlanie|Roll|Rollen
+Poślizg|Skid|Rutschen
+Z rozsypki|Scatter|Zusammenfliegen
+Zapłon neonu|Neon start|Neonzündung
+Uderzenie|Impact|Aufprall
+Co się pojawia|What appears|Was erscheint
+Cały napis naraz|Whole caption at once|Ganzer Untertitel
+Litera po literze|Letter by letter|Buchstabe für Buchstabe
+Czas wejścia|Entrance time|Einblenddauer
+Ruch w trakcie|Motion while shown|Bewegung währenddessen
+Fala|Wave|Welle
+Unoszenie|Float|Schweben
+Puls|Pulse|Puls
+Kołysanie|Sway|Wiegen
+Drżenie|Tremble|Zittern
+Rysowane|Hand-drawn|Gezeichnet
+Migotanie|Flicker|Flackern
+Zakłócenia|Interference|Störung
+Wyjście|Exit|Ausblenden
+Zniknięcie|Fade out|Verschwinden
+Skurczenie|Shrink|Schrumpfen
+W górę|Up|Nach oben
+W dół|Down|Nach unten
+Powiększenie|Grow|Vergrößern
+Rozmycie|Blur|Weichzeichnen
+Zamknięcie|Fold|Zuklappen
+Odjazd|Drive off|Wegfahren
+Położenie|Position|Position
+Wysokość|Height|Höhe
+Szerokość|Width|Breite
+Mój styl|My style|Mein Stil
+Nazwa stylu|Style name|Name des Stils
+Zapisz jako mój styl|Save as my style|Als meinen Stil speichern
+Szukaj czcionki|Search fonts|Schriftart suchen
+Dodaj z pliku|Add from file|Aus Datei hinzufügen
+Z pliku|From file|Aus Datei
+W zestawie LisCut|Included with LisCut|In LisCut enthalten
+Z Twojego komputera|On your computer|Auf deinem Computer
+Nie ma takiej czcionki.|No such font.|Keine solche Schriftart.
+Zwykłe napisy Premiere|Regular Premiere captions|Normale Premiere-Untertitel
+Trafią na ścieżkę napisów. Edytujesz je w Premiere, ale bez animacji i stylów LisCut.|They go to the caption track. You edit them in Premiere, but without LisCut animations and styles.|Sie kommen auf die Untertitelspur. Du bearbeitest sie in Premiere, aber ohne Animationen und Stile von LisCut.
+Plik SRT|SRT file|SRT-Datei
+Do wgrania na YouTube. Zapisze się obok projektu.|For uploading to YouTube. Saved next to your project.|Zum Hochladen auf YouTube. Wird neben dem Projekt gespeichert.
+Usuń napisy z osi czasu|Remove captions from the timeline|Untertitel aus der Timeline entfernen
+Tekst i styl zostają w LisCut.|The text and style stay in LisCut.|Text und Stil bleiben in LisCut.
+Napisy usunięte z osi czasu.|Captions removed from the timeline.|Untertitel aus der Timeline entfernt.
+Napisy są na ścieżce napisów Premiere.|The captions are on the Premiere caption track.|Die Untertitel sind auf der Untertitelspur von Premiere.
+Rysuję napisy|Drawing the captions|Untertitel werden gezeichnet
+Wstawiam na oś czasu|Adding to the timeline|Wird in die Timeline eingefügt
+Napisy dodane|Captions added|Untertitel hinzugefügt
+Zaktualizuj napisy|Update captions|Untertitel aktualisieren
+Zacząć od nowa? Poprawki tekstu w tych napisach przepadną. Napisy na osi czasu zostaną.|Start over? Your text fixes in these captions will be lost. Captions in the timeline will stay.|Neu anfangen? Deine Textkorrekturen gehen verloren. Untertitel in der Timeline bleiben.
+Zacznij od nowa|Start over|Neu anfangen
+Dodaj mimo to|Add anyway|Trotzdem hinzufügen
+Wycisz mimo to|Mute anyway|Trotzdem stummschalten
+Zaznacz klipy z dźwiękiem na osi czasu.|Select clips with audio in the timeline.|Wähle Clips mit Ton in der Timeline aus.
+Sekwencja jest pusta.|The sequence is empty.|Die Sequenz ist leer.
+bez In i Out, biorę całość|no In and Out, using all of it|kein In und Out, alles wird genommen
+Otwórz sekwencję na osi czasu i spróbuj ponownie.|Open a sequence in the timeline and try again.|Öffne eine Sequenz in der Timeline und versuche es noch einmal.
+Wklej klucz API albo wybierz transkrypcję na tym komputerze.|Paste an API key or choose transcription on this computer.|Füge einen API-Schlüssel ein oder wähle die Transkription auf diesem Computer.
+Na Macu zainstaluj najpierw Whisper. Otwórz Terminal i wpisz: brew install whisper-cpp|On a Mac, install Whisper first. Open Terminal and type: brew install whisper-cpp|Auf dem Mac installiere zuerst Whisper. Öffne das Terminal und gib ein: brew install whisper-cpp
+Na Macu zainstaluj najpierw Whisper: otwórz Terminal i wpisz  brew install whisper-cpp|On a Mac, install Whisper first. Open Terminal and type: brew install whisper-cpp|Auf dem Mac installiere zuerst Whisper. Öffne das Terminal und gib ein: brew install whisper-cpp
+W tym fragmencie nie słychać mowy. Sprawdź zakres i wybrane ścieżki.|There is no speech in this range. Check the range and the selected tracks.|In diesem Bereich ist keine Sprache zu hören. Prüfe den Bereich und die gewählten Spuren.
+Nie widzę w Premiere presetu WAV. Wskaż dowolny preset eksportu WAV (plik .epr).|No WAV preset was found in Premiere. Choose any WAV export preset (an .epr file).|In Premiere wurde keine WAV-Vorgabe gefunden. Wähle eine beliebige WAV-Exportvorgabe (.epr-Datei).
+Ten preset zawiera obraz albo nie ma dźwięku. Wybierz preset samego WAV.|This preset contains video or has no audio. Choose a WAV-only preset.|Diese Vorgabe enthält Video oder keinen Ton. Wähle eine reine WAV-Vorgabe.
+Masz otwartą inną sekwencję niż ta z analizy. Przełącz się na właściwą i spróbuj ponownie.|The open sequence is not the one you analyzed. Switch to the right one and try again.|Geöffnet ist eine andere Sequenz als die analysierte. Wechsle zur richtigen und versuche es noch einmal.
+Masz otwartą inną sekwencję niż ta, do której powstały napisy.|The open sequence is not the one these captions were made for.|Geöffnet ist eine andere Sequenz als die, für die diese Untertitel gemacht wurden.
+Montaż zmienił się od analizy, więc cięcia mogą trafić w złe miejsca.|The edit has changed since the analysis, so the mutes may land in the wrong places.|Der Schnitt hat sich seit der Analyse geändert, die Stummschaltungen könnten falsch sitzen.
+Montaż zmienił się od transkrypcji, więc napisy mogą się rozjechać z głosem.|The edit has changed since the transcription, so the captions may be out of sync.|Der Schnitt hat sich seit der Transkription geändert, die Untertitel könnten nicht mehr passen.
+Przełącz się na sekwencję, w której wyciszono słowa.|Switch to the sequence where the words were muted.|Wechsle zur Sequenz, in der die Wörter stummgeschaltet wurden.
+Część miejsc nie leży na żadnym klipie.|Some spots are not on any clip.|Einige Stellen liegen auf keinem Clip.
+Premiere nie oddało klatki. Podgląd zostaje na zwykłym tle.|Premiere did not return a frame. The preview keeps the plain background.|Premiere hat kein Bild geliefert. Die Vorschau behält den einfachen Hintergrund.
+Tego pliku nie da się wczytać jako czcionki.|This file cannot be loaded as a font.|Diese Datei kann nicht als Schriftart geladen werden.
+Nie mogę odczytać ścieżki tego pliku. Zainstaluj czcionkę w systemie, a pojawi się na liście.|The path of this file cannot be read. Install the font in your system and it will show up in the list.|Der Pfad dieser Datei ist nicht lesbar. Installiere die Schriftart im System, dann erscheint sie in der Liste.
+Premiere nie zaimportowało pliku z napisami.|Premiere did not import the caption file.|Premiere hat die Untertiteldatei nicht importiert.
+Premiere nie dodało nowej ścieżki wideo. Dodaj pustą ścieżkę na górze i spróbuj ponownie.|Premiere did not add a new video track. Add an empty track at the top and try again.|Premiere hat keine neue Videospur angelegt. Füge oben eine leere Spur hinzu und versuche es noch einmal.
+Premiere nie wstawiło napisów. Plik czeka w projekcie, w koszu LisCut. Możesz go przeciągnąć na oś czasu.|Premiere did not place the captions. The file is in your project, in the LisCut bin. You can drag it to the timeline.|Premiere hat die Untertitel nicht eingefügt. Die Datei liegt im Projekt in der Ablage LisCut. Du kannst sie in die Timeline ziehen.
+Ta wersja Premiere nie przyjęła napisów automatycznie. Plik SRT jest w projekcie, w koszu LisCut. Przeciągnij go na oś czasu.|This version of Premiere did not accept the captions automatically. The SRT file is in your project, in the LisCut bin. Drag it to the timeline.|Diese Premiere-Version hat die Untertitel nicht automatisch angenommen. Die SRT-Datei liegt im Projekt in der Ablage LisCut. Zieh sie in die Timeline.
+Premiere nie odpowiedziało na polecenie. Zamknij i otwórz panel LisCut.|Premiere did not respond. Close and reopen the LisCut panel.|Premiere hat nicht geantwortet. Schließe das LisCut-Panel und öffne es neu.
+Panel nie ma dostępu do Node. Uruchom instalator jeszcze raz i zrestartuj Premiere.|The panel has no access to Node. Run the installer again and restart Premiere.|Das Panel hat keinen Zugriff auf Node. Starte den Installer noch einmal und dann Premiere neu.
+Granice słów są mniej dokładne niż zwykle. Sprawdź cięcia odsłuchem.|Word timing is less precise than usual. Check the mutes by listening.|Die Wortgrenzen sind ungenauer als sonst. Prüfe die Stellen durch Anhören.
+Karta graficzna nie zadziałała, więc policzył to procesor.|The graphics card did not work, so the CPU did the job.|Die Grafikkarte hat nicht funktioniert, also hat der Prozessor gerechnet.
+Ten procesor jest za stary dla lokalnej transkrypcji. Wybierz w ustawieniach usługę online.|This CPU is too old for local transcription. Choose an online service in the settings.|Dieser Prozessor ist zu alt für die lokale Transkription. Wähle in den Einstellungen einen Onlinedienst.
+Brakuje bibliotek Microsoft Visual C++. Zainstaluj "Visual C++ Redistributable x64" ze strony Microsoftu i spróbuj ponownie.|Microsoft Visual C++ libraries are missing. Install "Visual C++ Redistributable x64" from Microsoft and try again.|Microsoft-Visual-C++-Bibliotheken fehlen. Installiere "Visual C++ Redistributable x64" von Microsoft und versuche es noch einmal.
+Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie.|No internet connection. Check your network and try again.|Keine Internetverbindung. Prüfe dein Netzwerk und versuche es noch einmal.
+Połączenie zostało przerwane. Sprawdź sieć i spróbuj ponownie.|The connection was interrupted. Check your network and try again.|Die Verbindung wurde unterbrochen. Prüfe dein Netzwerk und versuche es noch einmal.
+Serwer nie odpowiada. Sprawdź sieć i spróbuj ponownie.|The server is not responding. Check your network and try again.|Der Server antwortet nicht. Prüfe dein Netzwerk und versuche es noch einmal.
+Nie udało się potwierdzić certyfikatu serwera. Najczęściej winny jest antywirus sprawdzający połączenia HTTPS.|The server certificate could not be verified. The usual cause is antivirus software that scans HTTPS connections.|Das Serverzertifikat konnte nicht bestätigt werden. Meist liegt es an einem Virenscanner, der HTTPS-Verbindungen prüft.
+Połączenie przerwane. Kliknij jeszcze raz, a pobieranie ruszy od tego miejsca.|Connection lost. Click again and the download continues from here.|Verbindung unterbrochen. Klicke noch einmal, der Download geht hier weiter.
+Połączenie przerwane.|Connection lost.|Verbindung unterbrochen.
+Pobrano niepełny plik. Kliknij jeszcze raz, a pobieranie ruszy od tego miejsca.|The download is incomplete. Click again and it continues from here.|Der Download ist unvollständig. Klicke noch einmal, er geht hier weiter.
+Pobrany plik jest uszkodzony. Spróbuj ponownie.|The downloaded file is damaged. Try again.|Die geladene Datei ist beschädigt. Versuche es noch einmal.
+Brak miejsca na dysku.|The disk is full.|Kein Speicherplatz mehr.
+Za dużo przekierowań.|Too many redirects.|Zu viele Weiterleitungen.
+Whisper nie zapisał wyniku.|Whisper did not save a result.|Whisper hat kein Ergebnis gespeichert.
+Nie mogę zapisać pliku z napisami na dysku.|The caption file cannot be saved to disk.|Die Untertiteldatei kann nicht gespeichert werden.
+Nie udało się przygotować programu do renderowania.|The renderer could not be set up.|Das Renderprogramm konnte nicht eingerichtet werden.
+Renderowanie przerwane.|Rendering stopped.|Rendern abgebrochen.
+Ten system nie jest obsługiwany.|This system is not supported.|Dieses System wird nicht unterstützt.
+To nie jest plik WAV.|This is not a WAV file.|Das ist keine WAV-Datei.
+Plik WAV nie zawiera dźwięku.|The WAV file contains no audio.|Die WAV-Datei enthält keinen Ton.
+Uszkodzony plik WAV (brak nagłówka formatu).|Damaged WAV file (no format header).|Beschädigte WAV-Datei (Formatkopf fehlt).
+Nieobsługiwany format WAV. Wybierz preset PCM.|Unsupported WAV format. Choose a PCM preset.|WAV-Format nicht unterstützt. Wähle eine PCM-Vorgabe.
+Uszkodzone archiwum ZIP.|Damaged ZIP archive.|Beschädigtes ZIP-Archiv.
+Niebezpieczna ścieżka w archiwum.|Unsafe path in the archive.|Unsicherer Pfad im Archiv.
+Żółty strzał|Yellow hit|Gelber Treffer
+Zielony strzał|Green hit|Grüner Treffer
+Czerwony alarm|Red alert|Roter Alarm
+Błękitny strzał|Blue hit|Blauer Treffer
+Trzy kolory|Three colors|Drei Farben
+Wielki Anton|Big Anton|Großer Anton
+Gruby biały|Bold white|Fettes Weiß
+Słowo po słowie|Word by word|Wort für Wort
+Fioletowy klocek|Purple block|Lila Block
+Czerwony klocek|Red block|Roter Block
+Cytrynowy klocek|Lemon block|Zitronenblock
+Delikatny biały|Soft white|Sanftes Weiß
+Miękki pop|Soft pop|Weicher Pop
+Złoty nagłówek|Golden headline|Goldene Schlagzeile
+Ogień|Fire|Feuer
+Lód|Ice|Eis
+Miętowy|Mint|Minze
+Cukierkowy róż|Candy pink|Bonbonrosa
+Poranny vlog|Morning vlog|Morgenvlog
+Pomarańczowy lis|Orange fox|Orangener Fuchs
+Klasyczne karaoke|Classic karaoke|Klassisches Karaoke
+Błękitna fala|Blue wave|Blaue Welle
+Różowa fala|Pink wave|Rosa Welle
+Odkrywanie|Uncover|Enthüllung
+Zielony ślad|Green trail|Grüne Spur
+Podkreślenie|Underline|Unterstrichen
+Gruba kreska|Thick line|Dicker Strich
+Zakreślacz|Highlighter|Textmarker
+Zakreślacz mięta|Mint highlighter|Textmarker Minze
+Skaczące słowa|Jumping words|Springende Wörter
+Świetlny ślad|Light trail|Lichtspur
+Złote karaoke|Golden karaoke|Goldenes Karaoke
+Czarny pasek|Black bar|Schwarzer Balken
+Biały pasek|White bar|Weißer Balken
+Karteczki|Sticky notes|Klebezettel
+Klocki|Blocks|Bausteine
+Przyciski|Buttons|Tasten
+Czerwony baner|Red banner|Rotes Banner
+Żółta taśma|Yellow tape|Gelbes Band
+Fioletowa chmurka|Purple cloud|Lila Wolke
+Szklana tafla|Glass pane|Glasscheibe
+Ramka|Frame|Rahmen
+Papierowy skrawek|Paper scrap|Papierschnipsel
+Etykiety|Labels|Etiketten
+Neonowa ramka|Neon frame|Neonrahmen
+Wiadomości|News|Nachrichten
+Dymek|Speech bubble|Sprechblase
+Żółta bryła|Yellow solid|Gelber Klotz
+Niebieska bryła|Blue solid|Blauer Klotz
+Czerwona bryła|Red solid|Roter Klotz
+Zielona bryła|Green solid|Grüner Klotz
+Biały blok|White slab|Weißer Quader
+Długi cień|Long shadow|Langer Schatten
+Złoto|Gold|Gold
+Chrom|Chrome|Chrom
+Różowe złoto|Rose gold|Roségold
+Pączek|Donut|Donut
+Galaretka|Jelly|Wackelpudding
+Klocki izometryczne|Isometric blocks|Isometrische Blöcke
+Plakat filmowy|Movie poster|Filmplakat
+Fioletowa wieża|Purple tower|Lila Turm
+Różowy neon|Pink neon|Rosa Neon
+Błękitny neon|Blue neon|Blaues Neon
+Zielony neon|Green neon|Grünes Neon
+Bar nocny|Night bar|Nachtbar
+Fioletowa noc|Purple night|Lila Nacht
+Laser|Laser|Laser
+Kwas|Acid|Säure
+Elektryczny|Electric|Elektrisch
+Pusty neon|Hollow neon|Hohles Neon
+Zachód w Miami|Miami sunset|Sonnenuntergang in Miami
+Zorza|Aurora|Polarlicht
+Bohater|Hero|Held
+Piksele|Pixels|Pixel
+Automat do gier|Arcade|Spielautomat
+Konsola 8-bit|8-bit console|8-Bit-Konsole
+Strzelanka|Shooter|Shooter
+Wyścig|Race|Rennen
+Pełny gaz|Full throttle|Vollgas
+Kosmiczna flota|Space fleet|Raumflotte
+Tajna baza|Secret base|Geheimbasis
+Legendarny łup|Legendary loot|Legendäre Beute
+Combo|Combo|Combo
+Klocki budowniczego|Builder blocks|Baumeisterblöcke
+Arena|Arena|Arena
+Bum!|Boom!|Bumm!
+Kropki|Dots|Punkte
+Superbohater|Superhero|Superheld
+Zły charakter|Villain|Bösewicht
+Kreskówka|Cartoon|Zeichentrick
+Manga|Manga|Manga
+Balon|Balloon|Ballon
+Karton|Cardboard|Pappe
+Szalony naukowiec|Mad scientist|Verrückter Professor
+Pasiak|Stripes|Streifen
+Niedzielny poranek|Sunday morning|Sonntagmorgen
+Kaseta VHS|VHS tape|VHS-Kassette
+Lata 80.|The 80s|Die 80er
+Synthwave|Synthwave|Synthwave
+Disco|Disco|Disco
+Lata 70.|The 70s|Die 70er
+Letnia plaża|Summer beach|Sommerstrand
+Paski zachodu|Sunset stripes|Abendrot-Streifen
+Stary western|Old western|Alter Western
+Szyld z miasteczka|Small-town sign|Kleinstadtschild
+Bungee świetlne|Marquee lights|Leuchtreklame
+Maszyna do pisania|Typewriter|Schreibmaschine
+Kino nieme|Silent film|Stummfilm
+Kinowe|Cinematic|Kino
+Klasyczne filmowe|Classic film|Klassischer Film
+Żółte kinowe|Cinema yellow|Kinogelb
+Serialowe|TV series|Serie
+Dokument|Documentary|Dokumentarfilm
+Zwiastun|Trailer|Trailer
+Epicki|Epic|Episch
+Thriller|Thriller|Thriller
+Wywiad|Interview|Interview
+Telewizyjne|Television|Fernsehen
+Kosmiczna saga|Space saga|Weltraumsaga
+Napisy na dole|Lower captions|Untertitel unten
+Prosty biały|Plain white|Schlichtes Weiß
+Prosty czarny|Plain black|Schlichtes Schwarz
+Cichy|Quiet|Leise
+Nowoczesny|Modern|Modern
+Wąski|Narrow|Schmal
+Wysoki|Tall|Hoch
+Geometryczny|Geometric|Geometrisch
+Sam kontur|Outline only|Nur Kontur
+Szeroki|Wide|Breit
+Programista|Programmer|Programmierer
+Duże litery|Big letters|Große Buchstaben
+Magazyn|Magazine|Magazin
+Okładka|Cover|Titelseite
+Ślubny|Wedding|Hochzeit
+Złoty podpis|Golden signature|Goldene Unterschrift
+Butik|Boutique|Boutique
+Perfumy|Perfume|Parfüm
+Poezja|Poetry|Poesie
+Art déco|Art deco|Art déco
+Ozdobny|Ornate|Verziert
+Pamiętnik|Diary|Tagebuch
+Flamaster|Marker pen|Filzstift
+Kreda|Chalk|Kreide
+Szkicownik|Sketchbook|Skizzenbuch
+Szkolna ławka|School desk|Schulbank
+Notatka|Note|Notiz
+Pędzel|Brush|Pinsel
+Sprej|Spray paint|Sprühfarbe
+Azjatycki pędzel|Ink brush|Tuschepinsel
+Bąbelki|Bubbles|Blasen
+Guma balonowa|Bubble gum|Kaugummi
+Tęcza|Rainbow|Regenbogen
+Deszcz liter|Letter rain|Buchstabenregen
+Rozsypanka|Jumble|Durcheinander
+Turlane|Rolling|Rollend
+Pływające|Floating|Schwimmend
+Przedszkole|Kindergarten|Kindergarten
+Lemoniada|Lemonade|Limonade
+Karuzela|Carousel|Karussell
+Kocia kawiarnia|Cat café|Katzencafé
+Krew|Blood|Blut
+Mokra farba|Wet paint|Nasse Farbe
+Spalony|Burned|Verbrannt
+Bestia|Beast|Bestie
+Gotyk|Gothic|Gotik
+Piraci|Pirates|Piraten
+Stara księga|Old book|Altes Buch
+Nawiedzony dom|Haunted house|Spukhaus
+Usterka|Glitch|Glitch
+Usterka liter|Letter glitch|Buchstaben-Glitch
+Haker|Hacker|Hacker
+Hologram|Hologram|Hologramm
+Interfejs|Interface|Interface
+Zniszczony druk|Worn print|Abgenutzter Druck
+Gasnące światło|Fading light|Verblassendes Licht
+Kryształ|Crystal|Kristall
+Partyzancki|Guerrilla|Guerilla
+Bunt|Riot|Aufstand
+Przyszłość|Future|Zukunft`;
+
+  var X = function (n, a, b) { return +n === 1 ? a : b; };
+  var P = [
+    [/^[\d\s.,:]*(s|px|ms|min|MB|GB)(\s\d+ s)?$/, '$&', '$&'],
+    [/^\S*[*#@][\S]*$/, '$&', '$&'],
+    [/^Napis (\d+)$/, 'Caption $1', 'Untertitel $1'],
+    [/^Zostało około (.+)$/, 'About $1 left', 'Noch etwa $1'],
+    [/^(.+) nagrania$/, '$1 of audio', '$1 Aufnahme'],
+    [/^(.+) z (.+ [MG]B)$/, '$1 of $2', '$1 von $2'],
+    [/^(\d+) z$/, '$1 of', '$1 von'],
+    [/^(\d+)(?: z (\d+))?×$/, function (m) { return m[2] ? m[1] + ' of ' + m[2] + '×' : m[0]; }, function (m) { return m[2] ? m[1] + ' von ' + m[2] + '×' : m[0]; }],
+    [/^(\d+) miejsc\S* do wyciszenia$/, function (m) { return m[1] + X(m[1], ' spot', ' spots') + ' to mute'; }, function (m) { return m[1] + X(m[1], ' Stelle', ' Stellen') + ' stummzuschalten'; }],
+    [/^Wycisz (\d+) miejsc\S*$/, function (m) { return 'Mute ' + m[1] + X(m[1], ' spot', ' spots'); }, function (m) { return m[1] + X(m[1], ' Stelle', ' Stellen') + ' stummschalten'; }],
+    [/^Wyciszono (\d+) z (\d+) miejsc\S* na osi czasu\.$/, 'Muted $1 of $2 spots in the timeline.', '$1 von $2 Stellen in der Timeline stummgeschaltet.'],
+    [/^Wycisz (.+)$/, 'Mute $1', '$1 stummschalten'],
+    [/^Usuń (.+)$/, 'Remove $1', '$1 entfernen'],
+    [/^Watermark jest na ścieżce (V\d+)\.$/, 'The watermark is on track $1.', 'Das Wasserzeichen ist auf Spur $1.'],
+    [/^Napisy są na ścieżce (V\d+)\. .+$/, 'The captions are on track $1. You can keep editing them here and update.', 'Die Untertitel sind auf Spur $1. Du kannst sie hier weiter bearbeiten und aktualisieren.'],
+    [/^Napisy zaktualizowane na ścieżce (V\d+)\. .+$/, 'Captions updated on track $1. You can keep editing them here and update.', 'Untertitel auf Spur $1 aktualisiert. Du kannst sie hier weiter bearbeiten und aktualisieren.'],
+    [/^Szukaj wśród (\d+) stylów$/, 'Search $1 styles', '$1 Stile durchsuchen'],
+    [/^Styl „(.+)” czeka w zakładce Styl, w kategorii Moje\.$/, 'The style “$1” is in Style, under Mine.', 'Der Stil „$1“ liegt unter Stil bei Meine.'],
+    [/^„(.+)” nie pada w tym nagraniu\. .+$/, '“$1” is not heard in this recording. It stays on the list for later.', '„$1“ kommt in dieser Aufnahme nicht vor. Es bleibt für später auf der Liste.'],
+    [/^„(.+)” wykreślone w (\d+) miejsc\S*$/, function (m) { return '“' + m[1] + '” crossed out in ' + m[2] + X(m[2], ' spot.', ' spots.'); }, function (m) { return '„' + m[1] + '“ an ' + m[2] + X(m[2], ' Stelle', ' Stellen') + ' gestrichen.'; }],
+    [/^Zamieniono w (\d+) miejsc\S*$/, function (m) { return 'Replaced in ' + m[1] + X(m[1], ' spot.', ' spots.'); }, function (m) { return 'An ' + m[1] + X(m[1], ' Stelle', ' Stellen') + ' ersetzt.'; }],
+    [/^Zapisano: (.+)$/, 'Saved: $1', 'Gespeichert: $1'],
+    [/^Plik z tymi napisami zajmie około (\d+) GB\. .+$/, 'The file with these captions will take about $1 GB. For a film this long, regular Premiere captions or SRT are lighter, under More.', 'Die Datei mit diesen Untertiteln braucht etwa $1 GB. Für so lange Filme sind normale Premiere-Untertitel oder SRT leichter, unter Mehr.'],
+    [/^Słucham i spisuję na (.+)$/, 'Listening and writing on the $1', 'Höre zu und schreibe mit auf der $1'],
+    [/^Ostatnio liczyła karta (.+): (.+) nagrania w (.+)\.$/, 'Last run used the $1: $2 of audio in $3.', 'Zuletzt rechnete die Karte $1: $2 Aufnahme in $3.'],
+    [/^Ostatnio liczył procesor: (.+) nagrania w (.+)\.$/, 'Last run used the CPU: $1 of audio in $2.', 'Zuletzt rechnete der Prozessor: $1 Aufnahme in $2.'],
+    [/^Sprawdzam kartę (.+)$/, 'Checking the $1', 'Karte $1 wird geprüft'],
+    [/^Działa\. Liczy karta (.+)\. Granice słów mogą być mniej dokładne\.$/, 'It works. The $1 does the job. Word edges may be less exact.', 'Funktioniert. Die Karte $1 rechnet. Wortgrenzen können ungenauer sein.'],
+    [/^Działa\. Liczy karta (.+)\.$/, 'It works. The $1 does the job.', 'Funktioniert. Die Karte $1 rechnet.'],
+    [/^Pobieram obsługę karty graficznej (\d+%)$/, 'Downloading graphics card support $1', 'Grafikkarten-Unterstützung wird geladen $1'],
+    [/^Pobieram program do transkrypcji (\d+%)$/, 'Downloading the transcription program $1', 'Transkriptionsprogramm wird geladen $1'],
+    [/^Pobieram model mowy (\d+%)$/, 'Downloading the speech model $1', 'Sprachmodell wird geladen $1'],
+    [/^Licz na karcie (.+)$/, 'Use the $1 card', 'Karte $1 verwenden'],
+    [/^Dużo szybciej\. Pobierze jednorazowo dodatkowe (.+)\.$/, 'Much faster. One-time extra download of $1.', 'Viel schneller. Lädt einmalig zusätzlich $1.'],
+    [/^Dobry i szybki, (.+)$/, 'Good and fast, $1', 'Gut und schnell, $1'],
+    [/^Najdokładniejszy, wolniejszy, (.+)$/, 'Most accurate, slower, $1', 'Am genauesten, langsamer, $1'],
+    [/^Lekki, myli się częściej, (.+)$/, 'Light, makes more mistakes, $1', 'Leicht, macht mehr Fehler, $1'],
+    [/^Cofnięto\. Klipów, których już nie ma w tym miejscu: (\d+)\. .+$/, 'Undone. Clips no longer there: $1. If they were cut after muting, check their volume.', 'Rückgängig gemacht. Nicht mehr vorhandene Clips: $1. Falls sie nach dem Stummschalten geschnitten wurden, prüfe ihre Lautstärke.'],
+    [/^Klipy ze zmienioną prędkością trzeba najpierw zagnieździć \(Nest\): (.+)$/, 'Clips with changed speed must be nested first: $1', 'Clips mit geänderter Geschwindigkeit müssen erst verschachtelt werden: $1'],
+    [/^Zablokowane ścieżki: (.+)$/, 'Locked tracks: $1', 'Gesperrte Spuren: $1'],
+    [/^Nie udało się wyciszyć wszystkiego w: (.+)$/, 'Not everything could be muted in: $1', 'Nicht alles konnte stummgeschaltet werden in: $1'],
+    [/^Premiere nie wyeksportowało dźwięku \((.*)\)\. .+$/, 'Premiere did not export the audio ($1). You can choose another WAV preset in the settings.', 'Premiere hat das Audio nicht exportiert ($1). In den Einstellungen kannst du eine andere WAV-Vorgabe wählen.'],
+    [/^(\w+) odrzuca klucz API\. .+$/, '$1 rejects the API key. Check it in the settings.', '$1 lehnt den API-Schlüssel ab. Prüfe ihn in den Einstellungen.'],
+    [/^(\w+): wykorzystany limit\. .+$/, '$1: limit reached. Wait a moment or switch the engine in the settings.', '$1: Limit erreicht. Warte kurz oder wechsle den Dienst in den Einstellungen.'],
+    [/^(\w+): błąd (.+)$/, '$1: error $2', '$1: Fehler $2'],
+    [/^Whisper zakończył się błędem \(kod (.+)\)\.$/, 'Whisper ended with an error (code $1).', 'Whisper wurde mit einem Fehler beendet (Code $1).'],
+    [/^Pobieranie nie powiodło się \(kod (.+)\)\.$/, 'The download failed (code $1).', 'Der Download ist fehlgeschlagen (Code $1).'],
+    [/^Nie udało się pobrać pliku[.:] ?(.*)$/, 'The file could not be downloaded. $1', 'Die Datei konnte nicht geladen werden. $1'],
+    [/^Renderowanie napisów nie powiodło się\. ?(.*)$/, 'Rendering the captions failed. $1', 'Das Rendern der Untertitel ist fehlgeschlagen. $1'],
+    [/^Niebezpieczne przekierowanie: (.+)$/, 'Unsafe redirect: $1', 'Unsichere Weiterleitung: $1'],
+    [/^Nieobsługiwana głębia bitowa WAV: (.+)$/, 'Unsupported WAV bit depth: $1', 'WAV-Bittiefe nicht unterstützt: $1']
+  ];
+  function pack() {
+    var k = { en: 1, de: 2 }[window.LCI18N.lang]; if (!k) return;
+    var d = {}; T.trim().split('\n').forEach(function (l) { var p = l.split('|'); d[p[0]] = p[k]; });
+    window.LCI18N.add(window.LCI18N.lang, d, P.map(function (p) { return [p[0], p[k]]; }));
+  }
+  if (typeof window !== 'undefined') window.LCI18N.packs.push(pack);
+  if (typeof module !== 'undefined' && module.exports) module.exports = { T: T, P: P };
+})();

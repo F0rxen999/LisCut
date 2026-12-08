@@ -18,22 +18,26 @@
     var k = KIND[set.kind || 'short'], st = styleById(set.capStyle[set.kind]) || styleById(k.style);
     K = {
       id: L.info().id, kind: set.kind || 'short', raw: d.words, words: d.words.map(function (w) { return { text: w.text, start: w.start, end: w.end }; }),
-      base: d.base, end: d.end, tracks: d.tracks, only: d.only, layout: d.layout, pcm: pcm, style: copy(N.full(st)), place: copy(k.place), punct: k.punct, censor: set.capCensor || 'mid', perWords: k.words, perChars: k.chars, clip: K && K.id === L.info().id ? K.clip : null, sig: ''
+      base: d.base, end: d.end, tracks: d.tracks, only: d.only, layout: d.layout, speech: d.speech || 'pl', pcm: pcm, style: copy(N.full(st)), place: copy(k.place), punct: k.punct, censor: set.capCensor || 'mid', perWords: k.words, perChars: k.chars, clip: K && K.id === L.info().id ? K.clip : null, sig: ''
     };
     rechunk(); T = caps.length ? caps[0].words[0].end - 0.01 : 0; pane = 'text';
     E.store.saveAudio(K.id + ':cap', pcm); save(); grab();
   };
-  function rechunk() { var k = KIND[K.kind]; K.breaks = N.chunk(K.words, { words: K.perWords, chars: K.perChars, gap: k.gap, dur: k.dur }); build(); }
-  function build() { var k = KIND[K.kind]; caps = N.build(K.words, K.breaks, k); findSwears(); }
+  function rechunk() { var k = KIND[K.kind]; K.breaks = N.chunk(K.words, { words: K.perWords, chars: K.perChars, gap: k.gap, dur: k.dur, lang: K.speech }); build(); }
+  function build(a, b) { var k = KIND[K.kind]; caps = N.build(K.words, K.breaks, k); findSwears(a, b); }
   /* Cenzura tekstu. Niezależna od tego, które głoski wycina zakładka Cenzura. */
   var CENS = {
-    mid: ['k***a', function (c, i, n) { return i === 0 || (i === n - 1 && n > 2) ? c : '*'; }],
-    first: ['k****', function (c, i) { return i === 0 ? c : '*'; }],
-    all: ['*****', function () { return '*'; }],
-    sym: ['k#@!a', function (c, i, n) { return i === 0 || (i === n - 1 && n > 2) ? c : '#@!$%&'[(i - 1) % 6]; }]
+    mid: [1, function (c, i, n) { return i === 0 || (i === n - 1 && n > 2) ? c : '*'; }],
+    first: [1, function (c, i) { return i === 0 ? c : '*'; }],
+    all: [1, function () { return '*'; }],
+    sym: [1, function (c, i, n) { return i === 0 || (i === n - 1 && n > 2) ? c : '#@!$%&'[(i - 1) % 6]; }]
   };
+  function sample(k) { var w = Array.from({ en: 'bitch', de: 'arsch' }[K.speech] || 'kurwa'); return w.map(function (c, i) { return CENS[k][1](c, i, w.length); }).join(''); }
   var hits = new Map();
-  function findSwears() { hits.clear(); C.scan(K.words, set.custom, { mild: set.mild }).forEach(function (h, i) { if (h) hits.set(K.words[i], 1); }); }
+  function findSwears(a, b) {
+    if (a === undefined) { hits = new Map(); a = 0; b = K.words.length; } else { a = Math.max(0, a - 8); b = Math.min(K.words.length, b + 8); }
+    var part = K.words.slice(a, b); C.scan(part, set.custom, { mild: set.mild, lang: K.speech }).forEach(function (h, i) { if (h) hits.set(part[i], 1); else hits.delete(part[i]); });
+  }
   /** Czy słowo ma być zasłonięte: ręczny wybór jest ważniejszy od automatu. */
   function hidden(w) { return K.censor !== 'off' && (w.cz !== undefined ? w.cz : hits.has(w)); }
   function veil(w) {
@@ -47,16 +51,18 @@
     var sp = C.split(w.text), core = hidden(w) ? t.slice(sp.pre.length, t.length - sp.post.length) : sp.core;
     return core + sp.post.replace(/[.,;:…–—"”]/g, '');
   }
-  var saveT;
-  function save() { clearTimeout(saveT); saveT = setTimeout(function () { if (!K) return; var o = Object.assign({ v: 2 }, K); delete o.pcm; try { E.store.saveSession(K.id + ':cap', o); } catch (e) { L.oops(e); } }, 400); }
+  var saveT, due = null;
+  function flush() { clearTimeout(saveT); var k = due; due = null; if (!k) return; var o = Object.assign({ v: 2 }, k); delete o.pcm; try { E.store.saveSession(k.id + ':cap', o); } catch (e) { L.oops(e); } }
+  function save() { if (due && due !== K) flush(); due = K; clearTimeout(saveT); saveT = setTimeout(flush, 400); }
+  window.addEventListener('beforeunload', flush);
   L.onSequence = function (i) {
     if (K && K.id === i.id) return;
     L.stop(); K = null; R = null; bg = null; picked = false;
     var d = E.store.session(i.id + ':cap');
-    if (d && d.v === 2 && d.words) { K = d; if (!CENS[K.censor] && K.censor !== 'off') K.censor = K.censor === false ? 'off' : 'mid'; K.pcm = E.store.audio(i.id + ':cap'); build(); T = caps.length ? caps[0].words[0].end - 0.01 : 0; grab(); }
+    if (d && d.v === 2 && d.style && d.place && Array.isArray(d.breaks) && KIND[d.kind] && L.whole(d)) { K = d; if (!CENS[K.censor] && K.censor !== 'off') K.censor = K.censor === false ? 'off' : 'mid'; K.pcm = null; var mine = K; E.store.audio(i.id + ':cap').then(function (p) { if (K !== mine || !p) return; K.pcm = p; if (!L.busy() && set.tab === 'cap' && $('#pv')) foot(); }); build(); T = caps.length ? caps[0].words[0].end - 0.01 : 0; grab(); }
     if (set.tab === 'cap') L.draw();
   };
-  function sig() { return JSON.stringify([K.words, K.breaks, K.style, K.place, K.punct, K.censor, set.masks, set.mild, set.custom]); }
+  function sig() { return JSON.stringify([K.words, K.breaks, K.style, K.place, K.punct, K.censor, set.mild, set.custom]); }
 
   /* ---------- Ekrany ---------- */
   L.onSource = function () { if (set.tab === 'cap') kindRow(); };
@@ -86,12 +92,14 @@
     $('#panes').onclick = function (e) { var b = e.target.closest('button'); if (b) { pane = b.dataset.p; drawPane(); } };
     $('#pZoom').onclick = function () { zoom = !zoom; preview(); };
     $('#pBg').onclick = function () { grab(true); };
-    $('#pNew').onclick = function () { L.note('Zacząć od nowa? Poprawki tekstu w tych napisach przepadną. Napisy na osi czasu zostaną.', { acts: [['Zacznij od nowa', function () { L.stop(); E.store.saveSession(K.id + ':cap', {}); K = null; picked = false; L.draw(); L.drawSource(); }]] }); };
+    $('#pNew').onclick = function () { L.note('Zacząć od nowa? Poprawki tekstu w tych napisach przepadną. Napisy na osi czasu zostaną.', { acts: [['Zacznij od nowa', function () { L.stop(); flush(); E.store.saveSession(K.id + ':cap', {}); K = null; picked = false; L.draw(); L.drawSource(); }]] }); };
     dragY($('#pv'));
     build(); restyle().then(function () { drawPane(); foot(); });
   };
+  var footT;
+  function footSoon() { if (K.clip && !$('#cAdd').disabled) { clearTimeout(footT); footT = setTimeout(function () { if (K && !L.busy()) foot(); }, 500); } else foot(); }
   function foot() { var d = !K.clip || sig() !== K.sig; $('#cAdd').textContent = !K.clip ? 'Dodaj na oś czasu' : d ? 'Zaktualizuj napisy' : 'Napisy dodane'; $('#cAdd').disabled = !d; $('#cPlay').disabled = !K.pcm; }
-  function changed() { save(); foot(); preview(); }
+  function changed() { save(); footSoon(); preview(); }
 
   /* ---------- Podgląd ---------- */
   function restyle() { // nowy styl lub układ
@@ -105,8 +113,9 @@
   }
   function dims() { var i = L.info(), v = K.kind === 'short'; return i && i.id === K.id && i.width ? [i.width, i.height] : v ? [1080, 1920] : [1920, 1080]; }
   function scenery(g, W, H) {
-    if (bg) { var s = Math.max(W / bg.width, H / bg.height); g.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s); return; }
     var a = g.createLinearGradient(0, 0, 0, H); a.addColorStop(0, '#6d8ea0'); a.addColorStop(0.55, '#a9a08f'); a.addColorStop(0.56, '#4d5a4a'); a.addColorStop(1, '#2b332c'); g.fillStyle = a; g.fillRect(0, 0, W, H);
+    // klatka z Premiere bywa przezroczysta (puste miejsce na osi), więc zawsze kładziemy ją na nowym tle
+    if (bg) { var s = Math.max(W / bg.width, H / bg.height); g.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s); }
   }
   function preview(t) {
     var c = $('#pv'); if (!c || !K || !R) return;
@@ -128,7 +137,7 @@
     $('#pZoom').textContent = zoom ? 'Cały kadr' : 'Powiększ';
     $('#cClock').textContent = L.tc(K.base + T);
     var row = cap ? cap.i : -1;
-    if (row !== nowRow) { var a = document.querySelector('.cr.now'); if (a) a.classList.remove('now'); var b = document.querySelector('.cr[data-c="' + row + '"]'); if (b) { b.classList.add('now'); if (P) b.scrollIntoView({ block: 'nearest' }); } nowRow = row; }
+    if (row !== nowRow) { var a = document.querySelector('.cr.now'); if (a) a.classList.remove('now'); var b = P ? rowAt(row) : document.querySelector('.cr[data-c="' + row + '"]'); if (b) { b.classList.add('now'); if (P) b.scrollIntoView({ block: 'nearest' }); } nowRow = row; }
   }
   var nowRow = -1;
   function dragY(c) {
@@ -139,10 +148,10 @@
       document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
     });
   }
-  window.addEventListener('resize', function () { if (K && set.tab === 'cap' && !L.busy()) { preview(); document.querySelectorAll('.cr textarea').forEach(grow); } });
+  window.addEventListener('resize', function () { if (K && set.tab === 'cap' && !L.busy()) { preview(); hPg = []; growAll(document.querySelectorAll('.cr textarea')); } });
   function grab(loud) {
     var out = E.TMP + (E.WIN ? '\\' : '/') + 'klatka' + Date.now();
-    B.call('frame', out).then(function (f) {
+    B.call('frame', { out: out, hide: (K && K.clip ? [K.clip.node] : []).concat(L.wmNodes ? L.wmNodes() : []) }).then(function (f) {
       if (!f) throw new Error();
       var im = new Image(); im.onload = function () { bg = im; preview(); B.removeFile(f); }; im.src = E.fileUrl(f);
     }).catch(function () { if (loud) L.note('Premiere nie oddało klatki. Podgląd zostaje na zwykłym tle.', { err: true }); });
@@ -172,7 +181,7 @@
     var s = K.kind === 'short';
     $('#pane').innerHTML = '<div class="opts"><label>' + (s ? 'Słów naraz' : 'Liter w napisie') + '<span class="step"><button id="tM" aria-label="Mniej">−</button><b id="tN"></b><button id="tP" aria-label="Więcej">+</button></span></label>' +
       sw('tI', 'Interpunkcja', K.punct) + '</div>' +
-      '<div class="cen"><span>Cenzura przekleństw</span><div class="seg" id="tC" role="radiogroup" aria-label="Cenzura przekleństw w tekście">' + [['off', 'Brak']].concat(Object.keys(CENS).map(function (k) { return [k, CENS[k][0]]; })).map(function (o) { return '<button role="radio" data-z="' + o[0] + '" aria-checked="' + (K.censor === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="cen"><span>Cenzura przekleństw</span><div class="seg" id="tC" role="radiogroup" aria-label="Cenzura przekleństw w tekście">' + [['off', 'Brak']].concat(Object.keys(CENS).map(function (k) { return [k, sample(k)]; })).map(function (o) { return '<button role="radio" data-z="' + o[0] + '" aria-checked="' + (K.censor === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
       '<form class="add rep"><input type="text" id="rA" placeholder="Zamień wszędzie słowo" aria-label="Słowo do zamiany"><input type="text" id="rB" placeholder="na" aria-label="Nowe słowo"><button class="ghost">Zamień</button></form>' +
       '<div id="rows"></div><p class="hint">Enter dzieli napis w miejscu kursora. Backspace na początku łączy go z poprzednim.</p>';
     var n = function () { $('#tN').textContent = s ? K.perWords : K.perChars; }; n();
@@ -193,7 +202,13 @@
     flip('#tI', 'punct', function () { setR(); changed(); });
     $('.rep').onsubmit = function (e) {
       e.preventDefault(); var a = C.key($('#rA').value), b = $('#rB').value.trim(), c = 0; if (!a || !b) return;
-      K.words.forEach(function (w) { var sp = C.split(w.text); if (sp.core.toLowerCase() === a) { w.text = sp.pre + (/^\p{Lu}/u.test(sp.core) ? b[0].toLocaleUpperCase('pl') + b.slice(1) : b) + sp.post; c++; } });
+      var out = [], map = []; // zamiana na kilka słów dzieli czas między nie, więc podświetlanie idzie słowo po słowie
+      K.words.forEach(function (w, i) {
+        map[i] = out.length; var sp = C.split(w.text); if (sp.core.toLowerCase() !== a) return out.push(w);
+        c++; var p = (sp.pre + (/^\p{Lu}/u.test(sp.core) ? b[0].toLocaleUpperCase('pl') + b.slice(1) : b) + sp.post).split(/\s+/), all = p.join('').length, t = w.start;
+        p.forEach(function (x, k) { var e = k === p.length - 1 ? w.end : t + (w.end - w.start) * x.length / all; out.push(Object.assign({}, w, { text: x, start: t, end: e })); t = e; });
+      });
+      if (c) { K.words = out; K.breaks = K.breaks.map(function (x) { return map[x]; }); }
       L.note(c ? 'Zamieniono w ' + c + ' ' + L.pl(c, 'miejscu', 'miejscach', 'miejscach') + '.' : 'Nie ma takiego słowa w napisach.');
       if (c) { $('#rA').value = $('#rB').value = ''; build(); setR(); rows(); changed(); }
     };
@@ -203,17 +218,41 @@
   function flip(id, k, fn) { $(id).onclick = function () { K[k] = !K[k]; $('.sw', this).setAttribute('aria-checked', String(K[k])); fn(); }; }
   function capText(c) { return c.words.map(function (w) { return w.text; }).join(' '); }
   function capView(c) { return c.words.map(veil).join(' '); }
+  /* Lista napisów w stronach po 40. W dokumencie są tylko strony blisko widocznego miejsca, więc dwugodzinny film ma tyle pól co krótki. */
+  var PG = 40, seenPg = null, hPg = [];
+  function rowHtml(c, i) {
+    return '<div class="cr" data-c="' + i + '"><time title="Odtwórz od tego napisu">' + L.tc(K.base + c.start) + '</time><div><textarea rows="1" spellcheck="false" aria-label="Napis ' + (i + 1) + '">' + esc(capView(c)) + '</textarea><div class="hl"></div></div><button class="icon" data-del aria-label="Usuń napis"><svg><use href="#x"/></svg></button></div>';
+  }
+  function fillPg(g) {
+    if (g._on) return; g._on = true;
+    var a = +g.dataset.g * PG; g.innerHTML = caps.slice(a, a + PG).map(function (c, n) { return rowHtml(c, a + n); }).join(''); g.style.height = '';
+    growAll(g.querySelectorAll('textarea')); nowRow = -2;
+  }
+  function emptyPg(g) {
+    if (!g._on || g.contains(document.activeElement)) return;
+    hPg[+g.dataset.g] = g.offsetHeight; g.style.height = g.offsetHeight + 'px'; g.innerHTML = ''; g._on = false;
+  }
+  function pgOf(i) { return document.querySelector('.pg[data-g="' + Math.floor(i / PG) + '"]'); }
+  function rowAt(i) { var g = i >= 0 && pgOf(i); if (!g) return null; fillPg(g); return g.querySelector('.cr[data-c="' + i + '"]'); }
   function rows() {
-    $('#rows').innerHTML = caps.map(function (c, i) {
-      return '<div class="cr" data-c="' + i + '"><time title="Odtwórz od tego napisu">' + L.tc(K.base + c.start) + '</time><div><textarea rows="1" spellcheck="false" aria-label="Napis ' + (i + 1) + '">' + esc(capView(c)) + '</textarea><div class="hl"></div></div><button class="icon" data-del aria-label="Usuń napis"><svg><use href="#x"/></svg></button></div>';
-    }).join('');
-    document.querySelectorAll('.cr textarea').forEach(grow); nowRow = -2;
+    var box = $('#rows'), n = Math.ceil(caps.length / PG), h = '', g; if (!box) return;
+    if (seenPg) seenPg.disconnect();
+    for (g = 0; g < n; g++) h += '<div class="pg" data-g="' + g + '" style="height:' + (hPg[g] || Math.min(PG, caps.length - g * PG) * 36) + 'px"></div>';
+    var top = $('#pane').scrollTop; box.innerHTML = h;
+    seenPg = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) fillPg(x.target); else emptyPg(x.target); }); }, { root: $('#pane'), rootMargin: '900px 0px' });
+    var pane = $('#pane').getBoundingClientRect(); // widoczne od razu, bez mignięcia pustym miejscem
+    $('#pane').scrollTop = top;
+    box.querySelectorAll('.pg').forEach(function (g) { var r = g.getBoundingClientRect(); g._see = r.bottom > pane.top - 300 && r.top < pane.bottom + 300; });
+    box.querySelectorAll('.pg').forEach(function (g) { if (g._see) fillPg(g); seenPg.observe(g); });
+    $('#pane').scrollTop = top; nowRow = -2;
   }
   function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+  /** Najpierw wszystkie odczyty, potem wszystkie zapisy: przeglądarka liczy układ raz, a nie dla każdego pola. */
+  function growAll(l) { var i, h = []; for (i = 0; i < l.length; i++) l[i].style.height = 'auto'; for (i = 0; i < l.length; i++) h.push(l[i].scrollHeight); for (i = 0; i < l.length; i++) l[i].style.height = h[i] + 2 + 'px'; }
   function hl(i) { // wyróżnianie słów w aktywnym napisie
     document.querySelectorAll('.hl').forEach(function (h) { h.innerHTML = ''; });
     var c = caps[i], h = document.querySelector('.cr[data-c="' + i + '"] .hl'); if (!c || !h) return;
-    var chips = function (label, at, on) { return '<div><span>' + label + '</span>' + c.words.map(function (w, k) { return '<button ' + at + '="' + k + '" aria-pressed="' + !!on(w) + '">' + esc(C.split(w.text).core || w.text) + '</button>'; }).join('') + '</div>'; };
+    var chips = function (label, at, on) { return '<div><span>' + label + '</span>' + c.words.map(function (w, k) { return '<button ' + at + '="' + k + '" data-raw aria-pressed="' + !!on(w) + '">' + esc(C.split(w.text).core || w.text) + '</button>'; }).join('') + '</div>'; };
     h.innerHTML = chips('Wyróżnij', 'data-h', function (w) { return w.hl; }) + (K.censor === 'off' ? '' : chips('Ocenzuruj', 'data-x', hidden));
   }
   /** Zapisuje tekst z pola. Zwraca false, gdy napis zniknął. */
@@ -222,9 +261,9 @@
     if (text === capText(c)) return true;
     K.words.splice.apply(K.words, [c.from, c.words.length].concat(nw));
     K.breaks = K.breaks.filter(function (b) { return nw.length || b !== c.from; }).map(function (b) { return b > c.from ? b + d : b; }).filter(function (b, k, a) { return a.indexOf(b) === k && b < K.words.length; });
-    build(); setR(); return nw.length > 0;
+    build(c.from, c.from + nw.length); setR(); return nw.length > 0;
   }
-  function focusAt(i, pos) { var el = document.querySelector('.cr[data-c="' + i + '"] textarea'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  function focusAt(i, pos) { var el = rowAt(i); el = el && $('textarea', el); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
   $('#caps').addEventListener('focusin', function (e) { var r = e.target.closest('.cr'); if (!r || e.target.tagName !== 'TEXTAREA') return; focusRow = +r.dataset.c; var c = caps[focusRow], raw = c && capText(c); if (c && e.target.value !== raw) { var at = e.target.selectionStart; e.target.value = raw; e.target.setSelectionRange(at, at); grow(e.target); } if (!P && c) preview(Math.min(c.words[c.words.length - 1].start + 0.25, c.end - 0.02)); hl(focusRow); });
   $('#caps').addEventListener('focusout', function (e) { var r = e.target.closest('.cr'), c = r && caps[+r.dataset.c]; if (c && e.target.tagName === 'TEXTAREA' && e.target.value.trim()) { e.target.value = capView(c); grow(e.target); } });
   $('#caps').addEventListener('input', function (e) { var r = e.target.closest('.cr'); if (!r) return; if (/\n/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*\n\s*/g, ' '); grow(e.target); if (!e.target.value.trim()) return; commit(+r.dataset.c, e.target.value); hl(+r.dataset.c); changed(); });
@@ -252,7 +291,7 @@
 
   /* ----- Biblioteka stylów ----- */
   var tiles = [], anim = 0, seen = null;
-  var DEMO = ['Tak', 'to', 'wygląda'].map(function (t, i) { return { text: t, start: 0.1 + i * 0.42, end: 0.48 + i * 0.42 }; });
+  var DEMO = ({ en: ['Looks', 'like', 'this'], de: ['So', 'sieht’s', 'aus'] }[set.lang] || ['Tak', 'to', 'wygląda']).map(function (t, i) { return { text: t, start: 0.1 + i * 0.42, end: 0.48 + i * 0.42 }; });
   var DEMOCAP = N.build(DEMO, [0], { bridge: 0.1, hold: 0.75 })[0];
   function stylePane() {
     if (!cat) cat = K.kind === 'long' ? 'Do długich' : 'Popularne';
@@ -267,11 +306,11 @@
     grid();
   }
   function grid() {
-    var q = query.trim().toLowerCase(), all = set.myStyles.concat(STY), l = q ? all.filter(function (s) { return (s.name + ' ' + s.cat + ' ' + s.font).toLowerCase().indexOf(q) >= 0; }) :
+    var q = query.trim().toLowerCase(), all = set.myStyles.concat(STY), l = q ? all.filter(function (s) { return (s.name + ' ' + s.cat + ' ' + s.font + ' ' + window.LCI18N.t(s.name) + ' ' + window.LCI18N.t(s.cat)).toLowerCase().indexOf(q) >= 0; }) :
       all.filter(function (s) { return cat === 'Wszystkie' || (cat === 'Ulubione' ? set.fav.indexOf(s.id) >= 0 : cat === 'Moje' ? s.cat === 'Moje' : cat === 'Do długich' ? s.long : s.cat === cat); });
     var g = $('#grid'); tiles.length = 0; if (seen) seen.disconnect();
     g.innerHTML = l.map(function (s) {
-      return '<div class="tile" data-s="' + esc(s.id) + '" role="button" tabindex="0" aria-pressed="' + (K.style.id === s.id) + '"><canvas></canvas><span>' + esc(s.name) + '</span><button class="fav" aria-pressed="' + (set.fav.indexOf(s.id) >= 0) + '" aria-label="Ulubiony"><svg><use href="#star"/></svg></button>' + (s.cat === 'Moje' ? '<button class="fav del" aria-label="Usuń styl"><svg><use href="#x"/></svg></button>' : '') + '</div>';
+      return '<div class="tile" data-s="' + esc(s.id) + '" role="button" tabindex="0" aria-pressed="' + (K.style.id === s.id) + '"><canvas></canvas><span' + (s.cat === 'Moje' ? ' data-raw' : '') + '>' + esc(s.name) + '</span><button class="fav" aria-pressed="' + (set.fav.indexOf(s.id) >= 0) + '" aria-label="Ulubiony"><svg><use href="#star"/></svg></button>' + (s.cat === 'Moje' ? '<button class="fav del" aria-label="Usuń styl"><svg><use href="#x"/></svg></button>' : '') + '</div>';
     }).join('') || '<p class="hint">' + (q ? 'Nie ma takiego stylu.' : cat === 'Moje' ? 'Zmień coś w zakładce Dopasuj i zapisz jako swój styl. Pojawi się tutaj.' : 'Kliknij gwiazdkę przy stylu, żeby go tu dodać.') + '</p>';
     seen = new IntersectionObserver(function (en) {
       en.forEach(function (x) {
@@ -321,7 +360,7 @@
     var s = K.style, o = function (t) { return Object.keys(t).map(function (k) { return '<option value="' + k + '">' + t[k][0] + '</option>'; }).join(''); };
     var row = function (l, c) { return '<div class="tr"><span>' + l + '</span>' + c + '</div>'; }, rng = function (id, a, b, st) { return '<input type="range" id="' + id + '" min="' + a + '" max="' + b + '" step="' + st + '">'; }, col = function (id) { return '<button class="col" id="' + id + '"></button>'; };
     $('#pane').innerHTML = '<div class="tune">' +
-      '<h3>Litery</h3>' + row('Czcionka', '<button class="ghost small fontb" id="uFont"></button>') + row('Grubość', '<select id="uW"></select>') + row('Rozmiar', rng('uS', 40, 200, 2)) + row('Odstęp liter', rng('uSp', -5, 25, 1)) + row('Pochylenie', rng('uK', -20, 20, 1)) + sw('uU', 'Same wielkie litery', s.upper) +
+      '<h3>Litery</h3>' + row('Czcionka', '<button class="ghost small fontb" id="uFont" data-raw></button>') + row('Grubość', '<select id="uW"></select>') + row('Rozmiar', rng('uS', 40, 200, 2)) + row('Odstęp liter', rng('uSp', -5, 25, 1)) + row('Pochylenie', rng('uK', -20, 20, 1)) + sw('uU', 'Same wielkie litery', s.upper) +
       '<h3>Kolory</h3>' + row('Tekst', col('cF') + '<label class="mini"><input type="checkbox" id="uG">przejście do</label>' + col('cF2')) + row('Mówione słowo', col('cA') + '<select id="uA">' + o(N.ACT) + '</select>') + row('Powiększenie słowa', rng('uAs', 100, 150, 1)) + row('Wyróżnione słowa', col('cK')) +
       '<h3>Efekty</h3>' + row('Obrys', col('cS') + rng('uSt', 0, 20, 0.5)) + row('Drugi obrys', col('cS2') + rng('uS2', 0, 12, 0.5)) + row('Cień', col('cSh') + rng('uSh', 0, 30, 1)) + row('Poświata', col('cG') + rng('uGl', 0, 50, 1)) + row('Głębia 3D', col('cE') + rng('uEx', 0, 25, 1)) +
       '<h3>Tło</h3>' + row('Rodzaj', '<select id="uB"><option value="">Brak</option><option value="line">Pasek pod linijką</option><option value="block">Jedno pudełko</option><option value="word">Pudełko na słowo</option><option value="act">Pod mówionym słowem</option><option value="under">Podkreślenie</option><option value="mark">Zakreślacz</option></select>' + col('cB')) + row('Zaokrąglenie', rng('uR', 0, 60, 1)) +
@@ -382,7 +421,7 @@
     var sample = caps.length ? caps[0].words.slice(0, 3).map(function (w) { return C.split(w.text).core; }).join(' ') : 'Zażółć gęślą jaźń';
     L.sheet('<header><h2>Czcionka</h2><button class="primary" id="fOk">Gotowe</button></header><div class="add"><input type="text" id="fQ" placeholder="Szukaj czcionki" aria-label="Szukaj czcionki"><button class="ghost" id="fAdd">Dodaj z pliku</button></div><div id="fl"></div>');
     var sys = [], list = function () {
-      var q = $('#fQ').value.trim().toLowerCase(), m = function (n) { return n.toLowerCase().indexOf(q) >= 0; }, own = N.fontList().map(function (f) { return f.n; }), it = function (n) { return '<button class="fi" data-f="' + esc(n) + '" aria-pressed="' + (n === K.style.font) + '"><span>' + esc(n) + '</span><b>' + esc(sample) + '</b></button>'; };
+      var q = $('#fQ').value.trim().toLowerCase(), m = function (n) { return n.toLowerCase().indexOf(q) >= 0; }, own = N.fontList().map(function (f) { return f.n; }), it = function (n) { return '<button class="fi" data-raw data-f="' + esc(n) + '" aria-pressed="' + (n === K.style.font) + '"><span>' + esc(n) + '</span><b>' + esc(sample) + '</b></button>'; };
       var a = set.myFonts.map(function (f) { return f.n; }).filter(m), b = own.filter(m), c = sys.filter(function (n) { return own.indexOf(n) < 0 && m(n); });
       $('#fl').innerHTML = (a.length ? '<h3>Z pliku</h3>' + a.map(it).join('') : '') + (b.length ? '<h3>W zestawie LisCut</h3>' + b.map(it).join('') : '') + (c.length ? '<h3>Z Twojego komputera</h3>' + c.map(it).join('') : '') || '<p class="hint">Nie ma takiej czcionki.</p>';
       var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (!x.isIntersecting) return; io.unobserve(x.target); var n = x.target.dataset.f, mf = set.myFonts.filter(function (f) { return f.n === n; })[0]; (mf ? N.loadFile(n, E.fileUrl(mf.f)) : N.loadFont(n)).catch(function () { }).then(function () { var e = x.target.querySelector('b'); e.style.fontFamily = '"' + n + '"'; e.style.fontWeight = N.nearWeight(n, 700); }); }); }, { root: $('#sheet'), rootMargin: '200px' });
@@ -392,7 +431,7 @@
     $('#fQ').oninput = list; $('#fOk').onclick = function () { L.closeSheet(); };
     $('#fl').onclick = function (e) { var b = e.target.closest('.fi'); if (!b) return; K.style.font = b.dataset.f; K.style.weight = N.nearWeight(K.style.font, K.style.weight); $('#fl').querySelectorAll('.fi').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); save(); };
     $('#fAdd').onclick = function () {
-      var src = B.openFile('Wybierz plik czcionki', ['ttf', 'otf', 'woff', 'woff2']); if (!src) return;
+      var src = B.openFile(({ en: 'Choose a font file', de: 'Schriftdatei wählen' })[set.lang] || 'Wybierz plik czcionki', ['ttf', 'otf', 'woff', 'woff2']); if (!src) return;
       var file = src.replace(/^.*[\\/]/, ''), n = file.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/["\\]/g, ''), p;
       try { p = E.keepFont(src, file); } catch (e) { return L.oops(e); }
       N.loadFile(n, E.fileUrl(p)).then(function () { set.myFonts = [{ n: n, f: p }].concat(set.myFonts.filter(function (x) { return x.n !== n; })); L.saveSet(); K.style.font = n; K.style.weight = 400; save(); list(); }, function () { L.note('Tego pliku nie da się wczytać jako czcionki.', { err: true }); });
@@ -401,14 +440,17 @@
 
   /* ---------- Render i wstawienie ---------- */
   function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
-  async function render(force) {
+  async function render(force, big) {
     if (L.busy() || !caps.length) return;
     L.stop(); L.note(); await L.refresh();
     var i = L.info();
     if (!i || i.id !== K.id) return L.note('Masz otwartą inną sekwencję niż ta, do której powstały napisy.', { err: true });
-    var j;
+    var j, enc = null;
     try {
-      if (!force && (await B.call('layout', { tracks: K.tracks, start: K.base, end: K.end })) !== K.layout) return L.note('Montaż zmienił się od transkrypcji, więc napisy mogą się rozjechać z głosem.', { err: true, acts: [['Dodaj mimo to', function () { render(true); }]] });
+      if (!force && (await B.call('layout', { tracks: K.tracks, start: K.base, end: K.end })) !== K.layout) return L.note('Montaż zmienił się od transkrypcji, więc napisy mogą się rozjechać z głosem.', { err: true, acts: [['Dodaj mimo to', function () { render(true, big); }]] });
+      // film z przezroczystością waży około 22 bajtów na tysiąc pikseli kadru w każdej klatce, także pustej
+      var fr = 254016000000 / +i.timebase, gb = (caps[caps.length - 1].end - caps[0].start) * fr / (fr > 35 ? 2 : 1) * i.width * i.height * 0.0215 / 1e9;
+      if (!big && gb > 2.5) return L.note('Plik z tymi napisami zajmie około ' + Math.round(gb) + ' GB. Do tak długiego filmu lżejsze są zwykłe napisy Premiere albo SRT, pod przyciskiem Więcej.', { err: true, acts: [['Dodaj mimo to', function () { render(force, true); }]] });
       j = L.busy(E.job()); $('#cfoot').hidden = true; tiles.length = 0;
       if (!E.ffmpegReady()) { L.progress('Pobieram program do renderowania', 0); await E.installFfmpeg(j, function (f, g, t) { L.progress('Pobieram program do renderowania', f, L.size(g / 1e6) + ' z ' + L.size(t / 1e6)); }); }
       L.progress('Rysuję napisy', 0);
@@ -416,24 +458,28 @@
       var TPS = 254016000000, tb = +i.timebase, fps0 = TPS / tb, half = fps0 > 35 ? 2 : 1, den = tb * half, q = gcd(TPS, den), num = TPS / q; den /= q;
       var fps = num / den, W = i.width, H = i.height, first = Math.max(0, Math.floor((K.base + caps[0].start) * fps0)) / fps0, t0 = first - K.base, n = Math.ceil((caps[caps.length - 1].end - t0) * fps) + 1;
       var r = new N.Renderer(W, H); r.setStyle(K.style, Object.assign({ text: shown }, K.place));
-      var band = r.band(caps), out = E.capFile(i.project, i.name, 'mov'), enc = E.encoder({ W: W, H: H, bandY: band.y, bandH: band.h, num: num, den: den, out: out, long: n / fps > 180 }, j);
+      var band = r.band(caps), out = E.capFile(i.project, i.name, 'mov'); enc = E.encoder({ W: W, H: H, bandY: band.y, bandH: band.h, num: num, den: den, out: out, long: n / fps > 180 }, j);
       var c = document.createElement('canvas'); c.width = W; c.height = band.h;
-      var g = c.getContext('2d', { willReadFrequently: true }), last = null, buf = null, s0 = performance.now(), ui = 0;
+      var g = c.getContext('2d', { willReadFrequently: true }), last = null, id = -1, blank = -1, s0 = performance.now(), ui = 0;
       for (var f = 0; f < n; f++) {
         var t = t0 + (f + 0.5) / fps, cap = N.at(caps, t), o = cap ? r.ops(cap, t) : null, sg = o ? r.sig(cap, o) : '';
-        if (sg !== last) { g.clearRect(0, 0, W, band.h); if (o) r.paint(g, o, band.y); buf = g.getImageData(0, 0, W, band.h).data; last = sg; }
-        await enc.write(buf);
+        // klatka taka sama jak poprzednia albo pusta, która już była: nie rysujemy i nie kodujemy jej drugi raz
+        if (sg === last) enc.repeat(id);
+        else if (!o && blank >= 0) enc.repeat(id = blank);
+        else { g.clearRect(0, 0, W, band.h); if (o) r.paint(g, o, band.y); id = await enc.write(g.getImageData(0, 0, W, band.h).data); if (!o) blank = id; }
+        last = sg;
         if (performance.now() - ui > 120) { ui = performance.now(); var p = f / n, left = (ui - s0) / 1000 * (1 - p) / Math.max(p, 0.01); L.progress('Rysuję napisy', p, p > 0.04 ? 'Zostało około ' + L.dur(Math.max(1, left)) : ''); await new Promise(function (x) { setTimeout(x, 0); }); }
       }
-      await enc.end();
+      L.progress('Składam film z napisami', null); await enc.end(function (p) { L.progress('Składam film z napisami', p); }); enc = null;
       L.progress('Wstawiam na oś czasu', null);
       var pl = await B.call('placeCaptions', { file: out, start: first, end: first + n / fps, old: K.clip ? K.clip.node : null });
       var upd = !!K.clip; K.clip = { node: pl.node, file: out }; K.sig = sig(); save();
-      L.note((upd ? 'Napisy zaktualizowane' : 'Napisy są') + ' na ścieżce V' + pl.track + '. Możesz je dalej poprawiać tutaj i zaktualizować.');
+      var wm = L.wmAuto ? await L.wmAuto() : '';
+      L.note((upd ? 'Napisy zaktualizowane' : 'Napisy są') + ' na ścieżce V' + pl.track + '. Możesz je dalej poprawiać tutaj i zaktualizować.', { more: wm ? [wm] : [] });
     } catch (e) {
       var m = { IMPORT: 'Premiere nie zaimportowało pliku z napisami.', TRACK: 'Premiere nie dodało nowej ścieżki wideo. Dodaj pustą ścieżkę na górze i spróbuj ponownie.', PLACE: 'Premiere nie wstawiło napisów. Plik czeka w projekcie, w koszu LisCut. Możesz go przeciągnąć na oś czasu.' }[e.code];
       if (m) L.note(m, { err: true }); else L.oops(e);
-      if (j && out) j.cancel();
+      if (enc) await enc.drop();
     } finally { if (j) { L.busy(null); L.draw(); L.drawSource(); } }
   }
   $('#cAdd').onclick = function () { render(false); };

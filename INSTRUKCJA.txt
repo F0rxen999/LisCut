@@ -1,4 +1,4 @@
-﻿LISCUT 1.0 (dawniej LisekCut)
+﻿LISCUT 1.1 (dawniej LisekCut)
 Panel do Premiere Pro 2022 i nowszych
 
 INSTALACJA I AKTUALIZACJA (Windows)
@@ -9,6 +9,10 @@ INSTALACJA I AKTUALIZACJA (Windows)
 4. Otwórz Premiere i wybierz Window > Extensions > LisCut.
 
 Instalator włącza w rejestrze PlayerDebugMode. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
+
+START
+Menu pokazuje narzędzia: Auto cenzura i Napisy. Na dole zmienisz język panelu: polski, angielski albo niemiecki.
+Język mowy w nagraniu wybierasz osobno, obok przycisku Analizuj.
 
 NAPISY
 1. Wybierz: krótki film czy długi film.
@@ -26,9 +30,19 @@ NAPISY
 Pliki napisów leżą obok projektu, w folderze "LisCut napisy". Minuta pionowego filmu to mniej więcej 100-300 MB. Nie usuwaj pliku, który jest na osi czasu.
 
 CENZURA
-1. Zostaw włączone tylko ścieżki z głosem i kliknij Analizuj.
+1. Na rysunku osi czasu kliknij ścieżki, które chcesz ocenzurować. Dwuklik zostawia tylko jedną. Potem kliknij Analizuj.
 2. Kliknięcie słowa w tekście wykreśla je albo przywraca. Kliknięcie liter na liście zmienia, która część słowa znika.
 3. "Wycisz" dodaje klatki kluczowe głośności, niczego nie tnie. "Cofnij" przywraca głośność.
+
+WATERMARK
+1. Kliknij Watermark u góry panelu i wybierz obraz z komputera albo z projektu. Najlepiej PNG z przezroczystym tłem.
+2. Wybierz gotowe miejsca albo przeciągnij logo myszką. Strzałki przesuwają o 1 piksel, odstęp od krawędzi ustawisz w pikselach.
+3. Wybierz ścieżkę: automatyczną, nową na górze albo konkretną. Zajętej w tym fragmencie nie da się wybrać.
+4. "Dodawaj automatycznie" wstawia watermark razem z wyciszeniem i z napisami.
+
+KARTA GRAFICZNA
+Transkrypcja może liczyć się na karcie NVIDIA, AMD albo Intel Arc. Panel sam włącza to przy mocnej karcie i pobiera raz około 33 MB.
+W ustawieniach przycisk "Sprawdź kartę" pokazuje, czy karta naprawdę liczy. Przy problemie "Pokaż dziennik" otwiera szczegóły.
 
 DOBRZE WIEDZIEĆ
 - Ten sam fragment spisuje się raz. Druga zakładka używa gotowej transkrypcji.
@@ -42,4 +56,4 @@ Usuń dwa foldery:
 
 Mac: uruchom Zainstaluj-Mac.command, a do transkrypcji na komputerze wpisz w Terminalu: brew install whisper-cpp
 
-Składniki: whisper.cpp i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), czcionki na licencjach OFL i Apache 2.0 (folder fonts).
+Składniki: whisper.cpp, ggml i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), czcionki na licencjach OFL i Apache 2.0 (folder fonts).
