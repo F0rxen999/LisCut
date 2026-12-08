@@ -1,4 +1,4 @@
-﻿LISCUT 2.1 (dawniej LisekCut)
+﻿LISCUT 1.0 (dawniej LisekCut)
 Panel do Premiere Pro 2022 i nowszych
 
 INSTALACJA I AKTUALIZACJA (Windows)

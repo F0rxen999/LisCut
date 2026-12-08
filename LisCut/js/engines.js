@@ -56,7 +56,7 @@ function job() {
 
 /* ---------- Sieć ---------- */
 
-const UA = { 'User-Agent': 'LisCut/2.0' };
+const UA = { 'User-Agent': 'LisCut/1.0' };
 const isCert = e => /CERT|UNABLE_TO_|SELF_SIGNED|DEPTH_ZERO/.test(e.code || '');
 function netError(e) {
   if (e.cancelled) return e;
