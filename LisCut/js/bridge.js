@@ -20,6 +20,8 @@
       });
     });
   };
+  B.extPath = extPath;
+  B.reloadHost = function () { cep.evalScript('$.evalFile(' + JSON.stringify(extPath().replace(/\\/g, '/') + '/jsx/host.jsx').replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); }) + ')', function () {}); };
   B.openUrl = function (u) { window.cep.util.openURLInDefaultBrowser(u); };
   B.engines = function () {
     if (typeof require !== 'function') throw new Error('Panel nie ma dostępu do Node. Uruchom instalator jeszcze raz i zrestartuj Premiere.');

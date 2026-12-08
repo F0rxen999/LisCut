@@ -1,4 +1,4 @@
-﻿LISCUT 1.1 (dawniej LisekCut)
+﻿LISCUT 1.1.5 (dawniej LisekCut)
 Panel do Premiere Pro 2022 i nowszych
 
 INSTALACJA I AKTUALIZACJA (Windows)
@@ -36,13 +36,17 @@ CENZURA
 
 WATERMARK
 1. Kliknij Watermark u góry panelu i wybierz obraz z komputera albo z projektu. Najlepiej PNG z przezroczystym tłem.
-2. Wybierz gotowe miejsca albo przeciągnij logo myszką. Strzałki przesuwają o 1 piksel, odstęp od krawędzi ustawisz w pikselach.
+2. Wybierz gotowe miejsca albo przeciągnij logo myszką. W każdym miejscu może być inny obraz: kliknij je na liście i wybierz plik. Strzałki przesuwają o 1 piksel, odstęp od krawędzi ustawisz w pikselach.
 3. Wybierz ścieżkę: automatyczną, nową na górze albo konkretną. Zajętej w tym fragmencie nie da się wybrać.
 4. "Dodawaj automatycznie" wstawia watermark razem z wyciszeniem i z napisami.
 
 KARTA GRAFICZNA
 Transkrypcja może liczyć się na karcie NVIDIA, AMD albo Intel Arc. Panel sam włącza to przy mocnej karcie i pobiera raz około 33 MB.
 W ustawieniach przycisk "Sprawdź kartę" pokazuje, czy karta naprawdę liczy. Przy problemie "Pokaż dziennik" otwiera szczegóły.
+
+AKTUALIZACJE
+Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja, i sam się aktualizuje. Ustawienia i analizy zostają.
+Wyłączysz to w ustawieniach, w części Aktualizacje. Tam też sprawdzisz wersję ręcznie.
 
 DOBRZE WIEDZIEĆ
 - Ten sam fragment spisuje się raz. Druga zakładka używa gotowej transkrypcji.

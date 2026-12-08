@@ -2,7 +2,7 @@
 
 LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowane napisy i wstawia watermark. Działa po polsku, angielsku i niemiecku, na Twoim komputerze.
 
-**[Pobierz LisCut 1.1 na Windows](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1-Setup.exe)**, albo [paczkę ZIP](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.zip). Co nowego: [lista zmian](ZMIANY.md).
+**[Pobierz LisCut 1.1.5 na Windows](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.5-Setup.exe)**, albo [paczkę ZIP](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.5.zip). Co nowego: [lista zmian](ZMIANY.md).
 
 ![Panel LisCut: menu startowe, auto cenzura, watermark i style napisów](zrzuty/panel.png)
 
@@ -24,6 +24,7 @@ LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowan
 
 **Watermark**
 - Gotowe miejsca: rogi i środek na dole. Możesz też przeciągnąć logo myszką.
+- W każdym miejscu może być inny obraz.
 - Odstęp od krawędzi ustawiasz w pikselach, a ścieżkę wybierasz z listy.
 - Może dodawać się sam razem z wyciszeniem i napisami.
 
@@ -33,12 +34,12 @@ LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowan
 
 ![Instalator LisCut](zrzuty/instalator.png)
 
-1. Pobierz [`LisCut-1.1-Setup.exe`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1-Setup.exe) i uruchom.
+1. Pobierz [`LisCut-1.1.5-Setup.exe`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.5-Setup.exe) i uruchom.
 2. Jeśli Windows ostrzeże o nieznanym wydawcy, wybierz „Więcej informacji”, potem „Uruchom mimo to”. Plik nie ma płatnego podpisu.
 3. Zamknij Premiere Pro, gdy instalator o to poprosi.
 4. Otwórz Premiere i wybierz **Window > Extensions > LisCut**.
 
-Bez instalatora: pobierz [`LisCut-1.1.zip`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.zip), rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
+Bez instalatora: pobierz [`LisCut-1.1.5.zip`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.1.5.zip), rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
 
 Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
 
@@ -46,7 +47,7 @@ Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premier
 
 Wersja na Maca nie była jeszcze testowana.
 
-1. Pobierz i rozpakuj `LisCut-1.1.zip`, a potem w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
+1. Pobierz i rozpakuj `LisCut-1.1.5.zip`, a potem w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
 2. Do transkrypcji na komputerze zainstaluj Whisper: `brew install whisper-cpp`.
 
 ## Wymagania
@@ -59,6 +60,10 @@ Wersja na Maca nie była jeszcze testowana.
 
 Domyślnie mowa jest spisywana na Twoim komputerze i nagranie nigdzie nie trafia. Jeśli w ustawieniach wybierzesz ElevenLabs lub Groq, dźwięk zostanie wysłany do tej usługi.
 
+## Aktualizacje
+
+Od wersji 1.1.5 panel przy włączeniu sprawdza w tym repozytorium, czy jest nowsza wersja, i sam się aktualizuje. Wysyła tylko zwykłe zapytanie o plik do GitHuba. Można to wyłączyć w ustawieniach.
+
 Dokładny opis obsługi jest w pliku [INSTRUKCJA.txt](INSTRUKCJA.txt).
 
 ## Budowanie instalatora
@@ -66,7 +71,7 @@ Dokładny opis obsługi jest w pliku [INSTRUKCJA.txt](INSTRUKCJA.txt).
 Źródła są w folderze `instalator`. Skrypt `buduj.sh` działa na Linuksie i wymaga pakietów `mono-mcs` i `zip` oraz pakietów Pythona `ziglang`, `cairosvg` i `pillow`:
 
 ```
-bash instalator/buduj.sh LisCut LisCut-1.1-Setup.exe
+bash instalator/buduj.sh LisCut LisCut-1.1.5-Setup.exe
 ```
 
 ## Składniki

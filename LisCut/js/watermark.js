@@ -85,20 +85,20 @@
     $('#sheet').className = 'wide';
     var srcBtns = '<button class="ghost" id="wDisk">Z komputera</button><button class="ghost" id="wProj">Z projektu</button>';
     if (!n) {
-      $('#sheet .sh').innerHTML = '<div id="wm"><header><h2>Watermark</h2><button class="ghost" id="wOk">Wróć</button></header><div class="first"><h2>Wybierz swoje logo</h2><p>Najlepiej PNG z przezroczystym tłem. Trafi od razu w prawy górny róg i na środek na dole, a potem ustawisz je po swojemu.</p><div class="acts">' + srcBtns + '</div></div></div>';
+      $('#sheet .sh').innerHTML = '<div id="wm"><header><h2>Watermark</h2><button class="ghost" id="wOk">Wróć</button></header><div class="first"><h2>Wybierz swoje logo</h2><p>Najlepiej PNG z przezroczystym tłem. Trafi od razu w prawy górny róg i na środek na dole. Potem możesz dać w każde miejsce inny obraz.</p><div class="acts">' + srcBtns + '</div></div></div>';
     } else {
       var it = M.items[sel];
       $('#sheet .sh').innerHTML = '<div id="wm"><header><h2>Watermark</h2><button class="ghost" id="wOk">Wróć</button></header>' +
         '<div class="wp"><div class="wf"><canvas></canvas></div></div><div class="ws">' +
         '<div class="spots" role="group" aria-label="Gotowe miejsca">' + Object.keys(SPOT).map(function (k) { return '<button data-s="' + k + '" aria-pressed="' + M.items.some(function (q) { return spotOf(q) === k; }) + '"><i class="p-' + k + '"></i><span>' + SPOT[k][2] + '</span></button>'; }).join('') + '<button data-s="free"><i class="p-fr"></i><span>Dodaj własne miejsce</span></button></div>' +
         '<p class="hint">Przeciągnij logo myszką. Róg ramki zmienia wielkość, strzałki przesuwają o 1 piksel.</p>' +
-        '<div class="wi"><canvas id="wTh"></canvas><span data-raw>' + esc(it.name) + '</span>' + srcBtns + '</div>' +
+        '<div class="wq"><span>Obraz w każdym miejscu</span>' + M.items.map(function (q, i) { return '<div class="wi' + (i === sel ? ' on' : '') + '" data-i="' + i + '"><button class="wpk" aria-pressed="' + (i === sel) + '"><canvas></canvas><span><b>' + place1(q) + '</b><small data-raw>' + esc(q.name) + '</small></span></button>' + (i === sel ? srcBtns : '') + '<button class="icon" data-x aria-label="Usuń to logo" title="Usuń to logo"><svg><use href="#x"/></svg></button></div>'; }).join('') + '</div>' +
         '<div class="tr"><span>Wielkość</span><input type="range" id="wS" min="4" max="70" step="0.5"></div><div class="tr"><span>Widoczność</span><input type="range" id="wO" min="10" max="100"></div>' +
         '<div class="tr"><span>Odstęp od krawędzi</span><span class="step"><button id="wM" aria-label="Mniej">−</button><b id="wMv"></b><button id="wP" aria-label="Więcej">+</button></span></div>' +
         '<div class="tr"><span>Gdzie go wstawić</span><div class="seg" id="wR" role="radiogroup"><button role="radio" data-r="part">Wybrany fragment</button><button role="radio" data-r="all">Cała sekwencja</button></div></div>' +
         '<div class="wt"><span>Ścieżka watermarka</span><div class="lanes" id="wT" role="radiogroup" aria-label="Ścieżka watermarka"></div></div>' +
         '<button class="chk" id="wA"><span class="sw" role="switch" aria-checked="' + M.auto + '"></span><span>Dodawaj automatycznie<small>Razem z wyciszeniem przekleństw i z napisami.</small></span></button>' +
-        '<div class="wz"><button class="ghost" id="wDel">Usuń to logo</button><button class="ghost" id="wOff" hidden>Zdejmij z osi czasu</button><button class="primary" id="wGo"></button></div></div></div>';
+        '<div class="wz"><button class="ghost" id="wOff" hidden>Zdejmij z osi czasu</button><button class="primary" id="wGo"></button></div></div></div>';
       bind(it);
     }
     $('#wOk').onclick = L.closeSheet; $('#wDisk').onclick = fromDisk; $('#wProj').onclick = fromProject;
@@ -113,14 +113,18 @@
     $('#wT').onclick = function (e) { var b = e.target.closest('.lane'); if (!b) return; M.track = /^\d+$/.test(b.dataset.t) ? +b.dataset.t : b.dataset.t; upd(); tracks(); b = $('#wT [data-t="' + M.track + '"]'); if (b) b.focus(); };
     tracks(); readTracks();
     $('#wA').onclick = function () { M.auto = !M.auto; $('.sw', this).setAttribute('aria-checked', String(M.auto)); saveM(); };
-    $('#wDel').onclick = function () { M.items.splice(sel, 1); saveM(); view(); };
+    $('.wq').onclick = function (e) {
+      var r = e.target.closest('.wi'), i; if (!r) return; i = +r.dataset.i;
+      if (e.target.closest('[data-x]')) { M.items.splice(i, 1); if (i < sel) sel--; saveM(); return view(); }
+      if (e.target.closest('.wpk') && i !== sel) { sel = i; view(); var p = document.querySelector('.wi.on .wpk'); if (p) p.focus(); }
+    };
     $('.spots').onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return; var k = b.dataset.s, cur = M.items[sel], i;
       if (k === 'free') { M.items.push(Object.assign({}, cur, { a: null, b: null, x: 0.5, y: 0.4 })); sel = M.items.length - 1; }
-      else { i = M.items.findIndex(function (q) { return spotOf(q) === k; }); if (i >= 0) { if (M.items.length > 1) M.items.splice(i, 1); } else { M.items.push(Object.assign({}, cur, { a: SPOT[k][0], b: SPOT[k][1] })); sel = M.items.length - 1; } }
+      else { i = M.items.findIndex(function (q) { return spotOf(q) === k; }); if (i >= 0) sel = i; else { M.items.push(Object.assign({}, cur, { a: SPOT[k][0], b: SPOT[k][1] })); sel = M.items.length - 1; } }
       saveM(); view();
     };
-    var th = $('#wTh'), c = CAN[it.file], k = Math.min(54 / c.width, 34 / c.height), d = window.devicePixelRatio || 1; th.width = c.width * k * d; th.height = c.height * k * d; th.style.width = c.width * k + 'px'; drawSmooth(th.getContext('2d'), c, 0, 0, th.width, th.height);
+    document.querySelectorAll('.wi').forEach(function (r) { var th = $('canvas', r), c = CAN[M.items[+r.dataset.i].file], k = Math.min(46 / c.width, 30 / c.height), d = window.devicePixelRatio || 1; th.width = Math.max(1, c.width * k * d); th.height = Math.max(1, c.height * k * d); th.style.width = c.width * k + 'px'; drawSmooth(th.getContext('2d'), c, 0, 0, th.width, th.height); });
     $('#wGo').onclick = function () { place(false).then(function (t) { L.note(t.slice(0, 1) === '!' ? t.slice(1) : t, { err: t[0] === '!' }); if ($('#wm')) state(); }); };
     $('#wOff').onclick = function () { var w = current(); B.call('removeClips', w.nodes).then(function () { keep(null); L.note('Watermark zdjęty z osi czasu.'); state(); readTracks(); }, L.oops); };
     stage(); state();
@@ -172,7 +176,8 @@
     it.x = Math.max(w / 2, Math.min(V.W - w / 2, cx)) / V.W; it.y = Math.max(h / 2, Math.min(V.H - h / 2, cy)) / V.H;
     guides = { x: it.a === 'l' ? m : it.a === 'r' ? V.W - m : it.a === 'c' ? V.W / 2 : null, y: it.b === 't' ? m : it.b === 'b' ? V.H - m : it.b === 'm' ? V.H / 2 : null };
   }
-  function spots() { document.querySelectorAll('.spots [data-s]').forEach(function (b) { if (b.dataset.s !== 'free') b.setAttribute('aria-pressed', String(M.items.some(function (q) { return spotOf(q) === b.dataset.s; }))); }); }
+  function place1(it) { var k = spotOf(it); return k ? SPOT[k][2] : 'Własne miejsce'; }
+  function spots() { document.querySelectorAll('.wi').forEach(function (r) { var q = M.items[+r.dataset.i], b = $('b', r); if (q && b.textContent !== place1(q)) b.textContent = place1(q); }); document.querySelectorAll('.spots [data-s]').forEach(function (b) { if (b.dataset.s !== 'free') b.setAttribute('aria-pressed', String(M.items.some(function (q) { return spotOf(q) === b.dataset.s; }))); }); }
   $('#sheet').addEventListener('mousedown', function (e) {
     var b = e.target.closest('.wb'); if (!b) return; e.preventDefault(); b.focus();
     var i = +b.dataset.i, it = M.items[i], r = rect(it, V.W, V.H), x0 = e.clientX, y0 = e.clientY, size = e.target.tagName === 'I', s0 = it.s, moved = false;
@@ -190,7 +195,7 @@
   $('#sheet').addEventListener('keydown', function (e) {
     var b = e.target.closest('.wb'); if (!b) return; var it = M.items[+b.dataset.i], r = rect(it, V.W, V.H), d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], n = e.shiftKey ? 10 : 1;
     if (d) { e.preventDefault(); var X = r.x + d[0] * n, Y = r.y + d[1] * n; if (d[0]) { it.a = null; it.x = (X + r.w / 2) / V.W; if (it.y === undefined) it.y = (r.y + r.h / 2) / V.H; } if (d[1]) { it.b = null; it.y = (Y + r.h / 2) / V.H; if (it.x === undefined) it.x = (r.x + r.w / 2) / V.W; } upd(); spots(); }
-    if (e.key === 'Delete') { M.items.splice(+b.dataset.i, 1); saveM(); view(); }
+    if (e.key === 'Delete') { M.items.splice(+b.dataset.i, 1); if (+b.dataset.i < sel) sel--; saveM(); view(); }
   });
   window.addEventListener('resize', function () { if ($('.wf') && !$('#sheet').hidden && M.items.length) stage(); });
   function grab() {

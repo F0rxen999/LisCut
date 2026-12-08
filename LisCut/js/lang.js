@@ -38,7 +38,7 @@ Wycisz środek przekleństwa, zostaw początek i koniec|Mute the middle of a swe
 Ustaw In i Out na osi czasu albo zaznacz klipy, potem kliknij Analizuj. Zobaczysz listę znalezionych słów i całą transkrypcję. Montaż zostaje nietknięty, zmienia się tylko głośność.|Set In and Out in the timeline or select clips, then click Analyze. You will see the words it found and the full transcript. Your edit stays untouched, only the volume changes.|Setze In und Out in der Timeline oder wähle Clips aus und klicke auf Analysieren. Du siehst die gefundenen Wörter und das ganze Transkript. Dein Schnitt bleibt unverändert, nur die Lautstärke ändert sich.
 Wróć|Back|Zurück
 Wybierz swoje logo|Choose your logo|Wähle dein Logo
-Najlepiej PNG z przezroczystym tłem. Trafi od razu w prawy górny róg i na środek na dole, a potem ustawisz je po swojemu.|A PNG with a transparent background works best. It goes straight to the top right corner and the bottom center, then you can move it wherever you like.|Am besten ein PNG mit transparentem Hintergrund. Es landet gleich oben rechts und unten in der Mitte, danach setzt du es, wohin du willst.
+Najlepiej PNG z przezroczystym tłem. Trafi od razu w prawy górny róg i na środek na dole. Potem możesz dać w każde miejsce inny obraz.|A PNG with a transparent background works best. It goes straight to the top right corner and the bottom center. You can then use a different image in each spot.|Am besten ein PNG mit transparentem Hintergrund. Es landet gleich oben rechts und unten in der Mitte. Danach kannst du an jeder Stelle ein anderes Bild nehmen.
 Z komputera|From computer|Vom Computer
 Z projektu|From project|Aus dem Projekt
 Gotowe miejsca|Preset positions|Feste Positionen
@@ -140,6 +140,22 @@ Wycisz na zaznaczonych|Mute on the selected ones|Auf den gewählten stummschalte
 Karta zaczęła liczyć, ale przerwała z błędem. Szczegóły są w dzienniku.|The card started but stopped with an error. Details are in the log.|Die Karte hat begonnen, aber mit einem Fehler abgebrochen. Details stehen im Protokoll.
 Karta źle zapisuje mowę, więc lepiej policzy procesor.|The card gets the speech wrong, so the CPU will do better.|Die Karte erkennt die Sprache falsch, der Prozessor ist besser.
 Składam film z napisami|Assembling the caption video|Untertitelvideo wird zusammengesetzt
+Obraz w każdym miejscu|Image in each spot|Bild an jeder Stelle
+Własne miejsce|Custom spot|Eigene Stelle
+Aktualizacje|Updates|Aktualisierungen
+Aktualizuj automatycznie|Update automatically|Automatisch aktualisieren
+Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja.|When it opens, the panel checks GitHub for a newer version.|Beim Öffnen prüft das Panel auf GitHub, ob es eine neuere Version gibt.
+Sprawdź teraz|Check now|Jetzt prüfen
+Sprawdzam.|Checking.|Wird geprüft.
+Co nowego|What's new|Was ist neu
+Zaktualizuj|Update|Aktualisieren
+Wczytaj teraz|Load now|Jetzt laden
+Pobierz ręcznie|Download manually|Manuell herunterladen
+Poczekaj, aż panel skończy pracę.|Wait until the panel has finished.|Warte, bis das Panel fertig ist.
+Uruchom ponownie Premiere, żeby dokończyć.|Restart Premiere to finish.|Starte Premiere neu, um abzuschließen.
+Nie udało się odczytać numeru najnowszej wersji.|Could not read the latest version number.|Die neueste Versionsnummer konnte nicht gelesen werden.
+Paczka z nową wersją jest niepełna.|The package with the new version is incomplete.|Das Paket mit der neuen Version ist unvollständig.
+Windows nie pozwala zmienić plików panelu. Pobierz instalator i uruchom go ręcznie.|Windows does not allow changing the panel files. Download the installer and run it yourself.|Windows erlaubt keine Änderung der Panel-Dateien. Lade das Installationsprogramm und starte es selbst.
 Sprawdź kartę|Check the card|Karte prüfen
 Pokaż dziennik|Show log|Protokoll zeigen
 Przycisk niżej pokaże, czy karta naprawdę liczy.|The button below shows whether the card really does the work.|Die Taste unten zeigt, ob die Karte wirklich rechnet.
@@ -606,6 +622,15 @@ Przyszłość|Future|Zukunft`;
     [/^Zamieniono w (\d+) miejsc\S*$/, function (m) { return 'Replaced in ' + m[1] + X(m[1], ' spot.', ' spots.'); }, function (m) { return 'An ' + m[1] + X(m[1], ' Stelle', ' Stellen') + ' ersetzt.'; }],
     [/^Zapisano: (.+)$/, 'Saved: $1', 'Gespeichert: $1'],
     [/^Plik z tymi napisami zajmie około (\d+) GB\. .+$/, 'The file with these captions will take about $1 GB. For a film this long, regular Premiere captions or SRT are lighter, under More.', 'Die Datei mit diesen Untertiteln braucht etwa $1 GB. Für so lange Filme sind normale Premiere-Untertitel oder SRT leichter, unter Mehr.'],
+    [/^Masz wersję ([\d.]+)\.$/, 'You have version $1.', 'Du hast Version $1.'],
+    [/^Masz najnowszą wersję, ([\d.]+)\.$/, 'You have the latest version, $1.', 'Du hast die neueste Version, $1.'],
+    [/^Pobieram ([\d.]+)$/, 'Downloading $1', '$1 wird geladen'],
+    [/^Pobieram ([\d.]+), (\d+%)$/, 'Downloading $1, $2', '$1 wird geladen, $2'],
+    [/^Wersja ([\d.]+) jest gotowa\.$/, 'Version $1 is ready.', 'Version $1 ist bereit.'],
+    [/^Jest nowa wersja LisCut ([\d.]+)\.$/, 'A new version of LisCut is out: $1.', 'Es gibt eine neue LisCut-Version: $1.'],
+    [/^LisCut ([\d.]+) jest gotowy\.$/, 'LisCut $1 is ready.', 'LisCut $1 ist bereit.'],
+    [/^LisCut zaktualizowany do ([\d.]+)\.$/, 'LisCut updated to $1.', 'LisCut auf $1 aktualisiert.'],
+    [/^Nie udało się podmienić plików panelu: (.+)$/, 'Could not replace the panel files: $1', 'Die Panel-Dateien konnten nicht ersetzt werden: $1'],
     [/^Słucham i spisuję na (.+)$/, 'Listening and writing on the $1', 'Höre zu und schreibe mit auf der $1'],
     [/^Ostatnio liczyła karta (.+): (.+) nagrania w (.+)\.$/, 'Last run used the $1: $2 of audio in $3.', 'Zuletzt rechnete die Karte $1: $2 Aufnahme in $3.'],
     [/^Ostatnio liczył procesor: (.+) nagrania w (.+)\.$/, 'Last run used the CPU: $1 of audio in $2.', 'Zuletzt rechnete der Prozessor: $1 Aufnahme in $2.'],

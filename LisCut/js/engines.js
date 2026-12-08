@@ -68,7 +68,7 @@ function job() {
 
 /* ---------- Sieć ---------- */
 
-const UA = { 'User-Agent': 'LisCut/1.1' };
+const UA = { 'User-Agent': 'LisCut' };
 const isCert = e => /CERT|UNABLE_TO_|SELF_SIGNED|DEPTH_ZERO/.test(e.code || '');
 function netError(e) {
   if (e.cancelled) return e;
@@ -833,4 +833,4 @@ function keepImage(src) {
 }
 const writeBase64 = (f, b64) => fs.writeFileSync(f, Buffer.from(b64, 'base64'));
 
-module.exports = { dataUrl, keepImage, writeBase64, keepFont, gpu, testGpu, gpuReady, openLog, GPU, ffmpegReady: () => !!ffmpegExe(), ffmpegMb: FFMPEG ? FFMPEG.mb : 0, installFfmpeg, encoder, capFile, systemFonts, writeText: (f, t) => fs.writeFileSync(f, t), fileUrl: f => require('url').pathToFileURL(f).href, exists: f => fs.existsSync(f), DATA, TMP, MODELS, WIN, MAC, job, localStatus, installLocal, transcribe, findPreset, isAudioPreset, loadWav: A.load, RATE: A.RATE, store, _t: { unzip, download, post, pickCard, strong, parseWmi, parseCards, bestCard, judge, whyNot, local } };
+module.exports = { updater: ext => require('./updater.js')({ ext, data: DATA, download, unzip, win: WIN }), dataUrl, keepImage, writeBase64, keepFont, gpu, testGpu, gpuReady, openLog, GPU, ffmpegReady: () => !!ffmpegExe(), ffmpegMb: FFMPEG ? FFMPEG.mb : 0, installFfmpeg, encoder, capFile, systemFonts, writeText: (f, t) => fs.writeFileSync(f, t), fileUrl: f => require('url').pathToFileURL(f).href, exists: f => fs.existsSync(f), DATA, TMP, MODELS, WIN, MAC, job, localStatus, installLocal, transcribe, findPreset, isAudioPreset, loadWav: A.load, RATE: A.RATE, store, _t: { unzip, download, post, pickCard, strong, parseWmi, parseCards, bestCard, judge, whyNot, local } };

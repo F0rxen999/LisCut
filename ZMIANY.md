@@ -1,5 +1,11 @@
 # Lista zmian
 
+# 1.1.5
+
+- **Automatyczne aktualizacje**: przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja, pobiera ją i sam się odświeża. Można to wyłączyć w ustawieniach
+- **Watermark: inny obraz w każdym miejscu**, z osobną wielkością i widocznością
+- Kliknięcie zajętego miejsca wybiera logo zamiast je usuwać
+
 # 1.1
 
 ## Nowości

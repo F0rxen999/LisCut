@@ -19,7 +19,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("LisCut Setup")]
 [assembly: AssemblyProduct("LisCut")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("@PELNA@")]
 
 static class Col {
   public static readonly Color Nora = ColorTranslator.FromHtml("#211d29"), Futro = ColorTranslator.FromHtml("#2d2836"), Futro2 = ColorTranslator.FromHtml("#3a3445"), Kreska = ColorTranslator.FromHtml("#4a4357"),
@@ -28,7 +28,7 @@ static class Col {
 
 /* ---------- Praca na plikach: bez okien, żeby dało się ją sprawdzić testem ---------- */
 static class Work {
-  public const string Version = "1.1";
+  public const string Version = "@WERSJA@";
   public static string Roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
   public static string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
   public static string Cep { get { return Path.Combine(Roaming, "Adobe", "CEP"); } }
@@ -149,10 +149,10 @@ static class Karta {
 static class T {
   public static string L = "en";
   static readonly Dictionary<string, string[]> D = new Dictionary<string, string[]> {
-    { "new", new[] { "Zainstaluj LisCut 1.1", "Install LisCut 1.1", "LisCut 1.1 installieren" } },
+    { "new", new[] { "Zainstaluj LisCut @WERSJA@", "Install LisCut @WERSJA@", "LisCut @WERSJA@ installieren" } },
     { "newP", new[] { "Auto cenzura, napisy i watermark prosto w Premiere Pro.", "Auto censor, captions and watermark right inside Premiere Pro.", "Auto-Zensur, Untertitel und Wasserzeichen direkt in Premiere Pro." } },
     { "newS", new[] { "Instalator włączy w Premiere wczytywanie paneli bez podpisu Adobe (PlayerDebugMode). Bez tego LisCut się nie pokaże.", "Setup lets Premiere load panels without an Adobe signature (PlayerDebugMode). LisCut will not show up without it.", "Das Setup erlaubt Premiere, Panels ohne Adobe-Signatur zu laden (PlayerDebugMode). Sonst erscheint LisCut nicht." } },
-    { "up", new[] { "Zaktualizuj do 1.1", "Update to 1.1", "Auf 1.1 aktualisieren" } },
+    { "up", new[] { "Zaktualizuj do @WERSJA@", "Update to @WERSJA@", "Auf @WERSJA@ aktualisieren" } },
     { "upP", new[] { "LisCut już tu jest. Ustawienia, pobrany model mowy i transkrypcje zostaną na miejscu.", "LisCut is already here. Your settings, speech model and transcripts stay in place.", "LisCut ist schon da. Einstellungen, Sprachmodell und Transkripte bleiben erhalten." } },
     { "gpu", new[] { "Wykryta karta: {0}. LisCut będzie na niej liczyć transkrypcję.", "Graphics card found: {0}. LisCut will use it for transcription.", "Erkannte Karte: {0}. LisCut transkribiert damit." } },
     { "cpu", new[] { "Wykryta karta: {0}. Szybszy będzie procesor, więc LisCut go użyje.", "Graphics card found: {0}. The CPU is faster, so LisCut will use that.", "Erkannte Karte: {0}. Der Prozessor ist schneller, also nutzt LisCut ihn." } },
@@ -300,7 +300,7 @@ class Win : Form {
     un = uninstall;
     using (var g = Graphics.FromHwnd(IntPtr.Zero)) K = Math.Max(1, g.DpiX / 96f);
     var wa = Screen.PrimaryScreen.WorkingArea; K = Math.Min(K, Math.Min(wa.Width / 720f, wa.Height / 450f));
-    AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.CenterScreen; BackColor = Col.Nora; ClientSize = new Size(Z(680), Z(410)); Text = "LisCut 1.1"; DoubleBuffered = true; KeyPreview = true;
+    AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.CenterScreen; BackColor = Col.Nora; ClientSize = new Size(Z(680), Z(410)); Text = "LisCut @WERSJA@"; DoubleBuffered = true; KeyPreview = true;
     try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
     float px = K;
     Set(h, "LC Gabarito", 38 * px, Col.Tekst); Set(p, "LC Onest", 16.5f * px, Col.Tekst); Set(s, "LC Onest", 13 * px, Col.Szary);

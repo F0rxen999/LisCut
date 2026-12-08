@@ -6,7 +6,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
-  var DEF = { lang: '', speech: '', wm: null, kind: '', capStyle: {}, capCensor: 'mid', fav: [], myStyles: [], myFonts: [], gpuKnown: false, gpuLast: null, engine: 'local', model: 'turbo', gpu: false, elevenKey: '', groqKey: '', mild: false, pad: 25, preset: '', custom: [], masks: {} };
+  var DEF = { lang: '', speech: '', wm: null, kind: '', capStyle: {}, capCensor: 'mid', fav: [], myStyles: [], myFonts: [], gpuKnown: false, gpuLast: null, update: true, updFail: null, engine: 'local', model: 'turbo', gpu: false, elevenKey: '', groqKey: '', mild: false, pad: 25, preset: '', custom: [], masks: {} };
   var L = window.LC = {}; // wspólne rzeczy dla zakładki Napisy
   var set = {}, S = null, info = null, mode = 'io', tracks = {}, tracksFor = null, busy = null, sel = -1;
 
@@ -34,7 +34,7 @@
     o = o || {};
     var n = $('#note'); clearTimeout(noteTimer);
     if (!msg) { n.hidden = true; return; }
-    n.className = o.err ? 'err' : ''; $('p', n).innerHTML = [msg].concat(o.more || []).map(function (x) { return '<span>' + esc(x) + '</span> '; }).join('');
+    n.className = o.err ? 'err' : ''; $('p', n).innerHTML = [msg].concat(o.more || []).map(function (x) { return x && x.raw ? '<span data-raw>' + esc(x.raw) + '</span> ' : '<span>' + esc(x) + '</span> '; }).join('');
     var a = $('.acts', n); a.innerHTML = '';
     (o.acts || []).forEach(function (x) {
       var b = document.createElement('button'); b.className = 'ghost small'; b.textContent = x[0];
@@ -659,7 +659,9 @@
       '<h3>Cenzura</h3>' +
       '<button class="chk" id="sMild"><span class="sw" role="switch" aria-checked="' + set.mild + '"></span><span>Wyciszaj też łagodne słowa<small>Na przykład kurde, cholera, debil, frajer.</small></span></button>' +
       '<label class="field"><span>Zapas ciszy z każdej strony<b id="sPadV">' + set.pad + ' ms</b></span><input type="range" id="sPad" min="0" max="80" step="5" value="' + set.pad + '"><small>Zwiększ, jeśli wciąż słychać kawałek wyciętych liter.</small></label>' +
-      '<h3>Eksport dźwięku</h3><p>' + (set.preset ? esc(set.preset) : 'Preset WAV dobierany automatycznie z Premiere.') + '</p><p style="margin-top:8px"><button class="ghost small" id="sPreset">Wskaż własny preset</button> ' + (set.preset ? '<button class="ghost small" id="sPresetX">Wróć do automatycznego</button>' : '') + '</p>');
+      '<h3>Eksport dźwięku</h3><p>' + (set.preset ? esc(set.preset) : 'Preset WAV dobierany automatycznie z Premiere.') + '</p><p style="margin-top:8px"><button class="ghost small" id="sPreset">Wskaż własny preset</button> ' + (set.preset ? '<button class="ghost small" id="sPresetX">Wróć do automatycznego</button>' : '') + '</p>' +
+      '<h3>Aktualizacje</h3><button class="chk" id="uSw"><span class="sw" role="switch" aria-checked="' + set.update + '"></span><span>Aktualizuj automatycznie<small>Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja.</small></span></button><p id="uTxt" role="status"></p><p style="margin-top:8px"><button class="ghost small" id="uGo">Sprawdź teraz</button> <button class="link" id="uNew">Co nowego</button></p>');
+    L.update.box();
     $('#sOk').onclick = closeSheet;
     $('#sLang').value = set.lang; $('#sLang').onchange = function () { L.setLang(this.value); };
     $('#sheet').querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { set.engine = b.dataset.e; saveSet(); settings(); }; });
@@ -713,7 +715,7 @@
     set.tab = /^#(cut|cap)$/.test(location.hash) ? location.hash.slice(1) : 'home';
     window.LCI18N.start(set.lang);
     L.setLang = function (l) { set.lang = l; saveSet(); location.hash = set.tab === 'home' ? '' : set.tab; location.reload(); };
-    Object.assign(L, { $: $, esc: esc, tc: tc, pl: pl, dur: dur, size: size, note: note, oops: oops, C: C, B: B, E: E, set: set, saveSet: saveSet, analyze: analyze, refresh: refresh, drawSource: drawSource, progress: progress, sheet: sheet, closeSheet: closeSheet, RATE: RATE, FADE: FADE,
+    Object.assign(L, { $: $, esc: esc, tc: tc, pl: pl, dur: dur, size: size, note: note, oops: oops, C: C, B: B, E: E, set: set, saveSet: saveSet, analyze: analyze, refresh: refresh, drawSource: drawSource, progress: progress, stop: stop, sheet: sheet, closeSheet: closeSheet, RATE: RATE, FADE: FADE,
       info: function () { return info; }, flush: flush, span: span, S: function () { return S; }, go: go, marked: marked, busy: function (j) { if (j !== undefined) busy = j; return busy; }, setTracks: function (a) { tracks = {}; a.forEach(function (t) { tracks[t] = true; }); },
       whole: whole, cutsAt: function (base) { return S && info && S.id === info.id ? cuts().map(function (c) { return { start: c.start + S.base - base, end: c.end + S.base - base }; }) : []; } });
     tabs(); draw(); drawSource(); setTimeout(refresh, 0);

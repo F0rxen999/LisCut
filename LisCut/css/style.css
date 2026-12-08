@@ -348,8 +348,12 @@ body[data-tab=home] #bSet{margin-left:auto}
 .spots button[aria-pressed=true] i::after{background:var(--ruda)}
 .spots .p-tl::after{left:2px;top:2px}.spots .p-tr::after{right:2px;top:2px}.spots .p-bc::after{left:50%;margin-left:-6.5px;bottom:2px}
 .spots .p-fr::after{content:"+";left:0;right:0;top:0;width:auto;height:27px;background:none!important;text-align:center;font:600 19px/26px Gabarito;font-style:normal;color:var(--szary)}
-.wi{display:flex;align-items:center;gap:8px;margin:10px 0 4px}.wi canvas{flex:none}.wi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
-.wi .ghost{font-size:12.5px;padding:5px 10px;line-height:18px}
+.wq{margin:12px 0 6px;display:flex;flex-direction:column;gap:4px}.wq>span{color:var(--szary);font-size:13px;margin-bottom:2px}
+.wi{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 6px 5px 5px;border-radius:9px;background:var(--futro);border:1.5px solid transparent}
+.wi.on{border-color:var(--ruda);background:var(--futro2)}
+.wi .wpk{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;padding:2px;border-radius:6px}
+.wi .wpk canvas{flex:none;max-width:46px}.wi .wpk>span{min-width:0;display:block}.wi b{display:block;font-size:13px;font-weight:600;line-height:1.3}.wi small{display:block;color:var(--szary);font-size:11.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi .ghost{font-size:12.5px;padding:5px 10px;line-height:18px}.wi.on .ghost{background:var(--kreska)}.wi .icon{order:9}
 .ws .tr .seg{flex:1}.ws .tr .seg button{font-size:12.5px;padding:4px 5px}
 .ws .tr .step b{min-width:46px}
 .wz{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.wz .primary{margin-left:auto}
@@ -362,3 +366,5 @@ body[data-tab=home] #bSet{margin-left:auto}
 .gpu[hidden]{display:none}
 .gpu p{margin:0 0 8px;overflow-wrap:anywhere}
 .gpu.ok{border-color:var(--lod)}.gpu.bad{border-color:var(--ruda)}
+#note p span[data-raw]{display:block;color:var(--szary)}
+@media (max-width:380px){#wR button{padding-left:6px;padding-right:6px;white-space:normal;line-height:1.2}#wR{min-width:0}}
