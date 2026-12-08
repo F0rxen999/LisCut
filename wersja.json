@@ -1,23 +1,23 @@
 {
- "version": "1.2",
- "zip": "LisCut-1.2.zip",
- "sha256": "8c9d5bce0b2265250601cab22c739f6470ccbcbf15595664a7a3f8d251834af3",
- "size": 7588688,
+ "version": "1.2.2",
+ "zip": "LisCut-1.2.2.zip",
+ "sha256": "f8f74bf98b18929c19eb94733698b8bed46e623e051ae219e683fc2248962b3e",
+ "size": 7590646,
  "notes": {
   "pl": [
-   "Dokładniejsza cenzura: panel słyszy poszczególne głoski i wycisza sam środek słowa.",
-   "Nowy wygląd panelu i prostszy edytor napisów.",
-   "Własne presety napisów i przycisk Analizuj ponownie."
+   "Cisza trafia w słowo także wtedy, gdy transkrypcja pomyli się z czasem.",
+   "Przycisk Sprawdź niepewne miejsca nad listą przekleństw.",
+   "Zapisane analizy mierzą się od nowa same, potem kliknij Zastosuj zmiany."
   ],
   "en": [
-   "More accurate censoring: the panel hears individual sounds and mutes only the middle of the word.",
-   "A new look for the panel and a simpler caption editor.",
-   "Your own caption presets and an Analyze again button."
+   "Mutes land on the word even when the transcript gets its time wrong.",
+   "A Check uncertain spots button above the list of swear words.",
+   "Saved analyses are measured again on their own, then click Apply changes."
   ],
   "de": [
-   "Genauere Zensur: Das Panel hört einzelne Laute und schaltet nur die Wortmitte stumm.",
-   "Neues Aussehen des Panels und ein einfacherer Untertitel-Editor.",
-   "Eigene Untertitel-Presets und die Schaltfläche Erneut analysieren."
+   "Die Stille trifft das Wort auch dann, wenn das Transkript die Zeit falsch angibt.",
+   "Schaltfläche Unsichere Stellen prüfen über der Liste der Schimpfwörter.",
+   "Gespeicherte Analysen werden automatisch neu gemessen, danach die Änderungen anwenden."
   ]
  }
 }

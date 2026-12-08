@@ -1,5 +1,19 @@
 # Lista zmian
 
+# 1.2.2
+
+## Nowości
+
+- **Sprawdź niepewne miejsca**: przycisk nad listą przekleństw prowadzi do słów, które słabo słychać, i od razu je odtwarza
+
+## Poprawki
+
+- Cisza potrafiła trafić obok słowa, gdy transkrypcja podała jego czas za wcześnie lub za późno. Panel szuka teraz słowa w dźwięku do 1,5 sekundy w obie strony
+- Cięcie nie ląduje już w przerwie bez głosu, jeśli obok słychać słowo
+- Słowa wygwiazdkowane przez transkrypcję też są mierzone z dźwięku
+- Podgląd fali i „Posłuchaj” pokazują miejsce, w którym słowo naprawdę słychać
+- Zapisane wcześniej analizy mierzą się od nowa same, po otwarciu panelu
+
 # 1.2
 
 ## Nowości

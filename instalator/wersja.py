@@ -4,9 +4,9 @@ Robi pobierz/LisCut-X.zip i pobierz/LisCut-X-Setup.exe z folderu LisCut, a potem
 Krótka lista nowości w trzech językach jest w NOWOSCI niżej. Panele zaktualizują się, gdy te pliki trafią na gałąź main."""
 import hashlib, json, os, re, subprocess, sys, zipfile
 NOWOSCI = {
-    'pl': ['Dokładniejsza cenzura: panel słyszy poszczególne głoski i wycisza sam środek słowa.', 'Nowy wygląd panelu i prostszy edytor napisów.', 'Własne presety napisów i przycisk Analizuj ponownie.'],
-    'en': ['More accurate censoring: the panel hears individual sounds and mutes only the middle of the word.', 'A new look for the panel and a simpler caption editor.', 'Your own caption presets and an Analyze again button.'],
-    'de': ['Genauere Zensur: Das Panel hört einzelne Laute und schaltet nur die Wortmitte stumm.', 'Neues Aussehen des Panels und ein einfacherer Untertitel-Editor.', 'Eigene Untertitel-Presets und die Schaltfläche Erneut analysieren.'],
+    'pl': ['Cisza trafia w słowo także wtedy, gdy transkrypcja pomyli się z czasem.', 'Przycisk Sprawdź niepewne miejsca nad listą przekleństw.', 'Zapisane analizy mierzą się od nowa same, potem kliknij Zastosuj zmiany.'],
+    'en': ['Mutes land on the word even when the transcript gets its time wrong.', 'A Check uncertain spots button above the list of swear words.', 'Saved analyses are measured again on their own, then click Apply changes.'],
+    'de': ['Die Stille trifft das Wort auch dann, wenn das Transkript die Zeit falsch angibt.', 'Schaltfläche Unsichere Stellen prüfen über der Liste der Schimpfwörter.', 'Gespeicherte Analysen werden automatisch neu gemessen, danach die Änderungen anwenden.'],
 }
 v = re.search(r'ExtensionBundleVersion="([\d.]+)"', open('LisCut/CSXS/manifest.xml', encoding='utf8').read()).group(1)
 v = re.sub(r'^(\d+\.\d+)\.0$', r'\1', v)

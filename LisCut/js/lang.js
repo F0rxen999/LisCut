@@ -175,6 +175,8 @@ Albo Twój preset|Or your preset|Oder dein Preset
 Ścieżka, zakres i odstęp|Track, range and margin|Spur, Bereich und Abstand
 Twoje logo w rogach kadru, na całym filmie.|Your logo in the corners, over the whole video.|Dein Logo in den Ecken, über das ganze Video.
 Panel|Panel|Panel
+Sprawdź niepewne miejsca|Check uncertain spots|Unsichere Stellen prüfen
+To słowo słabo słychać, więc cięcie może być obok. Posłuchaj i w razie czego przesuń krawędzie.|This word is hard to hear, so the cut may be off. Listen and drag the edges if needed.|Dieses Wort ist schlecht zu hören, der Schnitt kann danebenliegen. Hör rein und verschiebe bei Bedarf die Ränder.
 Twoje presety|Your presets|Deine Presets
 Zarządzaj|Manage|Verwalten
 Wczytaj z pliku|Load from file|Aus Datei laden

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.liscut" ExtensionBundleVersion="1.2.0" ExtensionBundleName="LisCut" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.liscut" ExtensionBundleVersion="1.2.2" ExtensionBundleName="LisCut" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="com.liscut.panel" Version="1.2.0"/>
+    <Extension Id="com.liscut.panel" Version="1.2.2"/>
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>

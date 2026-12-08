@@ -409,3 +409,5 @@ body.wm #note{bottom:62px}
 #cfoot .primary,#foot .primary{margin-left:auto}#foot #clock+#bUndo:not([hidden])+.primary{margin-left:0}
 #strip button{color:var(--tekst)}#note .ghost{background:var(--kreska)}#note .ghost:hover{background:var(--nora)}
 @media (max-width:370px){footer .primary,.wz .primary{white-space:normal;line-height:18px;min-height:40px;padding:4px 22px 4px 13px;text-align:left}}
+#unsure{display:flex;align-items:center;gap:9px;margin:12px 0 8px;font-size:13px;color:var(--lod)}#unsure b{min-width:20px;padding:1px 6px;border-radius:8px;background:var(--lod);color:var(--dno);font-size:12px;text-align:center}#unsure:hover span{text-decoration:underline;text-underline-offset:2px}
+#insp .hint{margin:8px 0 10px}

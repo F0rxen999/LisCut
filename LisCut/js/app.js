@@ -78,7 +78,7 @@
   function fitSoon() {
     var x = S, l; if (!x || x.fitting || !(l = unfit(x)).length) return;
     if (l.length <= 4) return l.forEach(function (i) { fitOne(x, i); });
-    x.fitting = fitAll(x).then(function () { x.fitting = null; if (S !== x) return; fitSoon(); save(); if (!busy && set.tab === 'cut' && document.body.dataset.state === 'work') { drawFoot(); if (sel >= 0) drawInsp(); } });
+    x.fitting = fitAll(x).then(function () { x.fitting = null; if (S !== x) return; fitSoon(); save(); if (!busy && set.tab === 'cut' && document.body.dataset.state === 'work') { drawList(); drawFoot(); if (sel >= 0) drawInsp(); } });
   }
   function cuts() {
     var r = [];
@@ -92,7 +92,7 @@
   var saveT, due = null;
   function flush() {
     clearTimeout(saveT); var s = due; due = null; if (!s) return;
-    try { E.store.saveSession(s.id, { v: 1, words: s.words, over: s.over, off: s.off, base: s.base, end: s.end, tracks: s.tracks, only: s.only, layout: s.layout, applied: s.applied, sig: s.sig, speech: s.speech }); } catch (e) { oops(e); }
+    try { E.store.saveSession(s.id, { v: 1, words: s.words, over: s.over, off: s.off, base: s.base, end: s.end, tracks: s.tracks, only: s.only, layout: s.layout, applied: s.applied, sig: s.sig, speech: s.speech, fv: 3 }); } catch (e) { oops(e); }
   }
   /** Zapis z opóźnieniem pamięta, której analizy dotyczy: zmiana sekwencji ani zamknięcie panelu go nie gubią. */
   function save() { if (due && due !== S) flush(); due = S; clearTimeout(saveT); saveT = setTimeout(flush, 300); }
@@ -196,6 +196,7 @@
     stop(); S = null; sel = -1; redo = false;
     var d = E.store.session(id);
     if (d && d.v === 1 && whole(d)) {
+      if (d.fv !== 3) d.words.forEach(function (w) { delete w.fit; });   // pomiary starszą metodą liczymy od nowa
       adopt(d, id, null); var mine = S;
       E.store.audio(id).then(function (pcm) { if (S !== mine || !pcm) return; S.pcm = pcm; fitSoon(); if (!busy && set.tab === 'cut') { drawFoot(); if (sel >= 0) drawInsp(); } });
       d.tracks.forEach(function (t, k) { if (!k) tracks = {}; tracks[t] = true; });
@@ -396,9 +397,12 @@
   function letsHtml(k, mask) {
     return k.split('').map(function (c, i) { return '<b data-l="' + i + '" class="' + (mask[i] ? 'on' + (mask[i + 1] ? '' : ' z') : '') + '">' + esc(c) + '</b>'; }).join('');
   }
+  /** Miejsca, w których słowo nie zgadza się z tym, co słychać. Obejrzane i poprawione ręcznie już się nie liczą. */
+  function shaky(i) { var f = S.words[i].fit, o = S.over[i]; return isOn(i) && f !== undefined && (!f || f.q > 1.5) && !(o && (o.ranges || o.seen)); }
+  function doubts() { var r = []; for (var i = 0; i < S.words.length; i++) if (shaky(i)) r.push(i); return r; }
   function drawList() {
     var el = $('#swears'); if (!el) return;
-    var keep = $('#newWord') ? $('#newWord').value : '', g = groups(), focus = document.activeElement && document.activeElement.id === 'newWord';
+    var keep = $('#newWord') ? $('#newWord').value : '', g = groups(), doubt = [], focus = document.activeElement && document.activeElement.id === 'newWord';
     var n = g.reduce(function (a, x) { return a + x.on; }, 0);
     var chips = set.custom.map(function (c, i) {
       var cnt = S.hits.filter(function (h) { return h && h.custom === c.text; }).length;
@@ -408,6 +412,7 @@
     el.innerHTML = '<h2>Przekleństwa <small>' + (n ? n + ' ' + pl(n, 'miejsce', 'miejsca', 'miejsc') + ' do wyciszenia' : 'nic do wyciszenia') + '</small></h2>' +
       '<form class="add"><input type="text" id="newWord" placeholder="Dopisz swoje słowo lub zwrot" maxlength="60" aria-label="Dopisz słowo"><button class="ghost">Dodaj</button></form>' +
       (chips ? '<div class="mine">' + chips + '</div>' : '') +
+      (S.fitting || !(doubt = doubts()).length ? '' : '<button id="unsure"><b data-raw>' + doubt.length + '</b><span>Sprawdź niepewne miejsca</span></button>') +
       '<ul class="rows">' + g.map(function (x) {
         return '<li class="row' + (x.on ? '' : ' off') + '" data-k="' + esc(x.key) + '"><button class="sw" role="switch" aria-checked="' + !!x.on + '" aria-label="Wycisz ' + esc(x.key) + '"></button>' +
           '<span class="lets" data-raw>' + letsHtml(x.key, maskOf(x.idx[0])) + '</span>' +
@@ -416,6 +421,7 @@
       (g.length ? '<p class="hint">Kliknij litery, żeby zmienić, która część słowa ma zniknąć.</p>' : '<p class="hint">Nie słychać tu przekleństw. Dopisz własne słowo albo kliknij je w transkrypcji.</p>');
     $('#newWord').value = keep; if (focus) $('#newWord').focus();
     $('.add', el).onsubmit = function (e) { e.preventDefault(); addWord(); };
+    if ($('#unsure')) $('#unsure').onclick = function () { var i = doubt[0]; select(i, true); S.over[i] = Object.assign({}, S.over[i], { seen: true }); save(); drawList(); playWord(); };
   }
   function addWord() {
     var inp = $('#newWord'), t = inp.value.split(/\s+/).map(C.key).filter(Boolean).join(' ');
@@ -544,17 +550,20 @@
     el.innerHTML = '<div class="ih"><span class="lets" data-raw>' + letsHtml(S.keys[sel], m) + '</span>' +
       '<button class="ghost small" id="iPlay"' + (S.pcm ? '' : ' disabled') + '><svg><use href="#play"/></svg>Posłuchaj</button><button class="icon" id="iX" aria-label="Zamknij"><svg><use href="#x"/></svg></button></div>' +
       (S.pcm ? '<div class="wave"><canvas></canvas></div>' : '') +
+      (on && !(S.over[sel] && S.over[sel].ranges) && w.fit !== undefined && (!w.fit || w.fit.q > 1.5) ? '<p class="hint">To słowo słabo słychać, więc cięcie może być obok. Posłuchaj i w razie czego przesuń krawędzie.</p>' : '') +
       '<div class="ia"><button class="ghost small" id="iAll">Wycisz całe słowo</button><button class="ghost small" id="iSeek">Pokaż na osi czasu</button>' + (manual ? '<button class="ghost small" id="iAuto">Przywróć automatyczne</button>' : '') + '</div>';
     $('#iPlay').onclick = playWord;
     $('#iX').onclick = function () { var o = sel; sel = -1; paintWord(o); drawInsp(); };
     $('#iAll').onclick = function () { edit(sel, { on: true, mask: S.keys[sel].replace(/[\s\S]/g, '1') }); delete S.over[sel].ranges; changed([sel]); };
-    $('#iSeek').onclick = function () { B.call('seek', S.base + w.start).catch(oops); };
+    $('#iSeek').onclick = function () { B.call('seek', S.base + heard(w).a).catch(oops); };
     if (manual) $('#iAuto').onclick = function () { delete S.over[sel].ranges; delete S.over[sel].mask; changed([sel]); };
     if (S.pcm) wave();
   }
+  /** Gdzie słowo naprawdę słychać: zmierzone z dźwięku, a bez pomiaru czas z Whispera. */
+  function heard(w) { return C.fitted(w) ? { a: w.fit.t[0], b: w.fit.t[w.fit.t.length - 1] } : { a: w.start, b: w.end }; }
   function wave() {
     var box = $('#insp .wave'), cv = $('canvas', box), w = S.words[sel], r = rangesOf(sel), W = box.clientWidth, H = 74, dpr = window.devicePixelRatio || 1;
-    var total = S.pcm.length / RATE, a = Math.max(0, Math.min(w.start, r[0].start) - 0.3), z = Math.min(total, Math.max(w.end, r[r.length - 1].end) + 0.3);
+    var total = S.pcm.length / RATE, hw = heard(w), a = Math.max(0, Math.min(hw.a, r[0].start) - 0.3), z = Math.min(total, Math.max(hw.b, r[r.length - 1].end) + 0.3);
     if (view && view.sel === sel && view.drag) { a = view.a; z = view.z; }
     view = { sel: sel, a: a, z: z, W: W, drag: view && view.drag };
     cv.width = W * dpr; cv.height = H * dpr;
@@ -565,7 +574,7 @@
     for (i = 0; i < W; i += 2) {
       var t = a + (i + 1) / W * (z - a); p = Math.floor((a + i / W * (z - a)) * RATE); q = Math.floor((a + (i + 2) / W * (z - a)) * RATE); hi = 0;
       for (; p < q; p++) hi = Math.max(hi, Math.abs(S.pcm[p] || 0));
-      var hh = Math.max(1, hi / peak * 25), inside = t >= w.start && t <= w.end;
+      var hh = Math.max(1, hi / peak * 25), inside = t >= hw.a && t <= hw.b;
       g.fillStyle = cut.some(function (c) { return t > c.start && t < c.end; }) ? '#ff8d30' : inside ? '#f2f0e6' : '#5f776d';
       g.fillRect(i, mid - hh, 1.4, hh * 2);
     }
@@ -630,8 +639,8 @@
   }
   function stop() { if (P) P.stop(); }
   function setPlay(on) { $('#bPlay').innerHTML = '<svg><use href="#' + (on ? 'stop' : 'play') + '"/></svg><span>' + (on ? 'Zatrzymaj' : 'Odsłuch') + '</span>'; }
-  function playWord() { if (sel < 0 || !S.pcm) return; var w = S.words[sel]; play(Math.max(0, w.start - 0.7), w.end + 0.6); }
-  $('#bPlay').onclick = function () { if (P) return stop(); look('text'); play(sel >= 0 ? Math.max(0, S.words[sel].start - 1) : 0, S.pcm.length / RATE); };
+  function playWord() { if (sel < 0 || !S.pcm) return; var w = heard(S.words[sel]); play(Math.max(0, w.a - 0.7), w.b + 0.6); }
+  $('#bPlay').onclick = function () { if (P) return stop(); look('text'); play(sel >= 0 ? Math.max(0, heard(S.words[sel]).a - 1) : 0, S.pcm.length / RATE); };
 
   /* ---------- Wyciszanie w Premiere ---------- */
   async function apply(force) {

@@ -2,7 +2,7 @@
 
 LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowane napisy i wstawia watermark. Działa po polsku, angielsku i niemiecku, na Twoim komputerze.
 
-**[Pobierz LisCut 1.2 na Windows](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2-Setup.exe)**, albo [paczkę ZIP](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2.zip). Co nowego: [lista zmian](ZMIANY.md).
+**[Pobierz LisCut 1.2.2 na Windows](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2.2-Setup.exe)**, albo [paczkę ZIP](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2.2.zip). Co nowego: [lista zmian](ZMIANY.md).
 
 ![Panel LisCut: menu startowe, auto cenzura, watermark i style napisów](zrzuty/panel.png)
 
@@ -35,12 +35,12 @@ LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowan
 
 ![Instalator LisCut](zrzuty/instalator.png)
 
-1. Pobierz [`LisCut-1.2-Setup.exe`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2-Setup.exe) i uruchom.
+1. Pobierz [`LisCut-1.2.2-Setup.exe`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2.2-Setup.exe) i uruchom.
 2. Jeśli Windows ostrzeże o nieznanym wydawcy, wybierz „Więcej informacji”, potem „Uruchom mimo to”. Plik nie ma płatnego podpisu.
 3. Zamknij Premiere Pro, gdy instalator o to poprosi.
 4. Otwórz Premiere i wybierz **Window > Extensions > LisCut**.
 
-Bez instalatora: pobierz [`LisCut-1.2.zip`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2.zip), rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
+Bez instalatora: pobierz [`LisCut-1.2.2.zip`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.2.2.zip), rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
 
 Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
 
@@ -48,7 +48,7 @@ Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premier
 
 Wersja na Maca nie była jeszcze testowana.
 
-1. Pobierz i rozpakuj `LisCut-1.2.zip`, a potem w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
+1. Pobierz i rozpakuj `LisCut-1.2.2.zip`, a potem w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
 2. Do transkrypcji na komputerze zainstaluj Whisper: `brew install whisper-cpp`.
 
 ## Wymagania
@@ -72,7 +72,7 @@ Dokładny opis obsługi jest w pliku [INSTRUKCJA.txt](INSTRUKCJA.txt).
 Źródła są w folderze `instalator`. Skrypt `buduj.sh` działa na Linuksie i wymaga pakietów `mono-mcs` i `zip` oraz pakietów Pythona `ziglang`, `cairosvg` i `pillow`:
 
 ```
-bash instalator/buduj.sh LisCut LisCut-1.2-Setup.exe
+bash instalator/buduj.sh LisCut LisCut-1.2.2-Setup.exe
 ```
 
 ## Składniki
