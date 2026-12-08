@@ -1,0 +1,45 @@
+﻿LISCUT 2.1 (dawniej LisekCut)
+Panel do Premiere Pro 2022 i nowszych
+
+INSTALACJA I AKTUALIZACJA (Windows)
+1. Zamknij Premiere Pro.
+2. Rozpakuj cały ZIP do zwykłego folderu.
+3. Uruchom Zainstaluj-Windows.bat. Stary panel LisekCut zniknie, a pobrany model mowy, ustawienia i analizy przejdą do LisCut.
+   Jeśli Windows ostrzeże o nieznanym wydawcy, wybierz "Więcej informacji", potem "Uruchom mimo to".
+4. Otwórz Premiere i wybierz Window > Extensions > LisCut.
+
+Instalator włącza w rejestrze PlayerDebugMode. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
+
+NAPISY
+1. Wybierz: krótki film czy długi film.
+2. Ustaw In i Out, zaznacz klipy albo wybierz całą sekwencję i kliknij "Zrób napisy".
+3. Tekst: popraw słowa. Enter dzieli napis w miejscu kursora, Backspace na początku łączy z poprzednim. "Zamień wszędzie" poprawia powtarzający się błąd.
+   Kliknij słowo obok "Wyróżnij", żeby miało inny kolor.
+   "Cenzura przekleństw" zasłania je w tekście, np. k***a. Pole w edycji pokazuje pełne słowo, a przy "Ocenzuruj" zasłonisz lub odsłonisz dowolne.
+4. Styl: 179 gotowych stylów. Najedź myszą, żeby zobaczyć animację. Gwiazdka dodaje do ulubionych, "Losuj" wybiera za Ciebie.
+5. Dopasuj: czcionka, kolory, obrys, cień, poświata, 3D, tło, animacje, położenie. Zmieniony styl możesz zapisać jako własny.
+   Położenie zmienisz też, przeciągając obraz w podglądzie w górę lub w dół.
+6. "Dodaj na oś czasu" tworzy film z przezroczystym tłem i kładzie go na wolnej ścieżce nad obrazem.
+   Po zmianach kliknij "Zaktualizuj napisy", a panel podmieni klip.
+"Więcej" zapisuje zwykłe napisy Premiere albo plik SRT na YouTube.
+
+Pliki napisów leżą obok projektu, w folderze "LisCut napisy". Minuta pionowego filmu to mniej więcej 100-300 MB. Nie usuwaj pliku, który jest na osi czasu.
+
+CENZURA
+1. Zostaw włączone tylko ścieżki z głosem i kliknij Analizuj.
+2. Kliknięcie słowa w tekście wykreśla je albo przywraca. Kliknięcie liter na liście zmienia, która część słowa znika.
+3. "Wycisz" dodaje klatki kluczowe głośności, niczego nie tnie. "Cofnij" przywraca głośność.
+
+DOBRZE WIEDZIEĆ
+- Ten sam fragment spisuje się raz. Druga zakładka używa gotowej transkrypcji.
+- Montaż zmieniony po transkrypcji: zrób ją jeszcze raz. Panel sam to zauważy.
+- Klipy ze zmienioną prędkością przed wyciszaniem zagnieźdź (Nest).
+
+ODINSTALOWANIE (Windows)
+Usuń dwa foldery:
+  %APPDATA%\Adobe\CEP\extensions\com.liscut   (panel)
+  %LOCALAPPDATA%\LisCut                         (model mowy, ustawienia, zapisane analizy)
+
+Mac: uruchom Zainstaluj-Mac.command, a do transkrypcji na komputerze wpisz w Terminalu: brew install whisper-cpp
+
+Składniki: whisper.cpp i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), czcionki na licencjach OFL i Apache 2.0 (folder fonts).
