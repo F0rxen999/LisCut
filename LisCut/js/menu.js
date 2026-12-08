@@ -8,6 +8,7 @@
   h.innerHTML = '<div class="menu"><div class="mark"><svg><use href="#fox"/></svg><b data-raw>LisCut</b></div>' +
     '<button class="tool t1" data-tab="cut"><span><b>Auto cenzura</b><small>Znajduje przekleństwa i wycisza środek słowa.</small></span><i data-raw aria-hidden="true">' + L.marked(WORD, L.C.autoMask(WORD, set.lang)) + '</i></button>' +
     '<button class="tool t2" data-tab="cap"><span><b>Napisy</b><small>Animowane napisy do krótkich i długich filmów.</small></span><canvas aria-hidden="true"></canvas></button>' +
+    '<button class="tool t3" data-tab="wm"><span><b>Watermark</b><small>Twoje logo w rogach kadru, na całym filmie.</small></span><em aria-hidden="true"><svg><use href="#fox"/></svg><svg><use href="#fox"/></svg></em></button>' +
     '<div class="soons">' + soon + soon + soon + '</div>' +
     '<div class="langs" data-raw role="radiogroup" aria-label="Language">' + [['pl', 'Polski'], ['en', 'English'], ['de', 'Deutsch']].map(function (l) { return '<button role="radio" data-l="' + l[0] + '" aria-checked="' + (l[0] === set.lang) + '">' + l[1] + '</button>'; }).join('') + '<span id="ver"></span></div></div>';
   h.onclick = function (e) {

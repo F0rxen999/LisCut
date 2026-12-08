@@ -243,11 +243,20 @@ $.liscut = (function () {
                     hit = false; nRem = st.removed.length;
                     try { hit = writeRegion(p, plan, st, ks); } catch (e1) { hit = false; }
                     if (!hit) {
-                        // klucze zaokraglone do klatek: powtorz z zapasem pelnych klatek
-                        ks = dropNew(p, stateBefore);
-                        f2 = { a: Math.max(cs, Math.floor(s / fr) * fr), b: Math.min(ce, Math.ceil(e / fr) * fr) };
-                        plan = { a: f2.a + off, b: f2.b + off, pre: f2.a - fr >= cs ? f2.a - fr + off : null, post: f2.b + fr <= ce ? f2.b + fr + off : null };
-                        try { hit = writeRegion(p, plan, st, ks); } catch (e2) { hit = false; }
+                        // klucze zaokraglone do klatek: sciszanie trwa jedna klatke, jej srodek ma wypasc jak najblizej wlasciwego miejsca
+                        // gdy tam sie nie da (brzeg klipu, sasiednie ciecie), cisza obejmuje cale klatki
+                        for (o = 0; o < 2 && !hit; o++) {
+                            ks = dropNew(p, stateBefore);
+                            while (st.removed.length > nRem) { back = st.removed.pop(); setKey(p, Number(back.t), back.v); ks = keysOf(p); }
+                            if (o) f2 = { a: Math.max(cs, Math.floor(s / fr) * fr), b: Math.min(ce, Math.ceil(e / fr) * fr) };
+                            else {
+                                f2 = { a: s <= cs ? cs : (Math.round(s / fr - 0.5) + 1) * fr, b: e >= ce ? ce : Math.round(e / fr - 0.5) * fr };
+                                if (f2.b <= f2.a) f2.b = f2.a + fr;
+                                if (f2.b > ce) continue;
+                            }
+                            plan = { a: f2.a + off, b: f2.b + off, pre: f2.a - fr >= cs ? f2.a - fr + off : null, post: f2.b + fr <= ce ? f2.b + fr + off : null };
+                            try { hit = writeRegion(p, plan, st, ks); } catch (e2) { hit = false; }
+                        }
                         if (hit) out.snapped++;
                         else {
                             dropNew(p, stateBefore);

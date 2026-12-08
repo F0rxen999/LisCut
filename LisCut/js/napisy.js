@@ -3,7 +3,7 @@
   'use strict';
   var L = window.LC; if (!L || !L.E) return;
   var $ = L.$, esc = L.esc, N = window.LCCaps, C = L.C, B = L.B, E = L.E, set = L.set, STY = window.LCStyles;
-  var K = null, caps = [], R = null, pane = 'text', picked = false, P = null, T = 0, bg = null, zoom = false, cat = '', query = '', focusRow = -1, over = null;
+  var K = null, caps = [], R = null, pane = 'text', P = null, T = 0, bg = null, zoom = false, cat = '', query = '', focusRow = -1, over = null;
   L.K = function () { return K; };
 
   var KIND = {
@@ -11,15 +11,58 @@
     long: { name: 'Długi film', words: 14, chars: 76, gap: 0.9, dur: 6, bridge: 0.35, hold: 0.7, place: { y: 0.87, scale: 0.94, maxW: 0.76, lines: 2 }, punct: true, style: 'Filmowe:Klasyczne filmowe' }
   };
   var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
-  function styleById(id) { return STY.concat(set.myStyles).filter(function (s) { return s.id === id; })[0]; }
+  function styleById(id) { var p = preById(id); return p ? Object.assign({}, p.style, { id: p.id, name: p.name, cat: 'Moje' }) : STY.filter(function (s) { return s.id === id; })[0]; }
+
+  /* ---------- Własne presety ----------
+     Preset to cały wygląd: styl, położenie, wielkość, ile słów naraz, interpunkcja i cenzura tekstu. */
+  function preById(id) { return set.presets.filter(function (p) { return p.id === id; })[0]; }
+  var num = function (v, a, b, d) { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+  /** Przepuszcza tylko takie pola stylu, jakie mają style z biblioteki, i w takim samym typie. */
+  var sch = null, kindOf = function (v) { return v === null ? 'n' : Array.isArray(v) ? 'a' : typeof v; };
+  function cleanStyle(st) {
+    var walk = function (o, p, f) { Object.keys(o).forEach(function (k) { f(o, k, p + k); if (kindOf(o[k]) === 'object') walk(o[k], p + k + '.', f); }); };
+    if (!sch) { sch = {}; STY.forEach(function (x) { walk(N.full(x), '', function (o, k, q) { (sch[q] = sch[q] || {})[kindOf(o[k])] = 1; }); }); }
+    walk(st, '', function (o, k, q) {
+      var v = o[k], t = kindOf(v), ok = !!(sch[q] && sch[q][t]);
+      if (t === 'number') { ok = ok && isFinite(v); if (ok) o[k] = Math.max(-2000, Math.min(2000, v)); }
+      if (t === 'a') ok = ok && v.length > 0 && v.length <= 12 && v.every(function (c) { return typeof c === 'string' && c.length < 60; });
+      if (!ok || t === 'string' && v.length > 200) delete o[k];
+    });
+    ['stroke', 'stroke2', 'shadow', 'glow', 'ext'].forEach(function (k) { if (st[k] && typeof st[k].c !== 'string') st[k] = null; }); if (st.box && (!st.box.m || !st.box.c)) st.box = null;
+    st = N.full(st); st.weight = num(st.weight, 100, 900, 700); st.size = num(st.size, 20, 240, 92); st.lh = num(st.lh, 0.7, 3, 1.14); return st;
+  }
+  /** Sprawdza preset z pliku albo ze starych ustawień. Zwraca poprawny albo null. */
+  function cleanPreset(p) {
+    try {
+      if (!p || typeof p.name !== 'string' || !p.name.trim() || !KIND[p.kind] || !p.style || typeof p.style.font !== 'string') return null;
+      var k = KIND[p.kind], l = p.place || {}, st = cleanStyle(copy(p.style)); st.font = st.font.replace(/["\;{}<>]/g, '').slice(0, 80) || 'Montserrat'; st.cat = 'Moje'; delete st.long;
+      var o = { id: String(p.id || '').slice(0, 60), name: p.name.trim().slice(0, 40), kind: p.kind, style: st,
+        place: { y: num(l.y, 0.06, 0.96, k.place.y), scale: num(l.scale, 0.4, 2, k.place.scale), maxW: num(l.maxW, 0.4, 0.98, k.place.maxW), lines: Math.round(num(l.lines, 1, 4, k.place.lines)) },
+        punct: p.punct === undefined ? k.punct : !!p.punct, censor: p.censor === 'off' || CENS[p.censor] ? p.censor : 'mid', perWords: Math.round(num(p.perWords, 1, 20, k.words)), perChars: Math.round(num(p.perChars, 10, 200, k.chars)) };
+      var c = document.createElement('canvas'), r = new N.Renderer(200, 100); c.width = 200; c.height = 100; r.setStyle(st, o.place); r.draw(c.getContext('2d'), DEMOCAP, 0.6); // styl, którego nie da się narysować, odpada
+      return o;
+    } catch (e) { return null; }
+  }
+  function freeName(n) { var b = n, i = 2; while (set.presets.some(function (p) { return p.name.toLowerCase() === n.toLowerCase(); })) n = b + ' ' + i++; return n; }
+  function preChanged() { if (!K || again) L.draw(); else if (pane === 'style') preBar(); }
+  function newId() { return 'P:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function presetOf(name) { return { id: newId(), name: name, kind: K.kind, style: copy(K.style), place: copy(K.place), punct: K.punct, censor: K.censor, perWords: K.perWords, perChars: K.perChars }; }
+  function look(o) { var st = copy(o.style); ['id', 'name', 'cat', 'long'].forEach(function (k) { delete st[k]; }); return JSON.stringify([o.kind, st, o.place.y, o.place.scale, o.place.maxW, o.place.lines, !!o.punct, o.censor, o.perWords, o.perChars]); }
+  /** Przenosi wygląd z presetu do napisów. Tekst zostaje, podział na napisy zmienia się tylko, gdy preset ma inną liczbę słów. */
+  function wear(p) {
+    var cut = K.kind !== p.kind || K.perWords !== p.perWords || K.perChars !== p.perChars;
+    K.kind = p.kind; K.style = copy(N.full(styleById(p.id))); K.place = copy(p.place); K.punct = p.punct; K.censor = p.censor; K.perWords = p.perWords; K.perChars = p.perChars; K.preset = p.id; return cut;
+  }
 
   /* ---------- Dane ---------- */
   L.create = function (d, pcm) {
+    var old = again && K && K.id === L.info().id ? K : null; again = srcOpen = false;
     var k = KIND[set.kind || 'short'], st = styleById(set.capStyle[set.kind]) || styleById(k.style);
     K = {
       id: L.info().id, kind: set.kind || 'short', raw: d.words, words: d.words.map(function (w) { return { text: w.text, start: w.start, end: w.end }; }),
-      base: d.base, end: d.end, tracks: d.tracks, only: d.only, layout: d.layout, speech: d.speech || 'pl', pcm: pcm, style: copy(N.full(st)), place: copy(k.place), punct: k.punct, censor: set.capCensor || 'mid', perWords: k.words, perChars: k.chars, clip: K && K.id === L.info().id ? K.clip : null, sig: ''
+      base: d.base, end: d.end, tracks: d.tracks, only: d.only, layout: d.layout, speech: d.speech || 'pl', pcm: pcm, style: copy(N.full(st)), place: copy(k.place), punct: k.punct, censor: set.capCensor || 'mid', perWords: k.words, perChars: k.chars, clip: K && K.id === L.info().id ? K.clip : null, sig: '', preset: ''
     };
+    var pre = preById(set.capPreset); if (old) ['kind', 'style', 'place', 'punct', 'censor', 'perWords', 'perChars', 'preset'].forEach(function (f) { K[f] = old[f]; }); else if (pre) wear(pre); // nowa analiza zmienia tekst, wygląd zostaje
     rechunk(); T = caps.length ? caps[0].words[0].end - 0.01 : 0; pane = 'text';
     E.store.saveAudio(K.id + ':cap', pcm); save(); grab();
   };
@@ -57,7 +100,7 @@
   window.addEventListener('beforeunload', flush);
   L.onSequence = function (i) {
     if (K && K.id === i.id) return;
-    L.stop(); K = null; R = null; bg = null; picked = false;
+    L.stop(); K = null; R = null; bg = null; again = false;
     var d = E.store.session(i.id + ':cap');
     if (d && d.v === 2 && d.style && d.place && Array.isArray(d.breaks) && KIND[d.kind] && L.whole(d)) { K = d; if (!CENS[K.censor] && K.censor !== 'off') K.censor = K.censor === false ? 'off' : 'mid'; K.pcm = null; var mine = K; E.store.audio(i.id + ':cap').then(function (p) { if (K !== mine || !p) return; K.pcm = p; if (!L.busy() && set.tab === 'cap' && $('#pv')) foot(); }); build(); T = caps.length ? caps[0].words[0].end - 0.01 : 0; grab(); }
     if (set.tab === 'cap') L.draw();
@@ -65,34 +108,52 @@
   function sig() { return JSON.stringify([K.words, K.breaks, K.style, K.place, K.punct, K.censor, set.mild, set.custom]); }
 
   /* ---------- Ekrany ---------- */
-  L.onSource = function () { if (set.tab === 'cap') kindRow(); };
-  function kindRow() { document.querySelectorAll('#kind button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.kind === set.kind)); }); }
-  $('#kind').onclick = function (e) { var b = e.target.closest('button'); if (b) { set.kind = b.dataset.kind; L.saveSet(); kindRow(); } };
+  /* Przed napisami widać tylko zakres i przycisk. Ścieżka i język są dobrane same, więc chowają się w jednej linijce. */
+  var srcOpen = false, again = false;
+  L.again = function () { return again && !!K; };
+  /** Z edytora z powrotem do wyboru zakresu. Dotychczasowe napisy zostają, dopóki nowa analiza się nie uda. */
+  L.redo = redo; L.capState = function () { return K && !again ? 'work' : 'setup'; };
+  function redo(on) { L.stop(); L.note(); again = srcOpen = on; L.draw(); L.drawSource(); if (on) L.refresh(); }
+  L.onSource = function () {
+    var c = set.tab === 'cap', i = L.info(), on = i ? i.tracks.filter(function (t) { return t.clips && L.tracks()[t.index]; }) : [], slim = c && !srcOpen && on.length > 0;
+    $('#source').classList.toggle('slim', slim); $('#srcMore').hidden = !c || !on.length;
+    $('#srcMore').innerHTML = slim ? '<span data-raw>' + on.map(function (t) { return 'A' + (t.index + 1); }).join(', ') + '</span><span>' + { pl: 'Polski', en: 'Angielski', de: 'Niemiecki' }[set.speech] + '</span><b>Zmień ścieżkę lub język</b>' : '<b>Zwiń</b>';
+  };
+  $('#srcMore').onclick = function () { srcOpen = !srcOpen; L.onSource(); };
 
+  function start(kind, pre) { set.kind = kind; set.capPreset = pre; L.saveSet(); marks(); }
+  function marks() {
+    document.querySelectorAll('#pre [data-k]').forEach(function (b) { b.setAttribute('aria-checked', String(!preById(set.capPreset) && b.dataset.k === (set.kind || 'short'))); });
+    document.querySelectorAll('#mine .tile').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === set.capPreset)); });
+  }
+  /** Góra ekranu wyboru: rodzaj filmu i własne presety. */
+  function drawPre() {
+    var p = $('#pre'); R = null;
+    if (again) { p.className = 'redo'; p.innerHTML = L.keepHtml('Wróć do obecnych napisów'); $('#kKeep').onclick = function () { redo(false); }; return; }
+    p.className = 'sec';
+    p.innerHTML = '<h2>Jaki film robisz?</h2><div class="kinds" role="radiogroup" aria-label="Jaki film robisz?">' +
+      '<button role="radio" data-k="short"><span class="scr v"><i></i></span><span><b>Krótki film</b><small>Po kilka dużych słów, na Shorts i TikTok.</small></span></button>' +
+      '<button role="radio" data-k="long"><span class="scr h"><i></i></span><span><b>Długi film</b><small>Spokojne napisy na dole kadru.</small></span></button></div>' +
+      (set.presets.length ? '<h3><span>Albo Twój preset</span><button class="link" id="preMan">Zarządzaj</button></h3><div class="shelf" id="mine"></div>' : '');
+    p.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { start(b.dataset.k, ''); }; });
+    if (set.presets.length) { $('#preMan').onclick = manage; mount($('#mine'), set.presets.map(function (q) { return styleById(q.id); }), $('#source'), false); }
+    marks();
+  }
   L.draw = function () {
     if (set.tab !== 'cap' || L.busy()) return;
     var m = $('#caps'); tiles.length = 0;
-    $('#foot').hidden = $('#insp').hidden = true;
-    $('#kind').hidden = false; $('#source').hidden = !!K || !picked; $('#cfoot').hidden = !K;
-    if (!K) {
-      R = null;
-      if (!picked) {
-        m.innerHTML = '<div class="start"><h2>Jaki film robisz?</h2><div class="kinds">' +
-          '<button data-k="short"><span class="scr v"><i></i></span><b>Krótki film</b><small>Shorts, Reels, TikTok. Po kilka dużych słów naraz.</small></button>' +
-          '<button data-k="long"><span class="scr h"><i></i></span><b>Długi film</b><small>Zwykły odcinek. Spokojne napisy na dole, do dwóch linijek.</small></button></div></div>';
-        m.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { set.kind = b.dataset.k; L.saveSet(); picked = true; L.draw(); L.drawSource(); L.refresh(); }; });
-      } else {
-        m.innerHTML = '<div class="empty"><h2>' + (set.kind === 'long' ? 'Napisy do długiego filmu' : 'Napisy do krótkiego filmu') + '</h2><p>Wybierz fragment osi czasu i kliknij Zrób napisy. Zanim cokolwiek trafi do Premiere, poprawisz tekst i wybierzesz wygląd.</p><button class="link" id="kBack">Zmień rodzaj filmu</button></div>';
-        $('#kBack').onclick = function () { picked = false; L.draw(); };
-      }
-      return;
-    }
-    m.innerHTML = '<div class="cap"><div class="pv"><canvas id="pv"></canvas><div class="pvb"><button class="ghost small" id="pZoom"></button><button class="ghost small" id="pBg" title="Użyj klatki spod głowicy w Premiere jako tła podglądu">Klatka z Premiere</button><button class="ghost small" id="pNew">Nowe napisy</button></div></div>' +
+    L.shell();
+    if (!K || again) { m.innerHTML = ''; return drawPre(); }
+    m.innerHTML = '<div class="cap"><div class="pv"><canvas id="pv"></canvas><div class="pvp"><button id="cPlay"></button><span id="cClock"></span></div><div class="pvb"><div id="pMenu" hidden><button id="pZoom"></button><button id="pBg" title="Użyj klatki spod głowicy w Premiere jako tła podglądu">Klatka z Premiere</button><button id="pRnd">Wylosuj styl</button><button id="pNew">Nowe napisy</button></div><button class="icon" id="pDots" aria-label="Opcje podglądu" title="Opcje podglądu" aria-expanded="false"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 2.200a1.500 1.500 0 110 3 1.500 1.500 0 010-3zm0 4.300a1.500 1.500 0 110 3 1.500 1.500 0 010-3zm0 4.300a1.500 1.500 0 110 3 1.500 1.500 0 010-3z"/></svg></button></div></div>' +
       '<div class="side"><div class="seg" id="panes" role="tablist"><button role="tab" data-p="text">Tekst</button><button role="tab" data-p="style">Styl</button><button role="tab" data-p="tune">Dopasuj</button></div><div id="pane"></div></div></div>';
     $('#panes').onclick = function (e) { var b = e.target.closest('button'); if (b) { pane = b.dataset.p; drawPane(); } };
+    $('#pDots').onclick = function () { var m = $('#pMenu'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', String(!m.hidden)); };
+    $('#pMenu').onclick = function () { this.hidden = true; $('#pDots').setAttribute('aria-expanded', 'false'); };
+    $('#cPlay').onclick = L.toggle; btn();
+    $('#pRnd').onclick = function () { pick(STY[Math.floor(Math.random() * STY.length)].id); play(caps.length ? Math.max(0, (N.at(caps, T) || caps[0]).start) : 0); };
     $('#pZoom').onclick = function () { zoom = !zoom; preview(); };
     $('#pBg').onclick = function () { grab(true); };
-    $('#pNew').onclick = function () { L.note('Zacząć od nowa? Poprawki tekstu w tych napisach przepadną. Napisy na osi czasu zostaną.', { acts: [['Zacznij od nowa', function () { L.stop(); flush(); E.store.saveSession(K.id + ':cap', {}); K = null; picked = false; L.draw(); L.drawSource(); }]] }); };
+    $('#pNew').onclick = function () { L.note('Zacząć od nowa? Poprawki tekstu w tych napisach przepadną. Napisy na osi czasu zostaną.', { acts: [['Zacznij od nowa', function () { L.stop(); flush(); E.store.saveSession(K.id + ':cap', {}); K = null; L.draw(); L.drawSource(); }]] }); };
     dragY($('#pv'));
     build(); restyle().then(function () { drawPane(); foot(); });
   };
@@ -164,9 +225,8 @@
     P = window.LCPlay({ pcm: K.pcm, rate: L.RATE, from: from, to: K.pcm.length / L.RATE, cuts: L.cutsAt(K.base), fade: L.FADE, tick: function (t) { preview(t); }, end: function () { P = null; btn(); } });
     btn();
   }
-  function btn() { $('#cPlay').innerHTML = '<svg><use href="#' + (P ? 'stop' : 'play') + '"/></svg><span>' + (P ? 'Zatrzymaj' : 'Odtwórz') + '</span>'; }
+  function btn() { var b = $('#cPlay'), t = P ? 'Zatrzymaj' : 'Odtwórz'; if (!b) return; b.innerHTML = '<svg><use href="#' + (P ? 'stop' : 'play') + '"/></svg>'; b.title = t; b.setAttribute('aria-label', t); }
   L.toggle = function () { if (P) L.stop(); else play(T >= (K.pcm ? K.pcm.length / L.RATE : 0) - 0.3 ? 0 : T); };
-  $('#cPlay').onclick = L.toggle;
 
   /* ---------- Panele ---------- */
   function drawPane() {
@@ -177,18 +237,20 @@
   }
 
   /* ----- Tekst ----- */
+  var textOpen = false;
   function textPane() {
     var s = K.kind === 'short';
-    $('#pane').innerHTML = '<div class="opts"><label>' + (s ? 'Słów naraz' : 'Liter w napisie') + '<span class="step"><button id="tM" aria-label="Mniej">−</button><b id="tN"></b><button id="tP" aria-label="Więcej">+</button></span></label>' +
-      sw('tI', 'Interpunkcja', K.punct) + '</div>' +
+    $('#pane').innerHTML = '<div class="opts bar"><label>' + (s ? 'Słów naraz' : 'Liter w napisie') + '<span class="step"><button id="tM" aria-label="Mniej">−</button><b id="tN"></b><button id="tP" aria-label="Więcej">+</button></span></label><button class="link" id="tO" aria-expanded="' + textOpen + '">Opcje tekstu</button></div>' +
+      '<div id="tX" class="box"' + (textOpen ? '' : ' hidden') + '>' + sw('tI', 'Interpunkcja', K.punct) +
       '<div class="cen"><span>Cenzura przekleństw</span><div class="seg" id="tC" role="radiogroup" aria-label="Cenzura przekleństw w tekście">' + [['off', 'Brak']].concat(Object.keys(CENS).map(function (k) { return [k, sample(k)]; })).map(function (o) { return '<button role="radio" data-z="' + o[0] + '" aria-checked="' + (K.censor === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
-      '<form class="add rep"><input type="text" id="rA" placeholder="Zamień wszędzie słowo" aria-label="Słowo do zamiany"><input type="text" id="rB" placeholder="na" aria-label="Nowe słowo"><button class="ghost">Zamień</button></form>' +
+      '<form class="add rep"><input type="text" id="rA" placeholder="Zamień wszędzie słowo" aria-label="Słowo do zamiany"><input type="text" id="rB" placeholder="na" aria-label="Nowe słowo"><button class="ghost">Zamień</button></form></div>' +
       '<div id="rows"></div><p class="hint">Enter dzieli napis w miejscu kursora. Backspace na początku łączy go z poprzednim.</p>';
     var n = function () { $('#tN').textContent = s ? K.perWords : K.perChars; }; n();
     var ch = function (d) {
       if (s) { K.perWords = Math.max(1, Math.min(8, K.perWords + d)); K.perChars = K.perWords === 1 ? 40 : 6 + K.perWords * 6; if (K.perWords === 3) K.perChars = 18; } else K.perChars = Math.max(24, Math.min(120, K.perChars + d * 6));
       n(); rechunk(); setR(); rows(); changed();
     };
+    $('#tO').onclick = function () { textOpen = !textOpen; $('#tX').hidden = !textOpen; this.setAttribute('aria-expanded', String(textOpen)); };
     $('#tM').onclick = function () { ch(-1); }; $('#tP').onclick = function () { ch(1); };
     $('#tC').onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -264,6 +326,7 @@
     build(c.from, c.from + nw.length); setR(); return nw.length > 0;
   }
   function focusAt(i, pos) { var el = rowAt(i); el = el && $('textarea', el); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  document.addEventListener('mousedown', function (e) { var m = $('#pMenu'); if (m && !m.hidden && !e.target.closest('.pvb')) m.hidden = true; });
   $('#caps').addEventListener('focusin', function (e) { var r = e.target.closest('.cr'); if (!r || e.target.tagName !== 'TEXTAREA') return; focusRow = +r.dataset.c; var c = caps[focusRow], raw = c && capText(c); if (c && e.target.value !== raw) { var at = e.target.selectionStart; e.target.value = raw; e.target.setSelectionRange(at, at); grow(e.target); } if (!P && c) preview(Math.min(c.words[c.words.length - 1].start + 0.25, c.end - 0.02)); hl(focusRow); });
   $('#caps').addEventListener('focusout', function (e) { var r = e.target.closest('.cr'), c = r && caps[+r.dataset.c]; if (c && e.target.tagName === 'TEXTAREA' && e.target.value.trim()) { e.target.value = capView(c); grow(e.target); } });
   $('#caps').addEventListener('input', function (e) { var r = e.target.closest('.cr'); if (!r) return; if (/\n/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*\n\s*/g, ' '); grow(e.target); if (!e.target.value.trim()) return; commit(+r.dataset.c, e.target.value); hl(+r.dataset.c); changed(); });
@@ -296,32 +359,83 @@
   function stylePane() {
     if (!cat) cat = K.kind === 'long' ? 'Do długich' : 'Popularne';
     var cats = (K.kind === 'long' ? ['Do długich'] : []).concat(STY.map(function (s) { return s.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; }), K.kind === 'long' ? [] : ['Do długich']);
-    $('#pane').innerHTML = '<div class="add"><input type="text" id="sQ" placeholder="Szukaj wśród ' + (STY.length + set.myStyles.length) + ' stylów" value="' + esc(query) + '" aria-label="Szukaj stylu"><button class="ghost" id="sRnd" type="button">Losuj</button></div>' +
-      '<div class="cats">' + ['Ulubione', 'Moje'].concat(cats, 'Wszystkie').map(function (c) { return '<button data-cat="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c) + '</button>'; }).join('') + '</div><div id="grid"></div>';
+    $('#pane').innerHTML = '<div id="pres"></div><div class="find"><select id="sCat" aria-label="Kategoria stylów">' + ['Ulubione'].concat(cats, 'Wszystkie').map(function (c) { return '<option value="' + esc(c) + '"' + (c === cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select><input type="text" id="sQ" placeholder="Szukaj stylu" value="' + esc(query) + '" aria-label="Szukaj stylu"></div><div id="grid" class="grid"></div>';
     $('#sQ').oninput = function () { query = this.value; grid(); };
-    $('#sRnd').onclick = function () { pick(STY[Math.floor(Math.random() * STY.length)].id); play(caps.length ? Math.max(0, (N.at(caps, T) || caps[0]).start) : 0); };
-    $('.cats').onwheel = function (e) { if (this.scrollWidth > this.clientWidth) { e.preventDefault(); this.scrollLeft += e.deltaY || e.deltaX; } };
-    var on = $('.cats [aria-pressed=true]'); if (on) $('.cats').scrollLeft = on.offsetLeft - 60;
-    $('.cats').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; cat = b.dataset.cat; query = $('#sQ').value = ''; document.querySelectorAll('.cats button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); grid(); };
+    $('#sCat').onchange = function () { cat = this.value; query = $('#sQ').value = ''; grid(); };
+    preBar();
     grid();
   }
   function grid() {
-    var q = query.trim().toLowerCase(), all = set.myStyles.concat(STY), l = q ? all.filter(function (s) { return (s.name + ' ' + s.cat + ' ' + s.font + ' ' + window.LCI18N.t(s.name) + ' ' + window.LCI18N.t(s.cat)).toLowerCase().indexOf(q) >= 0; }) :
-      all.filter(function (s) { return cat === 'Wszystkie' || (cat === 'Ulubione' ? set.fav.indexOf(s.id) >= 0 : cat === 'Moje' ? s.cat === 'Moje' : cat === 'Do długich' ? s.long : s.cat === cat); });
-    var g = $('#grid'); tiles.length = 0; if (seen) seen.disconnect();
+    var q = query.trim().toLowerCase(), all = STY, l = q ? all.filter(function (s) { return (s.name + ' ' + s.cat + ' ' + s.font + ' ' + window.LCI18N.t(s.name) + ' ' + window.LCI18N.t(s.cat)).toLowerCase().indexOf(q) >= 0; }) :
+      all.filter(function (s) { return cat === 'Wszystkie' || (cat === 'Ulubione' ? set.fav.indexOf(s.id) >= 0 : cat === 'Do długich' ? s.long : s.cat === cat); });
+    mount($('#grid'), l, $('#pane'), true, '<p class="hint">' + (q ? 'Nie ma takiego stylu.' : 'Kliknij gwiazdkę przy stylu, żeby go tu dodać.') + '</p>');
+  }
+  /** Kafelki z żywym podglądem. Używa ich biblioteka stylów i ekran startowy z presetami. */
+  function mount(g, l, root, star, none) {
+    tiles.length = 0; if (seen) seen.disconnect();
     g.innerHTML = l.map(function (s) {
-      return '<div class="tile" data-s="' + esc(s.id) + '" role="button" tabindex="0" aria-pressed="' + (K.style.id === s.id) + '"><canvas></canvas><span' + (s.cat === 'Moje' ? ' data-raw' : '') + '>' + esc(s.name) + '</span><button class="fav" aria-pressed="' + (set.fav.indexOf(s.id) >= 0) + '" aria-label="Ulubiony"><svg><use href="#star"/></svg></button>' + (s.cat === 'Moje' ? '<button class="fav del" aria-label="Usuń styl"><svg><use href="#x"/></svg></button>' : '') + '</div>';
-    }).join('') || '<p class="hint">' + (q ? 'Nie ma takiego stylu.' : cat === 'Moje' ? 'Zmień coś w zakładce Dopasuj i zapisz jako swój styl. Pojawi się tutaj.' : 'Kliknij gwiazdkę przy stylu, żeby go tu dodać.') + '</p>';
+      return '<div class="tile" data-s="' + esc(s.id) + '" role="button" tabindex="0" aria-pressed="' + (!!K && !K.preset && K.style.id === s.id) + '"><canvas></canvas><span' + (s.cat === 'Moje' ? ' data-raw' : '') + '>' + esc(s.name) + '</span>' + (star ? '<button class="fav" aria-pressed="' + (set.fav.indexOf(s.id) >= 0) + '" aria-label="Ulubiony"><svg><use href="#star"/></svg></button>' : '') + '</div>';
+    }).join('') || none || '';
     seen = new IntersectionObserver(function (en) {
       en.forEach(function (x) {
         var el = x.target, t = tiles.filter(function (q) { return q.el === el; })[0];
         if (!t) return; t.on = x.isIntersecting;
-        if (t.on && !t.r) { t.r = 1; var mf = set.myFonts.filter(function (f) { return f.n === t.s.font; })[0]; (mf ? N.loadFile(mf.n, E.fileUrl(mf.f)) : N.loadFont(t.s.font)).catch(function () { }).then(function () { var c = $('canvas', el), dpr = Math.min(1.5, window.devicePixelRatio || 1); c.width = el.clientWidth * dpr; c.height = el.clientWidth * 0.5 * dpr; t.r = new N.Renderer(c.width, c.height); t.r.setStyle(t.s, { y: 0.5, maxW: 0.9, lines: 2, scale: 2.1 }); t.g = c.getContext('2d'); t.sig = ''; if (t.play == null) still(t); }); }
+        if (t.on && !t.r) { t.r = 1; var mf = set.myFonts.filter(function (f) { return f.n === t.s.font; })[0]; (mf ? N.loadFile(mf.n, E.fileUrl(mf.f)) : N.loadFont(t.s.font)).catch(function () { }).then(function () { var c = $('canvas', el), dpr = Math.min(1.5, window.devicePixelRatio || 1); if (!el.clientWidth) { t.r = null; return; } c.width = el.clientWidth * dpr; c.height = el.clientWidth * 0.5 * dpr; t.r = new N.Renderer(c.width, c.height); t.r.setStyle(t.s, { y: 0.5, maxW: 0.9, lines: 2, scale: 2.1 }); t.g = c.getContext('2d'); t.sig = ''; if (t.play == null) still(t); }); }
       });
-    }, { root: $('#pane'), rootMargin: '60px' });
+    }, { root: root, rootMargin: '60px' });
     g.querySelectorAll('.tile').forEach(function (el, i) { var t = { el: el, s: l[i], play: null }, go = function () { if (t.play == null) { t.play = performance.now(); if (!anim) anim = requestAnimationFrame(loop); } }, end = function () { t.play = null; still(t); };
       tiles.push(t); seen.observe(el);
       el.addEventListener('mouseenter', go); el.addEventListener('mouseleave', end); el.addEventListener('focus', go); el.addEventListener('blur', end); });
+  }
+
+  /* ----- Presety w edytorze ----- */
+  function preBar() {
+    var b = $('#pres'); if (!b) return; var cur = preById(K.preset), dirty = cur && look(cur) !== look(K);
+    b.innerHTML = '<p><span>Twoje presety</span>' + (set.presets.length ? '<button class="link" id="preMan">Zarządzaj</button>' : '<button class="link" id="preMan">Wczytaj z pliku</button>') + '</p><div class="chips">' + set.presets.map(function (p) { return '<button data-p="' + esc(p.id) + '" data-raw aria-pressed="' + (p === cur) + '">' + esc(p.name) + (p === cur && dirty ? ' *' : '') + '</button>'; }).join('') +
+      '<button id="preNew" class="new">' + (dirty ? 'Zapisz zmiany' : 'Zapisz ten wygląd') + '</button></div>';
+    $('.chips', b).onclick = function (e) { var c = e.target.closest('[data-p]'); if (c) usePreset(c.dataset.p); };
+    $('#preNew').onclick = saveSheet; $('#preMan').onclick = set.presets.length ? manage : importPreset;
+  }
+  function usePreset(id) {
+    var p = preById(id); if (!p) return;
+    var cut = wear(p); set.capPreset = id; set.kind = p.kind; L.saveSet(); if (cut) rechunk();
+    if (!N.at(caps, T) && caps.length) T = caps[0].words[0].end;
+    restyle().then(function () { changed(); drawPane(); });
+  }
+  function saveSheet() {
+    L.stop(); var cur = preById(K.preset);
+    L.sheet('<header><h2>Zapisz preset</h2><button class="ghost" id="qX">Anuluj</button></header><p>Zapamięta cały wygląd: styl, kolory, położenie, wielkość, liczbę słów, interpunkcję i cenzurę. Następne napisy zrobisz jednym kliknięciem.</p>' +
+      (cur ? '<button class="opt" id="qUp"><b>Zapisz zmiany w tym presecie</b><small data-raw>' + esc(cur.name) + '</small></button><h3>Albo jako nowy</h3>' : '') + '<form class="add" id="qF"><input type="text" id="qN" maxlength="40" placeholder="Nazwa, na przykład Shorty" aria-label="Nazwa presetu"><button class="primary">Zapisz</button></form>');
+    var fin = function (p, t) { K.preset = p.id; K.style.id = p.id; set.capPreset = p.id; set.capStyle[K.kind] = p.id; L.saveSet(); save(); L.closeSheet(); if (pane === 'style') preBar(); L.note(t); };
+    $('#qX').onclick = L.closeSheet; $('#qN').focus();
+    if (cur) $('#qUp').onclick = function () { var n = presetOf(cur.name); n.id = cur.id; set.presets[set.presets.indexOf(cur)] = n; fin(n, 'Preset zaktualizowany.'); };
+    $('#qF').onsubmit = function (e) {
+      e.preventDefault(); var n = $('#qN').value.trim(); if (!n) return $('#qN').focus();
+      var p = presetOf(freeName(n)); set.presets.unshift(p); fin(p, 'Preset zapisany. Znajdziesz go też na starcie napisów.');
+    };
+  }
+  function manage() {
+    L.stop();
+    L.sheet('<header><h2>Twoje presety</h2><button class="primary" id="qX">Gotowe</button></header><div class="pl">' + set.presets.map(function (p, i) { return '<div data-i="' + i + '"><input type="text" maxlength="40" data-raw value="' + esc(p.name) + '" aria-label="Nazwa presetu"><small>' + KIND[p.kind].name + '</small><button class="ghost small" data-a="out">Zapisz do pliku</button><button class="icon" data-a="del" aria-label="Usuń preset" title="Usuń preset"><svg><use href="#x"/></svg></button></div>'; }).join('') + '</div><p style="margin-top:14px"><button class="ghost" id="qIn">Wczytaj z pliku</button></p><p class="hint">Plik z presetem możesz wysłać komuś innemu z LisCut.</p>');
+    $('#qX').onclick = function () { L.closeSheet(); preChanged(); }; $('#qIn').onclick = importPreset;
+    $('.pl').onchange = function (e) { var r = e.target.closest('[data-i]'), n = e.target.value.trim(), p = set.presets[+r.dataset.i]; if (!n) { e.target.value = p.name; return; } p.name = n; L.saveSet(); };
+    $('.pl').onclick = function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return; var i = +b.closest('[data-i]').dataset.i, p = set.presets[i];
+      if (b.dataset.a === 'del') {
+        set.presets.splice(i, 1); if (set.capPreset === p.id) set.capPreset = ''; L.saveSet(); if (set.presets.length) manage(); else { L.closeSheet(); preChanged(); }
+        return L.note('Preset usunięty.', { acts: [['Przywróć', function () { set.presets.splice(i, 0, p); L.saveSet(); if ($('.pl')) manage(); else preChanged(); }]] });
+      }
+      var f = B.saveFile(p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'preset'); if (!f) return;
+      var out = copy(p); delete out.id; try { E.writeText(f, JSON.stringify({ liscut: 'preset', v: 1, preset: out }, null, 1)); L.note('Zapisano: ' + f); } catch (er) { L.oops(er); }
+    };
+  }
+  function importPreset() {
+    var f = B.openFile(({ en: 'Choose a preset file', de: 'Preset-Datei wählen' })[set.lang] || 'Wybierz plik z presetem', ['json']); if (!f) return;
+    var p = null; try { var j = JSON.parse(E.readText(f).replace(/^\ufeff/, '')); p = j && j.liscut === 'preset' ? cleanPreset(j.preset) : null; } catch (e) { p = null; }
+    if (!p) return L.note('To nie jest plik z presetem LisCut.', { err: true });
+    p.id = newId(); p.name = freeName(p.name); set.presets.unshift(p); L.saveSet(); if ($('.pl')) manage(); else preChanged();
+    var known = N.fontList().concat(set.myFonts).some(function (x) { return x.n === p.style.font; });
+    L.note('Preset wczytany.', known ? {} : { more: ['Używa czcionki, której nie ma w LisCut. Jeśli nie masz jej na komputerze, napisy będą wyglądać inaczej.'] });
   }
   var POSE = DEMO[2].start + 0.34; // chwila, w której widać cały napis i podświetlone ostatnie słowo
   function paintTile(t, tt) {
@@ -331,14 +445,15 @@
   }
   function still(t) { paintTile(t, POSE); }
   function loop(now) {
-    anim = 0; if (set.tab !== 'cap' || pane !== 'style' || L.busy()) return;
+    anim = 0; if (set.tab !== 'cap' || L.busy()) return;
     var on = tiles.filter(function (t) { return t.play != null; }); if (!on.length) return;
     on.forEach(function (t) { paintTile(t, Math.max(0, now - t.play) / 1000 % (DEMOCAP.end + 0.3)); });
     anim = requestAnimationFrame(loop);
   }
   function pick(id) {
-    var s = styleById(id); if (!s) return;
-    K.style = copy(N.full(s)); set.capStyle[K.kind] = id; L.saveSet();
+    if (preById(id)) return K && !again ? usePreset(id) : start(preById(id).kind, id);
+    var s = styleById(id); if (!s || !K) return;
+    K.style = copy(N.full(s)); K.preset = ''; set.capPreset = ''; set.capStyle[K.kind] = id; L.saveSet(); preBar();
     document.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.s === id)); });
     if (!N.at(caps, T) && caps.length) T = caps[0].words[0].end;
     restyle().then(changed);
@@ -346,7 +461,6 @@
   $('#caps').addEventListener('click', function (e) {
     var t = e.target.closest('.tile'), f = e.target.closest('.fav'); if (!t) return;
     var id = t.dataset.s;
-    if (f && f.classList.contains('del')) { set.myStyles = set.myStyles.filter(function (s) { return s.id !== id; }); L.saveSet(); return grid(); }
     if (f) { var i = set.fav.indexOf(id); if (i < 0) set.fav.push(id); else set.fav.splice(i, 1); f.setAttribute('aria-pressed', String(i < 0)); return L.saveSet(); }
     pick(id);
   });
@@ -356,17 +470,22 @@
   var PAL = ['#ffffff', '#111111', '#ffe500', '#ffb300', '#ff7a1a', '#ff3b30', '#ff2d7a', '#ff6fc2', '#b04dff', '#6a3cff', '#2563ff', '#34b7ff', '#37e0ff', '#1fd6a0', '#2dff6e', '#b8ff2e', '#8b5a2b', '#8a8f98'];
   function first(c, d) { return Array.isArray(c) ? (c[0] === '>' ? c[1] : c[0]) : c && c !== 'none' ? c : d; }
   function hex(c) { if (/^#[0-9a-f]{6}$/i.test(c)) return c; var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? '#' + [1, 2, 3].map(function (i) { return ('0' + (+m[i]).toString(16)).slice(-2); }).join('') : '#000000'; }
+  var groups = {};
   function tunePane() {
     var s = K.style, o = function (t) { return Object.keys(t).map(function (k) { return '<option value="' + k + '">' + t[k][0] + '</option>'; }).join(''); };
     var row = function (l, c) { return '<div class="tr"><span>' + l + '</span>' + c + '</div>'; }, rng = function (id, a, b, st) { return '<input type="range" id="' + id + '" min="' + a + '" max="' + b + '" step="' + st + '">'; }, col = function (id) { return '<button class="col" id="' + id + '"></button>'; };
+    var grp = function (id, t, h) { return '<details data-g="' + id + '"' + (groups[id] ? ' open' : '') + '><summary>' + t + '</summary>' + h + '</details>'; };
     $('#pane').innerHTML = '<div class="tune">' +
-      '<h3>Litery</h3>' + row('Czcionka', '<button class="ghost small fontb" id="uFont" data-raw></button>') + row('Grubość', '<select id="uW"></select>') + row('Rozmiar', rng('uS', 40, 200, 2)) + row('Odstęp liter', rng('uSp', -5, 25, 1)) + row('Pochylenie', rng('uK', -20, 20, 1)) + sw('uU', 'Same wielkie litery', s.upper) +
-      '<h3>Kolory</h3>' + row('Tekst', col('cF') + '<label class="mini"><input type="checkbox" id="uG">przejście do</label>' + col('cF2')) + row('Mówione słowo', col('cA') + '<select id="uA">' + o(N.ACT) + '</select>') + row('Powiększenie słowa', rng('uAs', 100, 150, 1)) + row('Wyróżnione słowa', col('cK')) +
-      '<h3>Efekty</h3>' + row('Obrys', col('cS') + rng('uSt', 0, 20, 0.5)) + row('Drugi obrys', col('cS2') + rng('uS2', 0, 12, 0.5)) + row('Cień', col('cSh') + rng('uSh', 0, 30, 1)) + row('Poświata', col('cG') + rng('uGl', 0, 50, 1)) + row('Głębia 3D', col('cE') + rng('uEx', 0, 25, 1)) +
-      '<h3>Tło</h3>' + row('Rodzaj', '<select id="uB"><option value="">Brak</option><option value="line">Pasek pod linijką</option><option value="block">Jedno pudełko</option><option value="word">Pudełko na słowo</option><option value="act">Pod mówionym słowem</option><option value="under">Podkreślenie</option><option value="mark">Zakreślacz</option></select>' + col('cB')) + row('Zaokrąglenie', rng('uR', 0, 60, 1)) +
-      '<h3>Animacja</h3>' + row('Wejście', '<select id="uI">' + o(N.IN) + '</select>') + row('Co się pojawia', '<select id="uIs"><option value="phrase">Cały napis naraz</option><option value="word">Słowo po słowie</option><option value="letter">Litera po literze</option></select>') + row('Czas wejścia', rng('uId', 5, 80, 1)) + row('Ruch w trakcie', '<select id="uL">' + o(N.LOOP) + '</select>') + row('Wyjście', '<select id="uO">' + o(N.OUT) + '</select>') +
-      '<h3>Położenie</h3>' + row('Wysokość', rng('uY', 6, 96, 1)) + row('Szerokość', rng('uMw', 40, 98, 1)) + row('Przechył', rng('uT', -12, 12, 0.5)) +
-      '<h3>Mój styl</h3><form class="add"><input type="text" id="uName" maxlength="30" placeholder="Nazwa stylu"><button class="ghost">Zapisz jako mój styl</button></form></div>';
+      row('Czcionka', '<button class="ghost small fontb" id="uFont" data-raw></button>') + row('Rozmiar', rng('uS', 40, 200, 2)) + row('Wysokość', rng('uY', 6, 96, 1)) + row('Kolor tekstu', col('cF')) + row('Mówione słowo', col('cA')) +
+      grp('l', 'Litery', row('Grubość', '<select id="uW"></select>') + row('Odstęp liter', rng('uSp', -5, 25, 1)) + row('Pochylenie', rng('uK', -20, 20, 1)) + sw('uU', 'Same wielkie litery', s.upper)) +
+      grp('k', 'Więcej kolorów', row('Przejście koloru', '<label class="mini"><input type="checkbox" id="uG">przejście do</label>' + col('cF2')) + row('Wyróżnione słowa', col('cK'))) +
+      grp('e', 'Efekty', row('Obrys', col('cS') + rng('uSt', 0, 20, 0.5)) + row('Drugi obrys', col('cS2') + rng('uS2', 0, 12, 0.5)) + row('Cień', col('cSh') + rng('uSh', 0, 30, 1)) + row('Poświata', col('cG') + rng('uGl', 0, 50, 1)) + row('Głębia 3D', col('cE') + rng('uEx', 0, 25, 1))) +
+      grp('t', 'Tło', row('Rodzaj', '<select id="uB"><option value="">Brak</option><option value="line">Pasek pod linijką</option><option value="block">Jedno pudełko</option><option value="word">Pudełko na słowo</option><option value="act">Pod mówionym słowem</option><option value="under">Podkreślenie</option><option value="mark">Zakreślacz</option></select>' + col('cB')) + row('Zaokrąglenie', rng('uR', 0, 60, 1))) +
+      grp('a', 'Animacja', row('Wejście', '<select id="uI">' + o(N.IN) + '</select>') + row('Co się pojawia', '<select id="uIs"><option value="phrase">Cały napis naraz</option><option value="word">Słowo po słowie</option><option value="letter">Litera po literze</option></select>') + row('Czas wejścia', rng('uId', 5, 80, 1)) + row('Ruch w trakcie', '<select id="uL">' + o(N.LOOP) + '</select>') + row('Wyjście', '<select id="uO">' + o(N.OUT) + '</select>') + row('Mówione słowo', '<select id="uA">' + o(N.ACT) + '</select>') + row('Powiększenie słowa', rng('uAs', 100, 150, 1))) +
+      grp('p', 'Położenie', row('Szerokość', rng('uMw', 40, 98, 1)) + row('Przechył', rng('uT', -12, 12, 0.5))) +
+      '<p style="margin-top:14px"><button class="ghost" id="uSave">Zapisz jako preset</button></p></div>';
+    $('.tune').querySelectorAll('details').forEach(function (d) { d.ontoggle = function () { groups[d.dataset.g] = d.open; }; });
+    $('#uSave').onclick = saveSheet;
     var redo = function () { clearTimeout(redo.t); redo.t = setTimeout(function () { restyle().then(changed); }, 15); };
     var R_ = function (id, v, fn) { $(id).value = v; $(id).oninput = function () { fn(+this.value); redo(); }; }, Sx = function (id, v, fn) { $(id).value = v; $(id).onchange = function () { fn(this.value); redo(); }; };
     var Cx = function (id, get, put) { var b = $(id), p = function () { b.style.background = hex(get()); }; p(); b.setAttribute('aria-label', 'Kolor'); b.onclick = function () { colorPick(b, hex(get()), function (c) { put(c); p(); redo(); }); }; };
@@ -393,11 +512,6 @@
     Sx('#uB', s.box ? s.box.m : '', function (v) { if (!v) s.box = null; else { box().m = v; if (v === 'act' || v === 'word') { box().px = 0.14; } } }); Cx('#cB', function () { return first(s.box && s.box.c, '#111111'); }, function (c) { box().c = c; box().alt = null; $('#uB').value = box().m; }); R_('#uR', s.box ? s.box.r * 100 : 14, function (v) { if (s.box) s.box.r = v / 100; });
     Sx('#uI', s.inn, function (v) { s.inn = v; demo(); }); Sx('#uIs', s.scope, function (v) { s.scope = v; s.reveal = v !== 'phrase'; demo(); }); R_('#uId', s.ind * 100, function (v) { s.ind = v / 100; }); Sx('#uL', s.loop, function (v) { s.loop = v; demo(); }); Sx('#uO', s.out, function (v) { s.out = v; demo(); });
     R_('#uY', Math.round(K.place.y * 100), function (v) { K.place.y = v / 100; }); R_('#uMw', Math.round(K.place.maxW * 100), function (v) { K.place.maxW = v / 100; }); R_('#uT', s.tilt, function (v) { s.tilt = v; });
-    $('.tune .add').onsubmit = function (e) {
-      e.preventDefault(); var n = $('#uName').value.trim(); if (!n) return $('#uName').focus();
-      var c = copy(s); c.name = n; c.cat = 'Moje'; c.id = 'Moje:' + n; c.long = K.kind === 'long' ? 1 : 0; set.myStyles = [c].concat(set.myStyles.filter(function (x) { return x.id !== c.id; })); K.style.id = c.id; set.capStyle[K.kind] = c.id; L.saveSet(); save();
-      $('#uName').value = ''; L.note('Styl „' + n + '” czeka w zakładce Styl, w kategorii Moje.');
-    };
   }
   function demo() { var c = N.at(caps, T) || caps[0]; if (c && !P) setTimeout(function () { play(Math.max(0, c.start)); var my = P; setTimeout(function () { if (P === my) L.stop(); }, (c.end - c.start) * 1000 + 250); }, 60); }
 
@@ -450,8 +564,8 @@
       if (!force && (await B.call('layout', { tracks: K.tracks, start: K.base, end: K.end })) !== K.layout) return L.note('Montaż zmienił się od transkrypcji, więc napisy mogą się rozjechać z głosem.', { err: true, acts: [['Dodaj mimo to', function () { render(true, big); }]] });
       // film z przezroczystością waży około 22 bajtów na tysiąc pikseli kadru w każdej klatce, także pustej
       var fr = 254016000000 / +i.timebase, gb = (caps[caps.length - 1].end - caps[0].start) * fr / (fr > 35 ? 2 : 1) * i.width * i.height * 0.0215 / 1e9;
-      if (!big && gb > 2.5) return L.note('Plik z tymi napisami zajmie około ' + Math.round(gb) + ' GB. Do tak długiego filmu lżejsze są zwykłe napisy Premiere albo SRT, pod przyciskiem Więcej.', { err: true, acts: [['Dodaj mimo to', function () { render(force, true); }]] });
-      j = L.busy(E.job()); $('#cfoot').hidden = true; tiles.length = 0;
+      if (!big && gb > 2.5) return L.note('Plik z tymi napisami zajmie około ' + Math.round(gb) + ' GB. Do tak długiego filmu lżejsze są zwykłe napisy Premiere albo SRT, pod przyciskiem Inny zapis.', { err: true, acts: [['Dodaj mimo to', function () { render(force, true); }]] });
+      j = L.busy(E.job()); tiles.length = 0;
       if (!E.ffmpegReady()) { L.progress('Pobieram program do renderowania', 0); await E.installFfmpeg(j, function (f, g, t) { L.progress('Pobieram program do renderowania', f, L.size(g / 1e6) + ' z ' + L.size(t / 1e6)); }); }
       L.progress('Rysuję napisy', 0);
       await restyle();
@@ -496,6 +610,9 @@
     if (K.clip) $('#mDel').onclick = function () { B.call('removeCaptions', K.clip.node).then(function () { K.clip = null; K.sig = ''; save(); L.closeSheet(); L.note('Napisy usunięte z osi czasu.'); }, L.oops); };
   };
 
-  document.addEventListener('keydown', function (e) { if (e.key === ' ' && set.tab === 'cap' && K && !L.busy() && $('#sheet').hidden && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && !e.target.classList.contains('tile')) { e.preventDefault(); L.toggle(); } if (e.key === 'Escape') L.stop(); });
+  document.addEventListener('keydown', function (e) { if (e.key === ' ' && set.tab === 'cap' && K && !again && !L.busy() && $('#sheet').hidden && !/INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY/.test(e.target.tagName) && !e.target.classList.contains('tile')) { e.preventDefault(); L.toggle(); } if (e.key === 'Escape') L.stop(); });
+  // dawne "moje style" stają się presetami, a presety po uszkodzeniu pliku ustawień tracą tylko to, co zepsute
+  set.presets = set.presets.map(cleanPreset).filter(Boolean); set.presets.forEach(function (p) { if (!p.id) p.id = newId(); });
+  if (set.myStyles.length) { set.myStyles.forEach(function (m) { var p = cleanPreset({ id: m.id, name: m.name, kind: m.long ? 'long' : 'short', style: m, censor: set.capCensor }); if (p && !preById(p.id)) set.presets.push(p); }); set.myStyles = []; L.saveSet(); }
   L.draw();
 })();

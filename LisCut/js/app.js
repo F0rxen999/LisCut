@@ -6,7 +6,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
-  var DEF = { lang: '', speech: '', wm: null, kind: '', capStyle: {}, capCensor: 'mid', fav: [], myStyles: [], myFonts: [], gpuKnown: false, gpuLast: null, update: true, updFail: null, engine: 'local', model: 'turbo', gpu: false, elevenKey: '', groqKey: '', mild: false, pad: 25, preset: '', custom: [], masks: {} };
+  var DEF = { lang: '', speech: '', wm: null, kind: '', capStyle: {}, capCensor: 'mid', fav: [], myStyles: [], presets: [], capPreset: '', myFonts: [], gpuKnown: false, gpuLast: null, update: true, updFail: null, engine: 'local', model: 'turbo', gpu: false, elevenKey: '', groqKey: '', mild: false, pad: 0, keep: 50, preset: '', custom: [], masks: {} };
   var L = window.LC = {}; // wspólne rzeczy dla zakładki Napisy
   var set = {}, S = null, info = null, mode = 'io', tracks = {}, tracksFor = null, busy = null, sel = -1;
 
@@ -65,7 +65,20 @@
   }
   function rangesOf(i) {
     var o = S.over[i];
-    return o && o.ranges ? o.ranges : C.ranges(S.words[i], maskOf(i), set.pad / 1000);
+    return o && o.ranges ? o.ranges : C.ranges(S.words[i], maskOf(i), set.pad / 1000, set.keep / 100);
+  }
+  /* Granice głosek mierzymy z dźwięku tylko dla wykreślonych słów. Kilka od razu, dużo w tle, żeby panel nie zamarł. */
+  function unfit(x) { var r = []; if (x && x.pcm && window.LCGlos) for (var i = 0; i < x.words.length; i++) if (x.words[i].fit === undefined && (x.hits[i] || x.over[i] && x.over[i].on)) r.push(i); return r; }
+  function fitOne(x, i) { try { window.LCGlos.fit(x.words, i, x.pcm, RATE, x.speech); } catch (e) { x.words[i].fit = null; } if (x.words[i].fit === undefined) x.words[i].fit = null; }
+  async function fitAll(x, step, j) {
+    var l = unfit(x), k = 0, t;
+    while (k < l.length) { t = Date.now(); while (k < l.length && Date.now() - t < 25) fitOne(x, l[k++]); if (step) step(k / l.length); await new Promise(function (r) { setTimeout(r, 0); }); if (j) j.check(); }
+    return l.length;
+  }
+  function fitSoon() {
+    var x = S, l; if (!x || x.fitting || !(l = unfit(x)).length) return;
+    if (l.length <= 4) return l.forEach(function (i) { fitOne(x, i); });
+    x.fitting = fitAll(x).then(function () { x.fitting = null; if (S !== x) return; fitSoon(); save(); if (!busy && set.tab === 'cut' && document.body.dataset.state === 'work') { drawFoot(); if (sel >= 0) drawInsp(); } });
   }
   function cuts() {
     var r = [];
@@ -106,17 +119,41 @@
     var r = $('#range'), s = span();
     var t = $('#tracks'), used = info ? info.tracks.filter(function (x) { return x.clips; }) : [], lane = function (x) { return (lanes && lanes.id === info.id && lanes.audio[x.index]) || { index: x.index, name: x.name, clips: [], muted: x.muted }; }, at = $('.lanes', t) ? $('.lanes', t).scrollTop : 0;
     t.hidden = !used.length;
-    t.innerHTML = used.length ? '<p>' + (cap ? 'Z której ścieżki spisać mowę' : 'Którą ścieżkę ocenzurować') + '</p><div class="lanes" title="Kliknij, żeby włączyć lub wyłączyć ścieżkę. Dwuklik zostawia tylko ją.">' + used.map(function (x) { var l = lane(x); return window.LCLanes.row(l, { letter: 'A', total: info.io.full, range: s, on: tracks[x.index], note: l.muted ? 'wyciszona' : '' }); }).join('') + '</div>' : '';
+    t.innerHTML = used.length ? '<h3>' + (cap ? 'Z której ścieżki spisać mowę' : 'Którą ścieżkę ocenzurować') + '</h3><div class="lanes" title="Kliknij, żeby włączyć lub wyłączyć ścieżkę. Dwuklik zostawia tylko ją.">' + used.map(function (x) { var l = lane(x); return window.LCLanes.row(l, { letter: 'A', total: info.io.full, range: s, on: tracks[x.index], note: l.muted ? 'wyciszona' : '' }); }).join('') + '</div>' : '';
     if (at) $('.lanes', t).scrollTop = at;
     if (!info) r.textContent = 'Otwórz sekwencję na osi czasu.';
     else if (!s) r.textContent = mode === 'sel' ? 'Zaznacz klipy z dźwiękiem na osi czasu.' : 'Sekwencja jest pusta.';
     else r.innerHTML = '<b>' + tc(s.start) + ' – ' + tc(s.end) + '</b><span data-raw>' + esc(info.name) + ', </span><span>' + (mode === 'io' && !info.io.set ? 'bez In i Out, biorę całość' : dur(s.end - s.start)) + '</span>';
     $('#bGo').disabled = !s || !!busy || !Object.keys(tracks).some(function (k) { return tracks[k]; });
     var done = !cap && S && info && S.id === info.id;
-    $('#bGo').textContent = cap ? 'Zrób napisy' : done ? 'Analizuj ponownie' : 'Analizuj';
-    $('#bGo').className = done ? 'ghost' : 'primary';
-    $('#speech').value = set.speech;
+    $('#bGo').textContent = cap ? (L.again && L.again() ? 'Analizuj ponownie' : 'Zrób napisy') : done ? 'Analizuj ponownie' : 'Analizuj';
+    document.querySelectorAll('#speech button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sp === set.speech)); });
     if (L.onSource) L.onSource();
+    strip(); shell();
+  }
+  var LNG = { pl: 'Polski', en: 'Angielski', de: 'Niemiecki' }, redo = false, working = false;
+  /** Co widać: wybór fragmentu, praca w toku albo gotowy wynik. Jedno miejsce decyduje o wszystkich częściach panelu. */
+  function shell() {
+    var t = set.tab, run = !!busy && (working || !!$('.prog')), st = t === 'home' ? 'home' : run ? 'run' : t === 'cut' ? (S && S.words.length && !redo ? 'work' : 'setup') : L.capState ? L.capState() : 'setup';
+    document.body.dataset.state = st;
+    $('#home').hidden = t !== 'home'; $('#source').hidden = $('#gofoot').hidden = st !== 'setup'; $('#strip').hidden = st !== 'work';
+    $('#main').hidden = t !== 'cut' || st === 'setup'; $('#caps').hidden = t !== 'cap' || st === 'setup';
+    $('#foot').hidden = t !== 'cut' || st !== 'work'; $('#cfoot').hidden = t !== 'cap' || st !== 'work';
+    if (t !== 'cut' || st !== 'work') $('#insp').hidden = true;
+  }
+  /** Pasek nad wynikiem: z czego powstał i przycisk do nowej analizy. */
+  function strip() {
+    var x = set.tab === 'cap' ? L.K && L.K() : S; if (!x) return;
+    var h = '<b data-raw>' + tc(x.base) + ' – ' + tc(x.end) + '</b><span data-raw>' + x.tracks.map(function (t) { return 'A' + (t + 1); }).join(', ') + '</span><span>' + LNG[x.speech || 'pl'] + '</span><button class="ghost small" id="kAgain">Analizuj ponownie</button>';
+    if ($('#strip')._h !== h) { $('#strip').innerHTML = h; $('#strip')._h = h; }
+  }
+  $('#strip').onclick = function (e) { if (busy || !e.target.closest('#kAgain')) return; if (set.tab === 'cap') L.redo(true); else { stop(); note(); redo = true; draw(); drawSource(); refresh(); } };
+  function keepHtml(back) { return '<h2>Nowa analiza nagrania</h2><p>' + (set.tab === 'cap' ? 'Wygląd napisów zostanie. Twoje poprawki tekstu zastąpi nowa transkrypcja.' : 'Nowa transkrypcja zastąpi obecną listę słów.') + '</p><button class="link" id="kKeep">' + back + '</button>'; }
+  function drawPre() {
+    if (set.tab !== 'cut') return;
+    $('#pre').className = redo ? 'redo' : 'hero';
+    $('#pre').innerHTML = redo ? keepHtml('Wróć do obecnego wyniku') : '<div class="big" aria-hidden="true" data-raw>' + marked(DEMO[set.speech], C.autoMask(DEMO[set.speech], set.speech)) + '</div><h2>Wycisz środek przekleństwa, zostaw początek i koniec</h2><p>Montaż zostaje nietknięty, zmienia się tylko głośność.</p>';
+    if (redo) $('#kKeep').onclick = function () { redo = false; draw(); drawSource(); };
   }
   $('#tracks').onclick = function (e) {
     var b = e.target.closest('.lane'), k; if (!b || busy) return; k = +b.dataset.t;
@@ -156,16 +193,16 @@
   /** Zapis analizy z brakami (np. po awarii dysku) lepiej pominąć, niż wywrócić panel. */
   function whole(d) { return Array.isArray(d.words) && d.words.length > 0 && Array.isArray(d.tracks) && isFinite(d.base) && isFinite(d.end) && Array.isArray(d.applied || []) && d.words.every(function (w) { return w && typeof w.text === 'string' && isFinite(w.start) && isFinite(w.end); }); }
   function openSession(id) {
-    stop(); S = null; sel = -1;
+    stop(); S = null; sel = -1; redo = false;
     var d = E.store.session(id);
     if (d && d.v === 1 && whole(d)) {
       adopt(d, id, null); var mine = S;
-      E.store.audio(id).then(function (pcm) { if (S !== mine || !pcm) return; S.pcm = pcm; if (!busy && set.tab === 'cut') { drawFoot(); if (sel >= 0) drawInsp(); } });
+      E.store.audio(id).then(function (pcm) { if (S !== mine || !pcm) return; S.pcm = pcm; fitSoon(); if (!busy && set.tab === 'cut') { drawFoot(); if (sel >= 0) drawInsp(); } });
       d.tracks.forEach(function (t, k) { if (!k) tracks = {}; tracks[t] = true; });
     }
     draw();
   }
-  $('#speech').onchange = function () { set.speech = this.value; saveSet(); };
+  $('#speech').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; set.speech = b.dataset.sp; saveSet(); drawPre(); drawSource(); };
   $('#mode').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
     mode = b.dataset.mode;
@@ -177,8 +214,8 @@
   function progress(title, frac, detail) {
     var m = set.tab === 'cap' ? $('#caps') : $('#main'), p = $('.prog', m);
     if (!p) {
-      m.innerHTML = '<div class="prog"><h2></h2><div class="tail" role="progressbar"><i></i></div><p></p><button class="ghost">Przerwij</button></div>';
-      p = $('.prog', m);
+      m.innerHTML = '<div class="prog"><h2></h2><p></p><div class="tail" role="progressbar"><i></i></div><button class="ghost">Przerwij</button></div>';
+      p = $('.prog', m); shell();
       $('button', p).onclick = function () { if (busy) busy.cancel(); };
     }
     $('h2', p).textContent = title; $('p', p).textContent = detail || '';
@@ -197,10 +234,10 @@
       var x = src[k];
       if (s.start < x.base - 0.02 || s.end > x.end + 0.02 || !same(trk, x.tracks) || (x.only && JSON.stringify(x.only) !== JSON.stringify(s.only))) continue;
       if ((await B.call('layout', { tracks: x.tracks, start: x.base, end: x.end })) !== x.layout) continue;
-      var d = Math.max(0, s.start - x.base), e = s.end - x.base;
+      var d = Math.max(0, s.start - x.base), e = s.end - x.base;   // granice głosek (fit) liczymy od nowa, bo czasy się przesuwają
       return {
         reused: true, pcm: x.pcm.subarray(Math.round(d * RATE), Math.round(e * RATE)), // widok, nie kopia: dwie godziny dźwięku to ponad 200 MB
-        words: (x.raw || x.words).filter(function (w) { var m = (w.start + w.end) / 2; return m >= d && m <= e; }).map(function (w) { return Object.assign({}, w, { start: Math.max(0, w.start - d), end: w.end - d, anchors: w.anchors ? w.anchors.map(function (a) { return { n: a.n, start: a.start - d, end: a.end - d }; }) : undefined }); })
+        words: (x.raw || x.words).filter(function (w) { var m = (w.start + w.end) / 2; return m >= d && m <= e; }).map(function (w) { return Object.assign({}, w, { fit: undefined, start: Math.max(0, w.start - d), end: w.end - d, anchors: w.anchors ? w.anchors.map(function (a) { return { n: a.n, start: a.start - d, end: a.end - d }; }) : undefined }); })
       };
     }
     var preset = set.preset || E.findPreset(info.app);
@@ -243,23 +280,22 @@
 
   /** Wspólny przebieg dla obu zakładek: sprawdzenia, pasek postępu, zapis wyniku. */
   var starting = false;
-  async function analyze(confirmed) { if (starting) return; starting = true; try { await analyzeNow(confirmed, function () { starting = false; }); } finally { starting = false; } }
-  async function analyzeNow(confirmed, begun) {
-    var cap = set.tab === 'cap';
+  async function analyze(confirmed, fresh) { if (starting) return; starting = true; try { await analyzeNow(confirmed, fresh, function () { starting = false; }); } finally { starting = false; } }
+  async function analyzeNow(confirmed, fresh, begun) {
+    var cap = set.tab === 'cap'; fresh = !!fresh || cap && L.again();
     note(); stop();
     await refresh();
     var s = span(); if (!s || busy) return;
-    if (keyMissing()) { settings(); return note('Wklej klucz API albo wybierz transkrypcję na tym komputerze.', { err: true }); }
+    if (keyMissing()) { setG = '0'; settings(); return note('Wklej klucz API albo wybierz transkrypcję na tym komputerze.', { err: true }); }
     if (set.engine === 'local' && !confirmed) {
       if (E.WIN && !set.gpuKnown) await fitGpu();
       var st = E.localStatus(set);
       if (st.manual) return note('Na Macu zainstaluj najpierw Whisper. Otwórz Terminal i wpisz: brew install whisper-cpp', { err: true });
-      if (!st.ready) return firstRun();
+      if (!st.ready) return firstRun(fresh);
     }
-    var trk = picked(), id = info.id, j = busy = E.job(); begun();
-    $('#foot').hidden = $('#insp').hidden = $('#cfoot').hidden = true; drawSource();
+    var trk = picked(), id = info.id, j = busy = E.job(); begun(); working = true; drawSource();
     try {
-      var r = await transcript(s, trk, !cap && S && S.id === id, j);
+      var r = await transcript(s, trk, fresh || !cap && S && S.id === id, j);
       var lay = await B.call('layout', { tracks: trk, start: s.start, end: s.end });
       var d = { words: r.words, base: s.start, end: s.end, tracks: trk, only: s.only || null, layout: lay, speech: set.speech };
       if (!r.words.length) note('W tym fragmencie nie słychać mowy. Sprawdź zakres i wybrane ścieżki.', { err: true });
@@ -267,12 +303,12 @@
       else if (r.notice) note(r.notice);
       else if (r.by && r.by.card) note(byText(r.by));
       else if (r.reused) note('Użyłem gotowej transkrypcji tego fragmentu.');
-      if (cap) { if (r.words.length) L.create(d, r.pcm); } else { adopt(d, id, r.pcm); E.store.saveAudio(id, r.pcm); save(); }
+      if (cap) { if (r.words.length) L.create(d, r.pcm); } else { redo = !r.words.length && redo; if (r.words.length || !S) adopt(d, id, r.pcm); await fitAll(S, function (f) { progress('Dopasowuję cięcia do głosu', f); }, j); E.store.saveAudio(id, r.pcm); save(); }
     } catch (e) {
       if (e.code === 'PRESET') note('Nie widzę w Premiere presetu WAV. Wskaż dowolny preset eksportu WAV (plik .epr).', { err: true, acts: [['Wskaż preset', pickPreset]] });
       else oops(e);
     }
-    finally { busy = null; draw(); drawSource(); if (L.draw) L.draw(); }
+    finally { busy = null; working = false; draw(); drawSource(); if (L.draw) L.draw(); }
   }
   $('#bGo').onclick = function () { analyze(false); };
 
@@ -282,7 +318,7 @@
     if (!set.gpuKnown) { set.gpu = g.use; set.gpuKnown = true; saveSet(); }
     return g;
   }
-  async function firstRun() {
+  async function firstRun(fresh) {
     var g = await fitGpu(), card = g.name;
     var st = E.localStatus(set), upd = st.need.indexOf('model') < 0;
     sheet('<div class="first"><svg class="logo"><use href="#fox"/></svg><h2>' + (upd && card && set.gpu ? 'Nowa obsługa karty graficznej' : upd ? 'Szybszy silnik transkrypcji' : 'Pierwsze uruchomienie') + '</h2>' +
@@ -292,31 +328,35 @@
     var upd2 = function () { $('#fMb').textContent = size(E.localStatus(set).mb); if (card) $('#fGpu .sw').setAttribute('aria-checked', String(set.gpu)); };
     upd2();
     if (card) $('#fGpu').onclick = function () { set.gpu = !set.gpu; saveSet(); upd2(); };
-    $('#fGo').onclick = function () { closeSheet(); analyze(true); };
+    $('#fGo').onclick = function () { closeSheet(); analyze(true, fresh); };
     $('#fAlt').onclick = settings; $('#fNo').onclick = closeSheet;
   }
 
-  var TITLE = { cut: 'Auto cenzura', cap: 'Napisy' }, moving = false;
+  var moving = false;
+  function wmOpen() { return document.body.classList.contains('wm'); }
   function setTab(t) {
     stop(); note(); if (L.stop) L.stop();
-    set.tab = t; tabs(); draw(); drawSource(); if (L.draw) L.draw();
+    if (wmOpen()) closeSheet();
+    set.tab = t; redo = false; tabs(); draw(); drawSource(); if (L.draw) L.draw();
     if (t !== 'home') refresh();
   }
   function tabs() {
-    var h = set.tab === 'home';
-    document.body.dataset.tab = set.tab;
-    $('#bHome').hidden = $('#bWm').hidden = h; $('#bHome h1').textContent = TITLE[set.tab] || '';
-    $('#home').hidden = !h; $('#main').hidden = set.tab !== 'cut'; $('#caps').hidden = set.tab !== 'cap';
+    document.body.dataset.tab = set.tab; var now = wmOpen() ? 'wm' : set.tab;
+    document.querySelectorAll('#nav button').forEach(function (b) { if (b.dataset.go === now) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
+  $('#nav').onclick = function (e) {
+    var b = e.target.closest('button'), t = b && b.dataset.go; if (!b || busy || moving) return;
+    if (t === 'wm') { if (!wmOpen()) L.openWm(); } else if (t !== set.tab) setTab(t); else if (wmOpen()) closeSheet();
+  };
   /** Przejście: lisi ogon zamiata panel, a widok zmienia się, gdy wszystko zasłania. */
   function go(t) {
-    if (busy || moving || t === set.tab) return;
+    if (busy || moving || t === set.tab && !(t === 'home' && wmOpen())) return;
     var w = $('#wipe'), back = t === 'home';
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !w.animate) return setTab(t);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !w.animate) return t === 'wm' ? L.openWm() : setTab(t);
     moving = true; w.hidden = false;
     var f = back ? 'scaleX(-1) ' : '', D = 780;
     var an = w.animate([{ transform: f + 'translateX(-101%)' }, { transform: f + 'translateX(-29%)', offset: 0.42, easing: 'linear' }, { transform: f + 'translateX(-17%)', offset: 0.6, easing: 'cubic-bezier(.4,.2,.9,.6)' }, { transform: f + 'translateX(42%)' }], { duration: D, easing: 'cubic-bezier(.2,.6,.4,1)' });
-    setTimeout(function () { setTab(t); }, D * 0.5);
+    setTimeout(function () { if (t === 'wm') L.openWm(); else setTab(t); }, D * 0.5);
     an.onfinish = an.oncancel = function () { w.hidden = true; moving = false; };
   }
   $('#bHome').onclick = function () { go('home'); };
@@ -325,19 +365,22 @@
   function draw() {
     var m = $('#main');
     if (busy) return;
-    if (set.tab !== 'cut') { $('#foot').hidden = $('#insp').hidden = true; if (set.tab === 'home') $('#source').hidden = $('#cfoot').hidden = true; return; }
-    $('#source').hidden = $('#cfoot').hidden = false; $('#cfoot').hidden = true; $('#kind').hidden = true;
-    if (!S || !S.words.length) {
-      $('#foot').hidden = $('#insp').hidden = true;
-      m.innerHTML = '<div class="empty"><div class="big" aria-hidden="true" data-raw>' + marked(DEMO[set.speech], C.autoMask(DEMO[set.speech], set.speech)) + '</div>' +
-        '<h2>Wycisz środek przekleństwa, zostaw początek i koniec</h2>' +
-        '<p>Ustaw In i Out na osi czasu albo zaznacz klipy, potem kliknij Analizuj. Zobaczysz listę znalezionych słów i całą transkrypcję. Montaż zostaje nietknięty, zmienia się tylko głośność.</p></div>';
-      return;
-    }
-    m.innerHTML = '<div class="two"><section class="block" id="swears"></section><section class="block"><h2>Transkrypcja <small>kliknij słowo, żeby je wykreślić lub przywrócić</small></h2><div id="text" data-raw tabindex="0" aria-label="Transkrypcja"></div></section></div>';
+    if (set.tab !== 'cut') return shell();
+    drawPre(); shell();
+    if (document.body.dataset.state !== 'work') { m.innerHTML = ''; wordEls = []; return; }
+    m.innerHTML = '<div class="seg" id="view" role="tablist"><button role="tab" data-v="list"><span>Przekleństwa</span><i id="vN" data-raw></i></button><button role="tab" data-v="text">Transkrypcja</button></div>' +
+      '<div class="two"><section class="block" id="swears"></section><section class="block" id="script"><h2>Transkrypcja</h2><p class="hint">Kliknij słowo, żeby je wykreślić lub przywrócić.</p><div id="text" data-raw tabindex="0" aria-label="Transkrypcja"></div></section></div>';
+    $('#view').onclick = function (e) { var b = e.target.closest('button'); if (b) look(b.dataset.v); }; look(side);
     drawList(); drawText(); drawFoot(); drawInsp();
   }
 
+  // na wąskim panelu widać listę albo transkrypcję, na szerokim obie naraz
+  var side = 'list';
+  function look(v) {
+    side = v; var t = $('.two'); if (!t) return; t.dataset.v = v;
+    document.querySelectorAll('#view button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.v === v)); });
+    if (v === 'text' && sel >= 0 && wordEls[sel]) wordEls[sel].scrollIntoView({ block: 'center' });
+  }
   var DEMO = { pl: 'kurwa', en: 'bullshit', de: 'scheiße' };
   function groups() {
     var g = {}, order = [];
@@ -361,6 +404,7 @@
       var cnt = S.hits.filter(function (h) { return h && h.custom === c.text; }).length;
       return '<span class="chip"><b data-raw>' + esc(c.text) + '</b><button data-forms="' + i + '" title="Kliknij, żeby zmienić">' + (c.forms ? 'z odmianą' : 'dokładnie tak') + (cnt ? '' : ', nie pada') + '</button><button data-del="' + i + '" aria-label="Usuń ' + esc(c.text) + '"><svg><use href="#x"/></svg></button></span>';
     }).join('');
+    $('#vN').textContent = n || '';
     el.innerHTML = '<h2>Przekleństwa <small>' + (n ? n + ' ' + pl(n, 'miejsce', 'miejsca', 'miejsc') + ' do wyciszenia' : 'nic do wyciszenia') + '</small></h2>' +
       '<form class="add"><input type="text" id="newWord" placeholder="Dopisz swoje słowo lub zwrot" maxlength="60" aria-label="Dopisz słowo"><button class="ghost">Dodaj</button></form>' +
       (chips ? '<div class="mine">' + chips + '</div>' : '') +
@@ -389,7 +433,7 @@
     changed();
   }
   /** only: numery słów, które mogły się zmienić. Bez tego odświeżamy całą transkrypcję. */
-  function changed(only) { drawList(); if (only) only.forEach(paintWord); else paintAll(); drawFoot(); drawInsp(); save(); }
+  function changed(only) { fitSoon(); drawList(); if (only) only.forEach(paintWord); else paintAll(); drawFoot(); drawInsp(); save(); }
   function sameKey(k) { var r = []; S.keys.forEach(function (x, i) { if (x === k) r.push(i); }); return r; }
 
   // malowanie liter: kliknięcie lub przeciągnięcie
@@ -481,7 +525,6 @@
   }
 
   function drawFoot() {
-    $('#foot').hidden = false;
     var n = cuts().length, has = S.applied.length > 0, dirty = signature() !== S.sig || moved();
     var b = $('#bApply');
     b.textContent = has && !dirty ? 'Wyciszone' : has ? 'Zastosuj zmiany' : n ? 'Wycisz ' + n + ' ' + pl(n, 'miejsce', 'miejsca', 'miejsc') : 'Wycisz';
@@ -494,7 +537,7 @@
   var view = null;
   function drawInsp() {
     var el = $('#insp');
-    if (sel < 0 || !S) { el.hidden = true; return; }
+    if (sel < 0 || !S || document.body.dataset.state !== 'work') { el.hidden = true; return; }
     var w = S.words[sel], on = isOn(sel), m = on ? maskOf(sel) : S.keys[sel].split('').map(function () { return false; });
     el.hidden = false;
     var manual = S.over[sel] && (S.over[sel].ranges || S.over[sel].mask);
@@ -523,13 +566,13 @@
       var t = a + (i + 1) / W * (z - a); p = Math.floor((a + i / W * (z - a)) * RATE); q = Math.floor((a + (i + 2) / W * (z - a)) * RATE); hi = 0;
       for (; p < q; p++) hi = Math.max(hi, Math.abs(S.pcm[p] || 0));
       var hh = Math.max(1, hi / peak * 25), inside = t >= w.start && t <= w.end;
-      g.fillStyle = cut.some(function (c) { return t > c.start && t < c.end; }) ? '#f28a34' : inside ? '#f4ede4' : '#6d6479';
+      g.fillStyle = cut.some(function (c) { return t > c.start && t < c.end; }) ? '#ff8d30' : inside ? '#f2f0e6' : '#5f776d';
       g.fillRect(i, mid - hh, 1.4, hh * 2);
     }
     // litery pod falą, każda w swoim miejscu w czasie
     var lt = C.letterTimes(w), key = S.keys[sel], mk = maskOf(sel);
     g.font = '600 12px Gabarito'; g.textAlign = 'center';
-    for (i = 0; i < key.length; i++) { g.fillStyle = isOn(sel) && mk[i] ? '#f28a34' : '#b3a9bc'; g.fillText(key[i], x((lt[i] + lt[i + 1]) / 2), H - 5); }
+    for (i = 0; i < key.length; i++) { g.fillStyle = isOn(sel) && mk[i] ? '#ff8d30' : '#a5b8ae'; g.fillText(key[i], x((lt[i] + lt[i + 1]) / 2), H - 5); }
     Array.prototype.slice.call(box.querySelectorAll('.cut')).forEach(function (c) { c.remove(); });
     cut.forEach(function (c, k) {
       var d = document.createElement('div'); d.className = 'cut'; d.dataset.k = k;
@@ -588,7 +631,7 @@
   function stop() { if (P) P.stop(); }
   function setPlay(on) { $('#bPlay').innerHTML = '<svg><use href="#' + (on ? 'stop' : 'play') + '"/></svg><span>' + (on ? 'Zatrzymaj' : 'Odsłuch') + '</span>'; }
   function playWord() { if (sel < 0 || !S.pcm) return; var w = S.words[sel]; play(Math.max(0, w.start - 0.7), w.end + 0.6); }
-  $('#bPlay').onclick = function () { if (P) stop(); else play(sel >= 0 ? Math.max(0, S.words[sel].start - 1) : 0, S.pcm.length / RATE); };
+  $('#bPlay').onclick = function () { if (P) return stop(); look('text'); play(sel >= 0 ? Math.max(0, S.words[sel].start - 1) : 0, S.pcm.length / RATE); };
 
   /* ---------- Wyciszanie w Premiere ---------- */
   async function apply(force) {
@@ -606,10 +649,12 @@
           try { var to = picked(), lay = await B.call('layout', { tracks: to, start: S.base, end: S.end }); if (S.applied.length) { await B.call('undo', S.applied); S.applied = []; } S.tracks = to; S.layout = lay; S.sig = ''; save(); apply(true); } catch (e) { oops(e); }
         }]]) });
       }
+      while (S.fitting) { note('Dopasowuję cięcia do głosu'); await S.fitting; note(); }
       if (S.applied.length) { await B.call('undo', S.applied); S.applied = []; S.sig = ''; }
       var c = cuts(), sig = signature();
       if (!c.length) { save(); return note('Wszystkie wyciszenia usunięte.'); }
       var r = await B.call('apply', { ranges: c.map(function (x) { return { start: S.base + x.start, end: S.base + x.end }; }), fade: FADE, tracks: S.tracks, only: S.only });
+      if (E.log) E.log('Wyciszenia: ' + r.done + ' z ' + c.length + ', zaokrąglone przez Premiere do klatek: ' + r.snapped + ', zmierzone z dźwięku: ' + S.words.filter(function (w, i) { return isOn(i) && C.fitted(w); }).length + ' z ' + S.words.filter(function (w, i) { return isOn(i); }).length);
       S.applied = r.clips; S.sig = r.clips.length ? sig : ''; save();
       var uniq = function (a) { return a.filter(function (x, k) { return a.indexOf(x) === k; }).join(', '); }, bad = [];
       if (r.speed.length) bad.push('Klipy ze zmienioną prędkością trzeba najpierw zagnieździć (Nest): ' + uniq(r.speed) + '.');
@@ -635,15 +680,17 @@
 
   /* ---------- Ustawienia ---------- */
   function sheet(h) { document.body.classList.add('sheet'); stop(); var s = $('#sheet'); s.innerHTML = '<div class="sh">' + h + '</div>'; s.hidden = false; s.scrollTop = 0; var f = s.querySelector('button'); if (f) f.focus(); }
-  function closeSheet() { $('#sheet').hidden = true; $('#sheet').className = ''; document.body.classList.remove('sheet'); note(); if (S && !busy) { rescan(); if (set.tab === 'cut') changed(); } if (L.draw && set.tab === 'cap' && !busy) L.draw(); }
+  function closeSheet() { $('#sheet').hidden = true; $('#sheet').className = ''; document.body.classList.remove('sheet', 'wm'); tabs(); note(); if (S && !busy) { rescan(); if (document.body.dataset.state === 'work' && set.tab === 'cut') changed(); } if (L.draw && set.tab === 'cap' && !busy) L.draw(); }
   function pickPreset() {
     B.call('pick').then(function (f) {
       if (!f) return;
       if (!E.isAudioPreset(f)) return note('Ten preset zawiera obraz albo nie ma dźwięku. Wybierz preset samego WAV.', { err: true });
-      set.preset = f; saveSet(); note('Preset zapisany.'); if (!$('#sheet').hidden) settings();
+      set.preset = f; saveSet(); if ($('#sTabs')) settings(); note('Preset zapisany.');
     }).catch(oops);
   }
+  var setG = '0';
   function settings() {
+    if (document.body.classList.contains('wm')) closeSheet();
     var eng = [['local', 'Na tym komputerze', 'Za darmo i bez internetu. Nagranie nigdzie nie jest wysyłane.'], ['eleven', 'ElevenLabs', 'Podaje czas każdej litery, więc tnie najdokładniej. Płatne, wysyła dźwięk do ElevenLabs.'], ['groq', 'Groq', 'Bardzo szybkie, z darmowym limitem. Wysyła dźwięk do Groq.']];
     var x = '';
     if (set.engine === 'local') {
@@ -655,12 +702,14 @@
       x = '<label class="field"><span>Klucz API ' + (el ? 'ElevenLabs' : 'Groq') + '<button class="link" id="sKeyUrl">Skąd go wziąć?</button></span><input type="password" id="sKey" autocomplete="off" spellcheck="false"><small>Zapisuje się tylko na tym komputerze.</small></label>';
     }
     sheet('<header><h2>Ustawienia</h2><button class="primary" id="sOk">Gotowe</button></header>' +
-      '<label class="field"><span>Język panelu</span><select id="sLang" data-raw><option value="pl">Polski</option><option value="en">English</option><option value="de">Deutsch</option></select></label><h3>Transkrypcja</h3><div role="radiogroup">' + eng.map(function (o) { return '<button class="opt" role="radio" data-e="' + o[0] + '" aria-checked="' + (set.engine === o[0]) + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') + '</div>' + x +
-      '<h3>Cenzura</h3>' +
+      '<div class="seg" id="sTabs" role="tablist"><button role="tab" data-g="0">Transkrypcja</button><button role="tab" data-g="1">Cenzura</button><button role="tab" data-g="2">Panel</button></div><div data-g="0"><div role="radiogroup">' + eng.map(function (o) { return '<button class="opt" role="radio" data-e="' + o[0] + '" aria-checked="' + (set.engine === o[0]) + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') + '</div>' + x + '</div><div data-g="1">' +
       '<button class="chk" id="sMild"><span class="sw" role="switch" aria-checked="' + set.mild + '"></span><span>Wyciszaj też łagodne słowa<small>Na przykład kurde, cholera, debil, frajer.</small></span></button>' +
+      '<label class="field"><span>Ile zostaje z pierwszej wyciszanej samogłoski<b id="sKeepV">' + set.keep + '%</b></span><input type="range" id="sKeep" min="0" max="100" step="10" value="' + set.keep + '"><small>Przy 50% z „kurwa” słychać „ku” ucięte w połowie „u” i końcowe „a”. Przy 0% zostaje samo „k” i „a”.</small></label>' +
       '<label class="field"><span>Zapas ciszy z każdej strony<b id="sPadV">' + set.pad + ' ms</b></span><input type="range" id="sPad" min="0" max="80" step="5" value="' + set.pad + '"><small>Zwiększ, jeśli wciąż słychać kawałek wyciętych liter.</small></label>' +
-      '<h3>Eksport dźwięku</h3><p>' + (set.preset ? esc(set.preset) : 'Preset WAV dobierany automatycznie z Premiere.') + '</p><p style="margin-top:8px"><button class="ghost small" id="sPreset">Wskaż własny preset</button> ' + (set.preset ? '<button class="ghost small" id="sPresetX">Wróć do automatycznego</button>' : '') + '</p>' +
-      '<h3>Aktualizacje</h3><button class="chk" id="uSw"><span class="sw" role="switch" aria-checked="' + set.update + '"></span><span>Aktualizuj automatycznie<small>Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja.</small></span></button><p id="uTxt" role="status"></p><p style="margin-top:8px"><button class="ghost small" id="uGo">Sprawdź teraz</button> <button class="link" id="uNew">Co nowego</button></p>');
+      '</div><div data-g="2"><label class="field"><span>Język panelu</span><select id="sLang" data-raw><option value="pl">Polski</option><option value="en">English</option><option value="de">Deutsch</option></select></label><h3>Eksport dźwięku</h3><p>' + (set.preset ? esc(set.preset) : 'Preset WAV dobierany automatycznie z Premiere.') + '</p><p style="margin-top:8px"><button class="ghost small" id="sPreset">Wskaż własny preset</button> ' + (set.preset ? '<button class="ghost small" id="sPresetX">Wróć do automatycznego</button>' : '') + '</p>' +
+      '<h3>Aktualizacje</h3><button class="chk" id="uSw"><span class="sw" role="switch" aria-checked="' + set.update + '"></span><span>Aktualizuj automatycznie<small>Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja.</small></span></button><p id="uTxt" role="status"></p><p style="margin-top:8px"><button class="ghost small" id="uGo">Sprawdź teraz</button> <button class="link" id="uNew">Co nowego</button></p></div>');
+    var tab = function (g) { setG = g; $('#sheet').querySelectorAll('#sTabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.g === g)); }); $('#sheet').querySelectorAll('div[data-g]').forEach(function (d) { d.hidden = d.dataset.g !== g; }); };
+    tab(setG); $('#sTabs').onclick = function (e) { var b = e.target.closest('button'); if (b) tab(b.dataset.g); };
     L.update.box();
     $('#sOk').onclick = closeSheet;
     $('#sLang').value = set.lang; $('#sLang').onchange = function () { L.setLang(this.value); };
@@ -674,6 +723,7 @@
       $('#sKey').value = set[k]; $('#sKey').oninput = function () { set[k] = this.value.trim(); saveSet(); };
       $('#sKeyUrl').onclick = function (e) { e.preventDefault(); B.openUrl(set.engine === 'eleven' ? 'https://elevenlabs.io/app/settings/api-keys' : 'https://console.groq.com/keys'); };
     }
+    $('#sKeep').oninput = function () { set.keep = +this.value; $('#sKeepV').textContent = set.keep + '%'; saveSet(); };
     $('#sPad').oninput = function () { set.pad = +this.value; $('#sPadV').textContent = set.pad + ' ms'; saveSet(); };
     $('#sPreset').onclick = pickPreset;
     if ($('#sPresetX')) $('#sPresetX').onclick = function () { set.preset = ''; saveSet(); settings(); };
@@ -705,18 +755,18 @@
   /* ---------- Start ---------- */
   try {
     E = B.engines();
-    set = Object.assign({}, DEF, E.store.settings());
+    var had = E.store.settings(); set = Object.assign({}, DEF, had); if (had.keep === undefined) set.pad = DEF.pad; // od 1.2 cięcia są zmierzone, stary zapas by je psuł
     // ustawienia uszkodzone albo z innej wersji nie mogą wywrócić panelu: zły typ = wartość domyślna
     Object.keys(DEF).forEach(function (k) { var d = DEF[k], v = set[k]; if (d !== null && (v === null || typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d))) set[k] = JSON.parse(JSON.stringify(d)); else if (d === null && v !== null && typeof v !== 'object') set[k] = null; });
     set.custom = set.custom.filter(function (c) { return c && typeof c.text === 'string' && c.text; }); set.myStyles = set.myStyles.filter(function (c) { return c && c.id && c.name && c.font; }); set.myFonts = set.myFonts.filter(function (c) { return c && c.n && c.f; });
-    if (!E.MODELS[set.model]) set.model = DEF.model; if (!/^(local|eleven|groq)$/.test(set.engine)) set.engine = DEF.engine; if (!/^(pl|en|de)$/.test(set.speech)) set.speech = ''; if (!/^(pl|en|de)$/.test(set.lang)) set.lang = ''; if (!/^(short|long)?$/.test(set.kind)) set.kind = ''; set.pad = Math.max(0, Math.min(80, set.pad || 0));
+    if (!E.MODELS[set.model]) set.model = DEF.model; if (!/^(local|eleven|groq)$/.test(set.engine)) set.engine = DEF.engine; if (!/^(pl|en|de)$/.test(set.speech)) set.speech = ''; if (!/^(pl|en|de)$/.test(set.lang)) set.lang = ''; if (!/^(short|long)?$/.test(set.kind)) set.kind = ''; set.pad = Math.max(0, Math.min(80, set.pad || 0)); set.keep = Math.max(0, Math.min(100, isFinite(set.keep) ? set.keep : 50));
     if (!set.lang) { var nl = (navigator.language || 'pl').slice(0, 2); set.lang = /^(pl|de)$/.test(nl) ? nl : E.store.settings().model ? 'pl' : 'en'; }
     if (!set.speech) set.speech = set.lang;
     set.tab = /^#(cut|cap)$/.test(location.hash) ? location.hash.slice(1) : 'home';
     window.LCI18N.start(set.lang);
     L.setLang = function (l) { set.lang = l; saveSet(); location.hash = set.tab === 'home' ? '' : set.tab; location.reload(); };
     Object.assign(L, { $: $, esc: esc, tc: tc, pl: pl, dur: dur, size: size, note: note, oops: oops, C: C, B: B, E: E, set: set, saveSet: saveSet, analyze: analyze, refresh: refresh, drawSource: drawSource, progress: progress, stop: stop, sheet: sheet, closeSheet: closeSheet, RATE: RATE, FADE: FADE,
-      info: function () { return info; }, flush: flush, span: span, S: function () { return S; }, go: go, marked: marked, busy: function (j) { if (j !== undefined) busy = j; return busy; }, setTracks: function (a) { tracks = {}; a.forEach(function (t) { tracks[t] = true; }); },
+      info: function () { return info; }, flush: flush, span: span, S: function () { return S; }, go: go, tabs: tabs, shell: shell, keepHtml: keepHtml, marked: marked, busy: function (j) { if (j !== undefined) busy = j; return busy; }, tracks: function () { return tracks; }, setTracks: function (a) { tracks = {}; a.forEach(function (t) { tracks[t] = true; }); },
       whole: whole, cutsAt: function (base) { return S && info && S.id === info.id ? cuts().map(function (c) { return { start: c.start + S.base - base, end: c.end + S.base - base }; }) : []; } });
     tabs(); draw(); drawSource(); setTimeout(refresh, 0);
     window.addEventListener('focus', refresh);

@@ -1,20 +1,23 @@
 {
- "version": "1.1.5",
- "zip": "LisCut-1.1.5.zip",
- "sha256": "5f2ae4b7f8888c310e35f0e1f3092dc7453ecde8182d0112fe322418a4866d83",
- "size": 7427930,
+ "version": "1.2",
+ "zip": "LisCut-1.2.zip",
+ "sha256": "8c9d5bce0b2265250601cab22c739f6470ccbcbf15595664a7a3f8d251834af3",
+ "size": 7588688,
  "notes": {
   "pl": [
-   "Panel sam sprawdza na GitHubie, czy jest nowsza wersja, i się aktualizuje.",
-   "Watermark: w każdym miejscu może być inny obraz."
+   "Dokładniejsza cenzura: panel słyszy poszczególne głoski i wycisza sam środek słowa.",
+   "Nowy wygląd panelu i prostszy edytor napisów.",
+   "Własne presety napisów i przycisk Analizuj ponownie."
   ],
   "en": [
-   "The panel checks GitHub for a newer version and updates itself.",
-   "Watermark: a different image in each spot."
+   "More accurate censoring: the panel hears individual sounds and mutes only the middle of the word.",
+   "A new look for the panel and a simpler caption editor.",
+   "Your own caption presets and an Analyze again button."
   ],
   "de": [
-   "Das Panel sucht auf GitHub nach einer neueren Version und aktualisiert sich selbst.",
-   "Wasserzeichen: an jeder Stelle ein anderes Bild."
+   "Genauere Zensur: Das Panel hört einzelne Laute und schaltet nur die Wortmitte stumm.",
+   "Neues Aussehen des Panels und ein einfacherer Untertitel-Editor.",
+   "Eigene Untertitel-Presets und die Schaltfläche Erneut analysieren."
   ]
  }
 }

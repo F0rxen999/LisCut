@@ -25,8 +25,8 @@
     // kurwa -> k[urw]a, wkurwiony -> wk[urwi]ony, skurwysyn -> sk[urwy]syn
     [2, 'kurwa', /^(.*?k)(ur(?:w|ew)(?:i(?=.)|y(?=s))?)(.*)$/],
     [2, 'kurwa', /^((?:w|za|na|pod)k)(urni)((?:on|a|ł|e).*)$/], // częste przesłyszenie: "wkurniony"
-    // pierdolę -> [pierdo]lę, spierdalaj -> s[pierda]laj, wpierdol -> w[pierdo]l
-    [2, 'pierdolić', /^(.*?)(pierd[oaó])(l.*)$/],
+    // pierdolę -> p[ierdo]lę, spierdalaj -> sp[ierda]laj, wpierdol -> wp[ierdo]l
+    [2, 'pierdolić', /^(.*?p)(ierd[oaó])(l.*)$/],
     // jebać -> j[eba]ć, zajebiście -> zaj[ebi]ście, pojeb -> poj[e]b
     [2, 'jebać', /^(.*?j)(eb(?:[aiuoęąy](?=.)|[nł](?=.))?)(.*)$/],
     // chuj -> ch[u]j, chujowy -> ch[ujo]wy; lista przedrostków chroni "podsłuchuje", "zakochuję"
@@ -49,7 +49,7 @@
     [2, 'asshole', /^(a)(ssho)(le.*)$/],
     [2, 'nigga', /^(n)(igg)(.+)$/],
 
-    [1, 'pierdoła', /^(.*?)(pierd(?:oł|ół|zi?e?|n|y))(.*)$/],
+    [1, 'pierdoła', /^(.*?p)(ierd(?:oł|ół|zi?e?|n|y))(.*)$/],
     [1, 'kurde', /^(k)(ur[dnc])(.*)$/, /^kur(de|dę|na|czę|cze|deczk.*|debalans)$/],
     [1, 'kuźwa', /^(k)(u[źz]w)(a)$/],
     [1, 'cholera', /^(ch)(ole)(r.*)$/, /^choler(a|y|ę|ą|o|ny|na|ne|nie|nego|nej|stwo)$/],
@@ -301,9 +301,13 @@
     return a;
   }
 
+  /** Czy słowo ma granice głosek zmierzone z dźwięku (js/glos.js), a nie tylko oszacowane z długości liter. */
+  C.fitted = function (w) { return !!(w.fit && w.fit.t && w.fit.t.length === C.split(w.text).core.length + 1); };
+
   /** Granice czasowe liter: tablica n+1 punktów. anchors: [{n, start, end}] – n liter w przedziale. */
   C.letterTimes = function (word) {
     var s = C.split(word.text), key = s.core.toLowerCase(), n = key.length, w = weights(key);
+    if (C.fitted(word)) return word.fit.t.slice();
     var anchors = word.anchors;
     var sum = 0;
     if (anchors) anchors.forEach(function (a) { sum += a.n; });
@@ -323,16 +327,25 @@
   };
 
   /** Przedziały ciszy dla słowa z maską. pad w sekundach. */
-  C.ranges = function (word, mask, pad) {
-    var t = C.letterTimes(word), out = [], n = mask.length, i = 0;
-    pad = pad || 0;
+  C.ranges = function (word, mask, pad, keep) {
+    var t = C.letterTimes(word), out = [], n = mask.length, i = 0, fit = C.fitted(word);
+    pad = pad || 0; if (keep == null) keep = 0.5;
     if (n <= 4 && pad) pad += 0.04;   // w krótkim słowie wycinek jest malutki, więc drobna pomyłka czasu już odsłania całość
     while (i < n) {
       if (!mask[i]) { i++; continue; }
       var j = i;
       while (j < n && mask[j]) j++;
+      if (fit) {
+        // Cisza wchodzi w trakcie pierwszej samogłoski: z "kurwa" zostaje "ku" ucięte w połowie "u" i czyste "a".
+        var v = i && word.fit.v ? word.fit.v[i] : 0, from = t[i], to = t[j], at = v > from && keep ? from + Math.max((Math.min(v, to) - from) * keep, 0.06 * keep) + 0.008 : from;   // w szybkiej mowie samogłoska ma ledwie 40 ms, stąd dolna granica
+        if (at > from) at = Math.max(from, Math.min(at, to - 0.075));          // krótkie słowo: cisza ma być słyszalna
+        if (to - at < 0.075) to = Math.min(at + 0.075, to + (j < n ? (t[j + 1] - to) * 0.4 : 0.04));
+        out.push({ start: Math.max(0, at - (i ? Math.min(pad, (at - t[0]) / 2) : pad + 0.01)), end: to + (j < n ? Math.min(pad, (t[n] - to) / 2) : pad + 0.02) });
+        i = j; continue;
+      }
       // Zapas dodajemy też na krawędzi słowa, ale nie kosztem zachowanych liter dalej niż o połowę.
-      var s = t[i] - (i === 0 ? pad : Math.min(pad, (t[i] - t[0]) / 2));
+      var soft = i && keep && V.indexOf(C.split(word.text).core[i].toLowerCase()) >= 0;   // szacunek bywa za wczesny, więc początek słowa tym bardziej zostawiamy w spokoju
+      var s = soft ? Math.min(t[i] + (t[i + 1] - t[i]) * keep, Math.max(t[i], t[j] - 0.075)) : t[i] - (i === 0 ? pad : Math.min(pad, (t[i] - t[0]) / 2));
       var e = t[j] + (j === n ? pad : Math.min(pad, (t[n] - t[j]) / 2));
       out.push({ start: Math.max(0, s), end: e });
       i = j;

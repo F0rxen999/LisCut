@@ -1,5 +1,25 @@
 # Lista zmian
 
+# 1.2
+
+## Nowości
+
+- **Dokładniejsza cenzura**: panel rozpoznaje w dźwięku poszczególne głoski, więc z „kurwa” zostaje „k”, kawałek „u” i czyste „a”. W testach na głosach z syntezatora ucięty początek przekleństwa spadł z 80% do 3% przypadków
+- **Nowy wygląd całego panelu**: Cenzura, Napisy i Watermark przełączasz u góry, a główny przycisk jest zawsze w prawym dolnym rogu
+- **Własne presety napisów**: zapamiętują cały wygląd i są dostępne od razu na starcie. Można je zapisać do pliku i wysłać innym
+- **Analizuj ponownie**: nowa transkrypcja z wybranego zakresu, ścieżki i języka, bez utraty wyglądu napisów
+
+## Zmiany
+
+- Edytor napisów pokazuje najpierw to, co najważniejsze. Rzadsze opcje są zwinięte
+- W ustawieniach jest suwak, ile zostaje z pierwszej wyciszanej samogłoski
+- Zapisane wcześniej własne style same stają się presetami
+- Zapas ciszy wraca do zera, bo nowe cięcia go nie potrzebują
+
+## Poprawki
+
+- Napisy zawsze brały gotową transkrypcję, jeśli pasowała, i nie dało się zrobić nowej
+
 # 1.1.5
 
 - **Automatyczne aktualizacje**: przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja, pobiera ją i sam się odświeża. Można to wyłączyć w ustawieniach

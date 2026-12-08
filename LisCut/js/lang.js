@@ -156,6 +156,58 @@ Uruchom ponownie Premiere, żeby dokończyć.|Restart Premiere to finish.|Starte
 Nie udało się odczytać numeru najnowszej wersji.|Could not read the latest version number.|Die neueste Versionsnummer konnte nicht gelesen werden.
 Paczka z nową wersją jest niepełna.|The package with the new version is incomplete.|Das Paket mit der neuen Version ist unvollständig.
 Windows nie pozwala zmienić plików panelu. Pobierz instalator i uruchom go ręcznie.|Windows does not allow changing the panel files. Download the installer and run it yourself.|Windows erlaubt keine Änderung der Panel-Dateien. Lade das Installationsprogramm und starte es selbst.
+Anuluj|Cancel|Abbrechen
+Zapisz|Save|Speichern
+Nowa analiza nagrania|New analysis of the recording|Neue Analyse der Aufnahme
+Ustaw zakres, ścieżkę i język, potem kliknij Analizuj ponownie. Wygląd napisów zostanie. Twoje poprawki tekstu zastąpi nowa transkrypcja.|Set the range, track and language, then click Analyze again. The look of your captions stays. The new transcript replaces your text edits.|Wähle Bereich, Spur und Sprache und klicke auf Erneut analysieren. Der Look der Untertitel bleibt. Das neue Transkript ersetzt deine Textkorrekturen.
+Wróć do obecnych napisów|Back to current captions|Zurück zu den aktuellen Untertiteln
+Który fragment|Which part|Welcher Abschnitt
+W jakim języku mówisz|Which language you speak|Welche Sprache du sprichst
+Inny zapis|Other formats|Andere Formate
+Wróć do obecnego wyniku|Back to the current result|Zurück zum aktuellen Ergebnis
+Wygląd napisów zostanie. Twoje poprawki tekstu zastąpi nowa transkrypcja.|The look of your captions stays. The new transcript replaces your text edits.|Der Look der Untertitel bleibt. Das neue Transkript ersetzt deine Textkorrekturen.
+Nowa transkrypcja zastąpi obecną listę słów.|The new transcript replaces the current list of words.|Das neue Transkript ersetzt die aktuelle Wortliste.
+Montaż zostaje nietknięty, zmienia się tylko głośność.|Your edit stays untouched, only the volume changes.|Dein Schnitt bleibt unverändert, nur die Lautstärke ändert sich.
+Kliknij słowo, żeby je wykreślić lub przywrócić.|Click a word to mute or restore it.|Klicke ein Wort an, um es stummzuschalten oder wiederherzustellen.
+Po kilka dużych słów, na Shorts i TikTok.|A few big words at a time, for Shorts and TikTok.|Wenige große Wörter auf einmal, für Shorts und TikTok.
+Spokojne napisy na dole kadru.|Calm captions at the bottom of the frame.|Ruhige Untertitel am unteren Bildrand.
+Albo Twój preset|Or your preset|Oder dein Preset
+Ścieżka, zakres i odstęp|Track, range and margin|Spur, Bereich und Abstand
+Twoje logo w rogach kadru, na całym filmie.|Your logo in the corners, over the whole video.|Dein Logo in den Ecken, über das ganze Video.
+Panel|Panel|Panel
+Twoje presety|Your presets|Deine Presets
+Zarządzaj|Manage|Verwalten
+Wczytaj z pliku|Load from file|Aus Datei laden
+Zapisz ten wygląd|Save this look|Diesen Look speichern
+Zapisz zmiany|Save changes|Änderungen speichern
+Zapisz preset|Save preset|Preset speichern
+Zapisz jako preset|Save as preset|Als Preset speichern
+Zapamięta cały wygląd: styl, kolory, położenie, wielkość, liczbę słów, interpunkcję i cenzurę. Następne napisy zrobisz jednym kliknięciem.|It remembers the whole look: style, colors, position, size, number of words, punctuation and censoring. Your next captions take one click.|Merkt sich den ganzen Look: Stil, Farben, Position, Größe, Wortzahl, Satzzeichen und Zensur. Die nächsten Untertitel machst du mit einem Klick.
+Zapisz zmiany w tym presecie|Save changes to this preset|Änderungen in diesem Preset speichern
+Albo jako nowy|Or as a new one|Oder als neues
+Nazwa, na przykład Shorty|Name, for example Shorts|Name, zum Beispiel Shorts
+Nazwa presetu|Preset name|Preset-Name
+Preset zaktualizowany.|Preset updated.|Preset aktualisiert.
+Preset zapisany. Znajdziesz go też na starcie napisów.|Preset saved. You will also find it when you start captions.|Preset gespeichert. Du findest es auch beim Start der Untertitel.
+Preset usunięty.|Preset removed.|Preset entfernt.
+Preset wczytany.|Preset loaded.|Preset geladen.
+Przywróć|Restore|Wiederherstellen
+Usuń preset|Remove preset|Preset entfernen
+Zapisz do pliku|Save to file|In Datei speichern
+Plik z presetem możesz wysłać komuś innemu z LisCut.|You can send the preset file to someone else who uses LisCut.|Die Preset-Datei kannst du anderen mit LisCut schicken.
+To nie jest plik z presetem LisCut.|This is not a LisCut preset file.|Das ist keine LisCut-Preset-Datei.
+Używa czcionki, której nie ma w LisCut. Jeśli nie masz jej na komputerze, napisy będą wyglądać inaczej.|It uses a font that is not in LisCut. If you do not have it on your computer, the captions will look different.|Es nutzt eine Schrift, die nicht in LisCut ist. Wenn sie auf deinem Computer fehlt, sehen die Untertitel anders aus.
+Wygląd z presetu:|Look from preset:|Look aus dem Preset:
+Kliknij Zrób napisy. Zanim cokolwiek trafi do Premiere, poprawisz tekst i wybierzesz wygląd.|Click Make captions. You can fix the text and choose a look before anything reaches Premiere.|Klicke auf Untertitel erstellen. Bevor etwas in Premiere landet, kannst du Text und Look anpassen.
+Zmień ścieżkę lub język|Change track or language|Spur oder Sprache ändern
+Zwiń|Collapse|Einklappen
+Opcje podglądu|Preview options|Vorschauoptionen
+Wylosuj styl|Random style|Zufälliger Stil
+Opcje tekstu|Text options|Textoptionen
+Kategoria stylów|Style category|Stilkategorie
+Kolor tekstu|Text color|Textfarbe
+Więcej kolorów|More colors|Mehr Farben
+Przejście koloru|Gradient|Farbverlauf
 Sprawdź kartę|Check the card|Karte prüfen
 Pokaż dziennik|Show log|Protokoll zeigen
 Przycisk niżej pokaże, czy karta naprawdę liczy.|The button below shows whether the card really does the work.|Die Taste unten zeigt, ob die Karte wirklich rechnet.
@@ -169,6 +221,9 @@ Program nie widzi karty. Zaktualizuj sterownik karty graficznej i uruchom ponown
 Cenzura|Censoring|Zensur
 Wyciszaj też łagodne słowa|Also mute mild words|Auch milde Wörter stummschalten
 Na przykład kurde, cholera, debil, frajer.|For example damn, crap, hell, idiot.|Zum Beispiel Mist, verdammt, Idiot, Trottel.
+Ile zostaje z pierwszej wyciszanej samogłoski|How much of the first muted vowel stays|Wie viel vom ersten stummen Vokal bleibt
+Przy 50% z „kurwa” słychać „ku” ucięte w połowie „u” i końcowe „a”. Przy 0% zostaje samo „k” i „a”.|At 50% “fucking” keeps “fu”, cut off halfway through the “u”, and the ending. At 0% only the “f” and the ending stay.|Bei 50 % bleibt von „Scheiße“ das „Sche“, mitten im Vokal abgeschnitten, und das Ende. Bei 0 % bleiben nur „Sch“ und das Ende.
+Dopasowuję cięcia do głosu|Matching the cuts to the voice|Schnitte werden an die Stimme angepasst
 Zapas ciszy z każdej strony|Extra silence on each side|Zusätzliche Stille auf jeder Seite
 Zwiększ, jeśli wciąż słychać kawałek wyciętych liter.|Increase it if you can still hear part of the removed letters.|Erhöhe den Wert, wenn noch ein Stück der entfernten Buchstaben zu hören ist.
 Eksport dźwięku|Audio export|Audioexport
@@ -621,7 +676,7 @@ Przyszłość|Future|Zukunft`;
     [/^„(.+)” wykreślone w (\d+) miejsc\S*$/, function (m) { return '“' + m[1] + '” crossed out in ' + m[2] + X(m[2], ' spot.', ' spots.'); }, function (m) { return '„' + m[1] + '“ an ' + m[2] + X(m[2], ' Stelle', ' Stellen') + ' gestrichen.'; }],
     [/^Zamieniono w (\d+) miejsc\S*$/, function (m) { return 'Replaced in ' + m[1] + X(m[1], ' spot.', ' spots.'); }, function (m) { return 'An ' + m[1] + X(m[1], ' Stelle', ' Stellen') + ' ersetzt.'; }],
     [/^Zapisano: (.+)$/, 'Saved: $1', 'Gespeichert: $1'],
-    [/^Plik z tymi napisami zajmie około (\d+) GB\. .+$/, 'The file with these captions will take about $1 GB. For a film this long, regular Premiere captions or SRT are lighter, under More.', 'Die Datei mit diesen Untertiteln braucht etwa $1 GB. Für so lange Filme sind normale Premiere-Untertitel oder SRT leichter, unter Mehr.'],
+    [/^Plik z tymi napisami zajmie około (\d+) GB\. .+$/, 'The file with these captions will take about $1 GB. For a film this long, regular Premiere captions or SRT are lighter, under Other formats.', 'Die Datei mit diesen Untertiteln braucht etwa $1 GB. Für so lange Filme sind normale Premiere-Untertitel oder SRT leichter, unter Andere Formate.'],
     [/^Masz wersję ([\d.]+)\.$/, 'You have version $1.', 'Du hast Version $1.'],
     [/^Masz najnowszą wersję, ([\d.]+)\.$/, 'You have the latest version, $1.', 'Du hast die neueste Version, $1.'],
     [/^Pobieram ([\d.]+)$/, 'Downloading $1', '$1 wird geladen'],

@@ -27,9 +27,15 @@
     if (typeof require !== 'function') throw new Error('Panel nie ma dostępu do Node. Uruchom instalator jeszcze raz i zrestartuj Premiere.');
     return require(extPath() + '/js/engines.js');
   };
+  // ścieżka z okna plików bywa zakodowana, a bywa zwykła i może mieć w sobie znak %
+  function plain(p) { p = String(p).replace(/^file:\/\/\/?(?=[A-Za-z]:|\/)/, ''); try { return decodeURIComponent(p); } catch (e) { return p; } }
   B.openFile = function (title, types) {
     var f = window.cep && window.cep.fs, r = f && (f.showOpenDialogEx || f.showOpenDialog).call(f, false, false, title, '', types);
-    return r && r.data && r.data.length ? decodeURIComponent(String(r.data[0]).replace(/^file:\/\/\/?(?=[A-Za-z]:|\/)/, '')) : null;
+    return r && r.data && r.data.length ? plain(r.data[0]) : null;
+  };
+  B.saveFile = function (name) {
+    var f = window.cep && window.cep.fs; if (!f || !f.showSaveDialogEx) return null;
+    var r = f.showSaveDialogEx('LisCut', '', ['json'], name + '.json'), p = r && r.data ? plain(r.data) : ''; return p ? (/\.json$/i.test(p) ? p : p + '.json') : null;
   };
   B.removeFile = function (f) { try { require('fs').unlinkSync(f); } catch (e) { /* już usunięty */ } };
   try { cep.registerKeyEventsInterest(JSON.stringify([{ keyCode: 32 }, { keyCode: 37 }, { keyCode: 39 }])); } catch (e) { /* starszy CEP */ }

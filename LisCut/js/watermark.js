@@ -58,7 +58,7 @@
   function open() {
     L.stop(); L.refresh().then(loadAll).then(function () { view(); grab(); });
   }
-  $('#bWm').onclick = function () { if (!L.busy()) open(); };
+  L.openWm = function () { if (!L.busy()) open(); };
   function add(file, name) {
     var base = { file: file, name: name, s: 0.16, o: 1 };
     if (!M.items.length) { // pierwsze logo od razu trafia w dwa najczęstsze miejsca
@@ -82,28 +82,30 @@
   function view() {
     var n = M.items.length; if (sel >= n) sel = Math.max(0, n - 1);
     if ($('#sheet').hidden || !$('#wm')) L.sheet('');
-    $('#sheet').className = 'wide';
+    $('#sheet').className = 'wide'; document.body.classList.add('wm'); L.tabs();
     var srcBtns = '<button class="ghost" id="wDisk">Z komputera</button><button class="ghost" id="wProj">Z projektu</button>';
     if (!n) {
-      $('#sheet .sh').innerHTML = '<div id="wm"><header><h2>Watermark</h2><button class="ghost" id="wOk">Wróć</button></header><div class="first"><h2>Wybierz swoje logo</h2><p>Najlepiej PNG z przezroczystym tłem. Trafi od razu w prawy górny róg i na środek na dole. Potem możesz dać w każde miejsce inny obraz.</p><div class="acts">' + srcBtns + '</div></div></div>';
+      $('#sheet .sh').innerHTML = '<div id="wm"><div class="first"><h2>Wybierz swoje logo</h2><p>Najlepiej PNG z przezroczystym tłem. Trafi od razu w prawy górny róg i na środek na dole. Potem możesz dać w każde miejsce inny obraz.</p><div class="acts">' + srcBtns + '</div></div></div>';
     } else {
       var it = M.items[sel];
-      $('#sheet .sh').innerHTML = '<div id="wm"><header><h2>Watermark</h2><button class="ghost" id="wOk">Wróć</button></header>' +
+      $('#sheet .sh').innerHTML = '<div id="wm" class="ed">' +
         '<div class="wp"><div class="wf"><canvas></canvas></div></div><div class="ws">' +
         '<div class="spots" role="group" aria-label="Gotowe miejsca">' + Object.keys(SPOT).map(function (k) { return '<button data-s="' + k + '" aria-pressed="' + M.items.some(function (q) { return spotOf(q) === k; }) + '"><i class="p-' + k + '"></i><span>' + SPOT[k][2] + '</span></button>'; }).join('') + '<button data-s="free"><i class="p-fr"></i><span>Dodaj własne miejsce</span></button></div>' +
         '<p class="hint">Przeciągnij logo myszką. Róg ramki zmienia wielkość, strzałki przesuwają o 1 piksel.</p>' +
         '<div class="wq"><span>Obraz w każdym miejscu</span>' + M.items.map(function (q, i) { return '<div class="wi' + (i === sel ? ' on' : '') + '" data-i="' + i + '"><button class="wpk" aria-pressed="' + (i === sel) + '"><canvas></canvas><span><b>' + place1(q) + '</b><small data-raw>' + esc(q.name) + '</small></span></button>' + (i === sel ? srcBtns : '') + '<button class="icon" data-x aria-label="Usuń to logo" title="Usuń to logo"><svg><use href="#x"/></svg></button></div>'; }).join('') + '</div>' +
         '<div class="tr"><span>Wielkość</span><input type="range" id="wS" min="4" max="70" step="0.5"></div><div class="tr"><span>Widoczność</span><input type="range" id="wO" min="10" max="100"></div>' +
-        '<div class="tr"><span>Odstęp od krawędzi</span><span class="step"><button id="wM" aria-label="Mniej">−</button><b id="wMv"></b><button id="wP" aria-label="Więcej">+</button></span></div>' +
-        '<div class="tr"><span>Gdzie go wstawić</span><div class="seg" id="wR" role="radiogroup"><button role="radio" data-r="part">Wybrany fragment</button><button role="radio" data-r="all">Cała sekwencja</button></div></div>' +
-        '<div class="wt"><span>Ścieżka watermarka</span><div class="lanes" id="wT" role="radiogroup" aria-label="Ścieżka watermarka"></div></div>' +
         '<button class="chk" id="wA"><span class="sw" role="switch" aria-checked="' + M.auto + '"></span><span>Dodawaj automatycznie<small>Razem z wyciszeniem przekleństw i z napisami.</small></span></button>' +
-        '<div class="wz"><button class="ghost" id="wOff" hidden>Zdejmij z osi czasu</button><button class="primary" id="wGo"></button></div></div></div>';
+        '<details class="fold"' + (fold ? ' open' : '') + '><summary>Ścieżka, zakres i odstęp</summary><div class="tr"><span>Odstęp od krawędzi</span><span class="step"><button id="wM" aria-label="Mniej">−</button><b id="wMv"></b><button id="wP" aria-label="Więcej">+</button></span></div>' +
+        '<div class="tr"><span>Gdzie go wstawić</span><div class="seg" id="wR" role="radiogroup"><button role="radio" data-r="part">Wybrany fragment</button><button role="radio" data-r="all">Cała sekwencja</button></div></div>' +
+        '<div class="wt"><span>Ścieżka watermarka</span><div class="lanes" id="wT" role="radiogroup" aria-label="Ścieżka watermarka"></div></div></details></div>' +
+        '<div class="wz"><button class="ghost" id="wOff" hidden>Zdejmij z osi czasu</button><button class="primary" id="wGo"></button></div></div>';
       bind(it);
     }
-    $('#wOk').onclick = L.closeSheet; $('#wDisk').onclick = fromDisk; $('#wProj').onclick = fromProject;
+    $('#wDisk').onclick = fromDisk; $('#wProj').onclick = fromProject;
   }
+  var fold = false;
   function bind(it) {
+    $('.fold').ontoggle = function () { fold = this.open; };
     $('#wS').value = it.s * 100; $('#wO').value = it.o * 100;
     $('#wS').oninput = function () { M.items[sel].s = this.value / 100; upd(); }; $('#wO').oninput = function () { M.items[sel].o = this.value / 100; upd(); };
     var mv = function () { $('#wMv').textContent = M.margin + ' px'; }; mv();
@@ -125,7 +127,7 @@
       saveM(); view();
     };
     document.querySelectorAll('.wi').forEach(function (r) { var th = $('canvas', r), c = CAN[M.items[+r.dataset.i].file], k = Math.min(46 / c.width, 30 / c.height), d = window.devicePixelRatio || 1; th.width = Math.max(1, c.width * k * d); th.height = Math.max(1, c.height * k * d); th.style.width = c.width * k + 'px'; drawSmooth(th.getContext('2d'), c, 0, 0, th.width, th.height); });
-    $('#wGo').onclick = function () { place(false).then(function (t) { L.note(t.slice(0, 1) === '!' ? t.slice(1) : t, { err: t[0] === '!' }); if ($('#wm')) state(); }); };
+    $('#wGo').onclick = function () { place(false).then(function (t) { L.note(t.slice(0, 1) === '!' ? t.slice(1) : t, { err: t[0] === '!' }); if (t[0] === '!' && $('.fold')) $('.fold').open = true; if ($('#wm')) state(); }); };
     $('#wOff').onclick = function () { var w = current(); B.call('removeClips', w.nodes).then(function () { keep(null); L.note('Watermark zdjęty z osi czasu.'); state(); readTracks(); }, L.oops); };
     stage(); state();
   }
@@ -166,7 +168,7 @@
       var r = rect(it, V.W, V.H), b = f.querySelector('.wb[data-i="' + i + '"]'); g.globalAlpha = it.o; drawSmooth(g, CAN[it.file], r.x * K, r.y * K, r.w * K, r.h * K); g.globalAlpha = 1;
       if (b) { b.style.left = r.x * V.k + 'px'; b.style.top = r.y * V.k + 'px'; b.style.width = r.w * V.k + 'px'; b.style.height = r.h * V.k + 'px'; b.classList.toggle('on', i === sel); b.classList.toggle('hl-l', it.a === 'r'); b.classList.toggle('hl-t', it.b === 'b'); }
     });
-    if (guides) { g.fillStyle = '#86cfe0'; if (guides.x != null) g.fillRect(guides.x * K - 1, 0, 2, h); if (guides.y != null) g.fillRect(0, guides.y * K - 1, w, 2); }
+    if (guides) { g.fillStyle = '#9adcf5'; if (guides.x != null) g.fillRect(guides.x * K - 1, 0, 2, h); if (guides.y != null) g.fillRect(0, guides.y * K - 1, w, 2); }
   }
   /** Ustawia logo w punkcie i przyciąga do krawędzi i środka. */
   function drop(it, cx, cy, w, h, snap) {

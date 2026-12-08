@@ -4,9 +4,9 @@ Robi pobierz/LisCut-X.zip i pobierz/LisCut-X-Setup.exe z folderu LisCut, a potem
 Krótka lista nowości w trzech językach jest w NOWOSCI niżej. Panele zaktualizują się, gdy te pliki trafią na gałąź main."""
 import hashlib, json, os, re, subprocess, sys, zipfile
 NOWOSCI = {
-    'pl': ['Panel sam sprawdza na GitHubie, czy jest nowsza wersja, i się aktualizuje.', 'Watermark: w każdym miejscu może być inny obraz.'],
-    'en': ['The panel checks GitHub for a newer version and updates itself.', 'Watermark: a different image in each spot.'],
-    'de': ['Das Panel sucht auf GitHub nach einer neueren Version und aktualisiert sich selbst.', 'Wasserzeichen: an jeder Stelle ein anderes Bild.'],
+    'pl': ['Dokładniejsza cenzura: panel słyszy poszczególne głoski i wycisza sam środek słowa.', 'Nowy wygląd panelu i prostszy edytor napisów.', 'Własne presety napisów i przycisk Analizuj ponownie.'],
+    'en': ['More accurate censoring: the panel hears individual sounds and mutes only the middle of the word.', 'A new look for the panel and a simpler caption editor.', 'Your own caption presets and an Analyze again button.'],
+    'de': ['Genauere Zensur: Das Panel hört einzelne Laute und schaltet nur die Wortmitte stumm.', 'Neues Aussehen des Panels und ein einfacherer Untertitel-Editor.', 'Eigene Untertitel-Presets und die Schaltfläche Erneut analysieren.'],
 }
 v = re.search(r'ExtensionBundleVersion="([\d.]+)"', open('LisCut/CSXS/manifest.xml', encoding='utf8').read()).group(1)
 v = re.sub(r'^(\d+\.\d+)\.0$', r'\1', v)

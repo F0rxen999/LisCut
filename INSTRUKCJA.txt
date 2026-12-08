@@ -1,4 +1,4 @@
-﻿LISCUT 1.1.5 (dawniej LisekCut)
+﻿LISCUT 1.2 (dawniej LisekCut)
 Panel do Premiere Pro 2022 i nowszych
 
 INSTALACJA I AKTUALIZACJA (Windows)
@@ -11,33 +11,37 @@ INSTALACJA I AKTUALIZACJA (Windows)
 Instalator włącza w rejestrze PlayerDebugMode. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
 
 START
-Menu pokazuje narzędzia: Auto cenzura i Napisy. Na dole zmienisz język panelu: polski, angielski albo niemiecki.
-Język mowy w nagraniu wybierasz osobno, obok przycisku Analizuj.
+Menu pokazuje narzędzia: Auto cenzura, Napisy i Watermark. Potem przełączasz je u góry panelu, a lis wraca do menu. Na dole zmienisz język panelu: polski, angielski albo niemiecki.
+Język mowy w nagraniu wybierasz osobno, na ekranie wyboru fragmentu.
+Nad gotowym wynikiem jest "Analizuj ponownie": wybierasz zakres, ścieżkę i język, a panel słucha nagrania od nowa.
 
 NAPISY
-1. Wybierz: krótki film czy długi film.
+1. Wybierz: krótki film, długi film albo swój preset.
 2. Ustaw In i Out, zaznacz klipy albo wybierz całą sekwencję i kliknij "Zrób napisy".
-3. Tekst: popraw słowa. Enter dzieli napis w miejscu kursora, Backspace na początku łączy z poprzednim. "Zamień wszędzie" poprawia powtarzający się błąd.
+3. Tekst: popraw słowa. Enter dzieli napis w miejscu kursora, Backspace na początku łączy z poprzednim. "Opcje tekstu" chowają interpunkcję, cenzurę i "Zamień wszędzie", które poprawia powtarzający się błąd.
    Kliknij słowo obok "Wyróżnij", żeby miało inny kolor.
    "Cenzura przekleństw" zasłania je w tekście, np. k***a. Pole w edycji pokazuje pełne słowo, a przy "Ocenzuruj" zasłonisz lub odsłonisz dowolne.
-4. Styl: 179 gotowych stylów. Najedź myszą, żeby zobaczyć animację. Gwiazdka dodaje do ulubionych, "Losuj" wybiera za Ciebie.
-5. Dopasuj: czcionka, kolory, obrys, cień, poświata, 3D, tło, animacje, położenie. Zmieniony styl możesz zapisać jako własny.
+4. Styl: 179 gotowych stylów. Najedź myszą, żeby zobaczyć animację. Gwiazdka dodaje do ulubionych, "Wylosuj styl" jest w menu z trzema kropkami przy podglądzie.
+5. Dopasuj: czcionka, kolory, obrys, cień, poświata, 3D, tło, animacje, położenie.
+   Presety: w zakładce Styl kliknij "Zapisz ten wygląd". Preset pamięta styl, położenie, wielkość, liczbę słów, interpunkcję i cenzurę.
+   Twoje presety są też na starcie napisów. "Zarządzaj" zmienia nazwę, usuwa i zapisuje preset do pliku, który możesz komuś wysłać.
    Położenie zmienisz też, przeciągając obraz w podglądzie w górę lub w dół.
 6. "Dodaj na oś czasu" tworzy film z przezroczystym tłem i kładzie go na wolnej ścieżce nad obrazem.
    Po zmianach kliknij "Zaktualizuj napisy", a panel podmieni klip.
-"Więcej" zapisuje zwykłe napisy Premiere albo plik SRT na YouTube.
+"Inny zapis" zapisuje zwykłe napisy Premiere albo plik SRT na YouTube.
 
 Pliki napisów leżą obok projektu, w folderze "LisCut napisy". Minuta pionowego filmu to mniej więcej 100-300 MB. Nie usuwaj pliku, który jest na osi czasu.
 
 CENZURA
 1. Na rysunku osi czasu kliknij ścieżki, które chcesz ocenzurować. Dwuklik zostawia tylko jedną. Potem kliknij Analizuj.
 2. Kliknięcie słowa w tekście wykreśla je albo przywraca. Kliknięcie liter na liście zmienia, która część słowa znika.
+   Cisza wchodzi w połowie pierwszej samogłoski, więc z "kurwa" zostaje "ku" i "a". Ile z niej zostaje, zmienisz w ustawieniach, w zakładce Cenzura.
 3. "Wycisz" dodaje klatki kluczowe głośności, niczego nie tnie. "Cofnij" przywraca głośność.
 
 WATERMARK
 1. Kliknij Watermark u góry panelu i wybierz obraz z komputera albo z projektu. Najlepiej PNG z przezroczystym tłem.
 2. Wybierz gotowe miejsca albo przeciągnij logo myszką. W każdym miejscu może być inny obraz: kliknij je na liście i wybierz plik. Strzałki przesuwają o 1 piksel, odstęp od krawędzi ustawisz w pikselach.
-3. Wybierz ścieżkę: automatyczną, nową na górze albo konkretną. Zajętej w tym fragmencie nie da się wybrać.
+3. W "Ścieżka, zakres i odstęp" wybierz ścieżkę: automatyczną, nową na górze albo konkretną. Zajętej w tym fragmencie nie da się wybrać.
 4. "Dodawaj automatycznie" wstawia watermark razem z wyciszeniem i z napisami.
 
 KARTA GRAFICZNA
@@ -46,7 +50,7 @@ W ustawieniach przycisk "Sprawdź kartę" pokazuje, czy karta naprawdę liczy. P
 
 AKTUALIZACJE
 Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja, i sam się aktualizuje. Ustawienia i analizy zostają.
-Wyłączysz to w ustawieniach, w części Aktualizacje. Tam też sprawdzisz wersję ręcznie.
+Wyłączysz to w ustawieniach, w zakładce Panel. Tam też sprawdzisz wersję ręcznie.
 
 DOBRZE WIEDZIEĆ
 - Ten sam fragment spisuje się raz. Druga zakładka używa gotowej transkrypcji.
@@ -60,4 +64,4 @@ Usuń dwa foldery:
 
 Mac: uruchom Zainstaluj-Mac.command, a do transkrypcji na komputerze wpisz w Terminalu: brew install whisper-cpp
 
-Składniki: whisper.cpp, ggml i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), czcionki na licencjach OFL i Apache 2.0 (folder fonts).
+Składniki: whisper.cpp, ggml i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), sieć rozpoznająca głoski uczona na mowie z głosów Piper (gosia, darkman, mc_speech, WG GLOS, thorsten, LibriTTS-R na licencji CC BY 4.0, CMU Arctic), czcionki na licencjach OFL i Apache 2.0 (folder fonts).
