@@ -1,5 +1,20 @@
 # Lista zmian
 
+# 1.3
+
+## Nowości
+
+- **Copyright**: nowe narzędzie, które usuwa muzykę z wybranego fragmentu razem z wokalistą i zostawia Twój głos
+- **Zapamiętaj mój głos**: panel rozpoznaje Cię w kolejnych nagraniach i wycisza pozostałe głosy. Próbka zostaje na Twoim komputerze
+- **Przed i Po**: porównujesz dźwięk w panelu, zanim cokolwiek trafi na oś czasu
+- Czysty głos ląduje na osobnej ścieżce, a oryginał jest wyciszony. „Cofnij” przywraca wszystko
+- Cenzura i Napisy działają na oczyszczonym głosie
+
+## Dobrze wiedzieć
+
+- Przy pierwszym użyciu Copyright pobiera 64 MB. Liczy na karcie graficznej, a gdy się nie da, na procesorze
+- Razem z muzyką znikają dźwięki gry i efekty. Na razie działa tylko w Windows
+
 # 1.2.2
 
 ## Nowości

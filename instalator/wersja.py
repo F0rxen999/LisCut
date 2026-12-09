@@ -4,9 +4,9 @@ Robi pobierz/LisCut-X.zip i pobierz/LisCut-X-Setup.exe z folderu LisCut, a potem
 Krótka lista nowości w trzech językach jest w NOWOSCI niżej. Panele zaktualizują się, gdy te pliki trafią na gałąź main."""
 import hashlib, json, os, re, subprocess, sys, zipfile
 NOWOSCI = {
-    'pl': ['Cisza trafia w słowo także wtedy, gdy transkrypcja pomyli się z czasem.', 'Przycisk Sprawdź niepewne miejsca nad listą przekleństw.', 'Zapisane analizy mierzą się od nowa same, potem kliknij Zastosuj zmiany.'],
-    'en': ['Mutes land on the word even when the transcript gets its time wrong.', 'A Check uncertain spots button above the list of swear words.', 'Saved analyses are measured again on their own, then click Apply changes.'],
-    'de': ['Die Stille trifft das Wort auch dann, wenn das Transkript die Zeit falsch angibt.', 'Schaltfläche Unsichere Stellen prüfen über der Liste der Schimpfwörter.', 'Gespeicherte Analysen werden automatisch neu gemessen, danach die Änderungen anwenden.'],
+    'pl': ['Copyright: usuwa muzykę z tła razem z wokalistą i zostawia Twój głos.', 'Zapamiętuje Twój głos i wycisza pozostałe.', 'Przy pierwszym użyciu pobierze 64 MB.'],
+    'en': ['Copyright: removes background music together with the singer and keeps your voice.', 'Remembers your voice and mutes the others.', 'Downloads 64 MB the first time you use it.'],
+    'de': ['Copyright: entfernt Hintergrundmusik samt Sänger und lässt deine Stimme stehen.', 'Merkt sich deine Stimme und schaltet die anderen stumm.', 'Lädt bei der ersten Nutzung 64 MB herunter.'],
 }
 v = re.search(r'ExtensionBundleVersion="([\d.]+)"', open('LisCut/CSXS/manifest.xml', encoding='utf8').read()).group(1)
 v = re.sub(r'^(\d+\.\d+)\.0$', r'\1', v)

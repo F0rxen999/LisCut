@@ -207,7 +207,7 @@ $.liscut = (function () {
     /* Slownik zamiast przeszukiwania listy: przy setkach wyciszen roznica jest ogromna */
     function setOf(list) { var o = {}, i; for (i = 0; i < list.length; i++) o['k' + list[i]] = 1; return o; }
 
-    /* a: {ranges:[{start,end}], fade, tracks, only:[{track,start,end}]|null} */
+    /* a: {ranges:[{start,end}], fade, tracks, only:[{track,start,end}]|null, flat} */
     function apply(a) {
         var seq = seqOrFail(), fr = Number(seq.timebase), fade = a.fade * TPS, i, j, r, tr, c, p, out = { clips: [], done: 0, speed: [], locked: [], failed: [], snapped: 0 };
         var cs, ce, off, st, stateBefore, plan, s, e, hit, covered = {}, o, inSel, mid, changed, lk, f2, nRem, back, ks, mineSet;
@@ -228,8 +228,14 @@ $.liscut = (function () {
                     if (e - s < TPS * 0.004) continue;
                     if (!st) {
                         if (lk) { out.locked.push(String(tr.name)); break; }
-                        if (!normalSpeed(c)) { out.speed.push(String(c.name)); break; }
                         p = levelOf(c);
+                        // caly klip do wyciszenia i bez animacji glosnosci: wystarczy jedna wartosc, predkosc klipu nie ma znaczenia
+                        if (a.flat && p && s <= cs + 1000 && e >= ce - 1000 && !p.isTimeVarying()) {
+                            st = { node: String(c.nodeId), track: i, name: String(c.name), isStatic: true, level: clean(p.getValue()), mine: [], removed: [], flat: true };
+                            p.setValue(0, 1); if (clean(p.getValue()) < 0.0005) { out.clips.push(st); covered[r] = 1; } else { p.setValue(st.level, 1); out.failed.push(String(c.name)); }
+                            st = null; break;
+                        }
+                        if (!normalSpeed(c)) { out.speed.push(String(c.name)); break; }
                         if (!p) { out.failed.push(String(c.name)); break; }
                         st = { node: String(c.nodeId), track: i, name: String(c.name), isStatic: !p.isTimeVarying(), level: 0, mine: [], removed: [] };
                         off = tk(c.inPoint) - cs;
@@ -291,6 +297,7 @@ $.liscut = (function () {
             st = list[k]; found = at[st.node] || null;
             p = found ? levelOf(found) : null;
             if (!p) { missing++; continue; }
+            if (st.flat) { if (!p.isTimeVarying()) p.setValue(st.level, 1); restored++; continue; }
             mine = {}; for (j = 0; j < st.mine.length; j++) mine[st.mine[j]] = 1;
             ks = keysOf(p); left = 0;
             for (j = 0; j < ks.length; j++) if (!mine[digits(ks[j])]) left++;
@@ -435,6 +442,56 @@ $.liscut = (function () {
         f = new File(a.out); return f.exists ? f.fsName : null;
     }
 
+    /* ---------- Czysty glos na osi czasu ---------- */
+    function findAudio(seq, nodes) {
+        var want = {}, i, j, c, o = [];
+        for (i = 0; i < nodes.length; i++) want[nodes[i]] = 1;
+        for (i = 0; nodes.length && i < seq.audioTracks.numTracks; i++) for (j = 0; j < seq.audioTracks[i].clips.numItems; j++) { c = seq.audioTracks[i].clips[j]; if (want[String(c.nodeId)]) o.push({ clip: c, track: i }); }
+        return o;
+    }
+    /* Klipy z tego pliku, ktore zaczynaja sie w s. Przy dziwnych ustawieniach Premiere moze ich zrobic kilka. */
+    function placedAt(seq, s, fr, before) {
+        var i, j, c, o = [];
+        for (i = 0; i < seq.audioTracks.numTracks; i++) for (j = 0; j < seq.audioTracks[i].clips.numItems; j++) { c = seq.audioTracks[i].clips[j]; if (Math.abs(tk(c.start) - s) < fr * 0.6 && !before[String(c.nodeId)]) o.push({ clip: c, track: i }); }
+        return o;
+    }
+    function newAudioTrack(seq) {
+        var n = seq.audioTracks.numTracks;
+        app.enableQE();
+        qe.project.getActiveSequence().addTracks(0, 0, 1, 1, n, 0, 0);
+        if (seq.audioTracks.numTracks <= n) fail('ATRACK');
+        return seq.audioTracks.numTracks - 1;
+    }
+    /* a: {file, start, end, old: [nodeId], after: numer sciezki, pod ktora najlepiej wstawic} */
+    function placeAudio(a) {
+        var seq = seqOrFail(), fr = Number(seq.timebase), s = Math.round(a.start * TPS / fr) * fr, e = Math.round(a.end * TPS / fr) * fr, old = findAudio(seq, a.old), item = importOne(a.file), order = [], used = {}, i, j, k, m, t, got, before, nodes;
+        // jeden klip stereo, a nie dwa klipy mono na osobnych sciezkach
+        try { m = item.getAudioChannelMapping; if (typeof m === 'function') m = item.getAudioChannelMapping(); if (m && m.audioClipsNumber !== 1) { m.audioChannelsType = 1; m.audioClipsNumber = 1; m.setMappingForChannel(0, 0); m.setMappingForChannel(1, 1); item.setAudioChannelMapping(m); } } catch (e0) { }
+        for (i = 0; i < old.length; i++) { order.push(old[i].track); old[i].clip.remove(false, false); }
+        for (i = a.after + 1; i < seq.audioTracks.numTracks; i++) order.push(i);
+        for (i = 0; i <= a.after; i++) order.push(i);
+        for (k = 0; k <= order.length; k++) {
+            i = k < order.length ? order[k] : newAudioTrack(seq);
+            t = seq.audioTracks[i];
+            if (used[i] || locked(t) || muted(t) || trackBusy(t, s, e)) { used[i] = 1; continue; }
+            used[i] = 1; before = {};
+            for (m = 0; m < seq.audioTracks.numTracks; m++) for (j = 0; j < seq.audioTracks[m].clips.numItems; j++) before[String(seq.audioTracks[m].clips[j].nodeId)] = 1;
+            // sciezka moze nie przyjac dzwieku stereo: wtedy probujemy nastepnej
+            try { t.overwriteClip(item, T(s)); } catch (e1) { }
+            got = placedAt(seq, s, fr, before); if (!got.length) continue;
+            // plik bywa o ulamek klatki dluzszy od zakresu i wszedlby na nastepny klip
+            for (j = 0; j < got.length; j++) if (tk(got[j].clip.end) > e + 1000) { try { got[j].clip.end = T(e); } catch (e2) { } }
+            got = placedAt(seq, s, fr, before);
+            nodes = []; for (j = 0; j < got.length; j++) nodes.push(String(got[j].clip.nodeId));
+            return { nodes: nodes, track: got[0].track, start: tk(got[0].clip.start) / TPS, end: tk(got[0].clip.end) / TPS };
+        }
+        fail('PLACE');
+    }
+    function removeAudio(nodes) { var f = findAudio(seqOrFail(), nodes), i; for (i = 0; i < f.length; i++) f[i].clip.remove(false, false); return f.length; }
+    function whereAudio(nodes) { var f = findAudio(seqOrFail(), nodes); return f.length ? { track: f[0].track, start: tk(f[0].clip.start) / TPS, end: tk(f[0].clip.end) / TPS } : null; }
+    /* Wlasne klipy schowane na czas eksportu. Zwraca te, ktore byly wlaczone. */
+    function hideAudio(a) { var f = findAudio(seqOrFail(), a.nodes), i, o = []; for (i = 0; i < f.length; i++) if (!!f[i].clip.disabled !== !!a.hide) { f[i].clip.disabled = !!a.hide; o.push(String(f[i].clip.nodeId)); } return o; }
+
     function seek(sec) { seqOrFail().setPlayerPosition(digits(sec * TPS)); return true; }
     function pick() {
         var f = File.openDialog('Wybierz preset eksportu WAV (.epr)', '*.epr');
@@ -443,5 +500,6 @@ $.liscut = (function () {
 
     return { info: run(info), lanes: run(lanes), layout: run(layout), exportAudio: run(exportAudio), apply: run(apply), undo: run(undo), seek: run(seek), pick: run(pick),
         placeCaptions: run(placeCaptions), removeCaptions: run(removeCaptions), nativeCaptions: run(nativeCaptions), frame: run(frame),
-        placeStill: run(placeStill), removeClips: run(removeClips), haveClips: run(haveClips), projectImages: run(projectImages) };
+        placeStill: run(placeStill), removeClips: run(removeClips), haveClips: run(haveClips), projectImages: run(projectImages),
+        placeAudio: run(placeAudio), removeAudio: run(removeAudio), whereAudio: run(whereAudio), hideAudio: run(hideAudio) };
 })();

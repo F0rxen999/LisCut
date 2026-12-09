@@ -693,16 +693,17 @@ async function joinMov(files, frames, out, j, onProgress) {
 }
 
 /** Folder na gotowe napisy: obok projektu, a gdy się nie da, w Dokumentach. */
-function outDir(project) {
+function outDir(project, name) {
+  name = name || 'LisCut napisy';
   const tries = [];
-  if (project && path.isAbsolute(project)) tries.push(path.join(path.dirname(project), 'LisCut napisy'));
-  tries.push(path.join(os.homedir(), 'Documents', 'LisCut napisy'), path.join(DATA, 'napisy'));
+  if (project && path.isAbsolute(project)) tries.push(path.join(path.dirname(project), name));
+  tries.push(path.join(os.homedir(), 'Documents', name), path.join(DATA, 'napisy'));
   for (const d of tries) { try { fs.mkdirSync(d, { recursive: true }); const t = path.join(d, '.test'); fs.writeFileSync(t, ''); fs.unlinkSync(t); return d; } catch (e) { /* następny */ } }
-  throw new Error('Nie mogę zapisać pliku z napisami na dysku.');
+  throw new Error(name === 'LisCut napisy' ? 'Nie mogę zapisać pliku z napisami na dysku.' : 'Nie mogę zapisać pliku z dźwiękiem na dysku.');
 }
 const safeName = n => String(n).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) || 'sekwencja';
-function capFile(project, seq, ext, kind) {
-  const d = outDir(project), b = safeName(seq);
+function capFile(project, seq, ext, kind, dir) {
+  const d = outDir(project, dir), b = safeName(seq);
   for (let i = 1; ; i++) { const f = path.join(d, b + ' ' + (kind || 'napisy') + ' ' + i + '.' + ext); if (!fs.existsSync(f)) return f; }
 }
 
@@ -833,4 +834,6 @@ function keepImage(src) {
 }
 const writeBase64 = (f, b64) => fs.writeFileSync(f, Buffer.from(b64, 'base64'));
 
-module.exports = { log: (t, x) => writeLog(t, x || ''), updater: ext => require('./updater.js')({ ext, data: DATA, download, unzip, win: WIN }), dataUrl, keepImage, writeBase64, keepFont, gpu, testGpu, gpuReady, openLog, GPU, ffmpegReady: () => !!ffmpegExe(), ffmpegMb: FFMPEG ? FFMPEG.mb : 0, installFfmpeg, encoder, capFile, systemFonts, writeText: (f, t) => fs.writeFileSync(f, t), readText: f => { if (fs.statSync(f).size > 2e6) throw new Error('Za duży plik.'); return fs.readFileSync(f, 'utf8'); }, fileUrl: f => require('url').pathToFileURL(f).href, exists: f => fs.existsSync(f), DATA, TMP, MODELS, WIN, MAC, job, localStatus, installLocal, transcribe, findPreset, isAudioPreset, loadWav: A.load, RATE: A.RATE, store, _t: { unzip, download, post, pickCard, strong, parseWmi, parseCards, bestCard, judge, whyNot, local } };
+const muzyka = require('./muzyka-silnik.js')({ DATA, WIN, TMP, download, unzip, gpu, Cancelled, writeLog, readJson, writeJson, readHeader: A.readHeader });
+
+module.exports = { muzyka, log: (t, x) => writeLog(t, x || ''), updater: ext => require('./updater.js')({ ext, data: DATA, download, unzip, win: WIN }), dataUrl, keepImage, writeBase64, keepFont, gpu, testGpu, gpuReady, openLog, GPU, ffmpegReady: () => !!ffmpegExe(), ffmpegMb: FFMPEG ? FFMPEG.mb : 0, installFfmpeg, encoder, capFile, systemFonts, writeText: (f, t) => fs.writeFileSync(f, t), readText: f => { if (fs.statSync(f).size > 2e6) throw new Error('Za duży plik.'); return fs.readFileSync(f, 'utf8'); }, fileUrl: f => require('url').pathToFileURL(f).href, exists: f => fs.existsSync(f), DATA, TMP, MODELS, WIN, MAC, job, localStatus, installLocal, transcribe, findPreset, isAudioPreset, loadWav: A.load, RATE: A.RATE, store, _t: { unzip, download, post, pickCard, strong, parseWmi, parseCards, bestCard, judge, whyNot, local } };

@@ -6,7 +6,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
-  var DEF = { lang: '', speech: '', wm: null, kind: '', capStyle: {}, capCensor: 'mid', fav: [], myStyles: [], presets: [], capPreset: '', myFonts: [], gpuKnown: false, gpuLast: null, update: true, updFail: null, engine: 'local', model: 'turbo', gpu: false, elevenKey: '', groqKey: '', mild: false, pad: 0, keep: 50, preset: '', custom: [], masks: {} };
+  var DEF = { lang: '', speech: '', wm: null, musWho: 'me', voice: [], kind: '', capStyle: {}, capCensor: 'mid', fav: [], myStyles: [], presets: [], capPreset: '', myFonts: [], gpuKnown: false, gpuLast: null, update: true, updFail: null, engine: 'local', model: 'turbo', gpu: false, elevenKey: '', groqKey: '', mild: false, pad: 0, keep: 50, preset: '', custom: [], masks: {} };
   var L = window.LC = {}; // wspólne rzeczy dla zakładki Napisy
   var set = {}, S = null, info = null, mode = 'io', tracks = {}, tracksFor = null, busy = null, sel = -1;
 
@@ -117,37 +117,38 @@
     document.querySelectorAll('#mode button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.mode === mode)); });
     var cap = set.tab === 'cap';
     var r = $('#range'), s = span();
-    var t = $('#tracks'), used = info ? info.tracks.filter(function (x) { return x.clips; }) : [], lane = function (x) { return (lanes && lanes.id === info.id && lanes.audio[x.index]) || { index: x.index, name: x.name, clips: [], muted: x.muted }; }, at = $('.lanes', t) ? $('.lanes', t).scrollTop : 0;
+    var t = $('#tracks'), own = set.tab === 'mus' && L.mus ? L.mus.tracks() : [], used = info ? info.tracks.filter(function (x) { return x.clips && own.indexOf(x.index) < 0; }) : [], lane = function (x) { return (lanes && lanes.id === info.id && lanes.audio[x.index]) || { index: x.index, name: x.name, clips: [], muted: x.muted }; }, at = $('.lanes', t) ? $('.lanes', t).scrollTop : 0;
     t.hidden = !used.length;
-    t.innerHTML = used.length ? '<h3>' + (cap ? 'Z której ścieżki spisać mowę' : 'Którą ścieżkę ocenzurować') + '</h3><div class="lanes" title="Kliknij, żeby włączyć lub wyłączyć ścieżkę. Dwuklik zostawia tylko ją.">' + used.map(function (x) { var l = lane(x); return window.LCLanes.row(l, { letter: 'A', total: info.io.full, range: s, on: tracks[x.index], note: l.muted ? 'wyciszona' : '' }); }).join('') + '</div>' : '';
+    t.innerHTML = used.length ? '<h3>' + (cap ? 'Z której ścieżki spisać mowę' : set.tab === 'mus' ? 'Na której ścieżce słychać muzykę' : 'Którą ścieżkę ocenzurować') + '</h3><div class="lanes" title="Kliknij, żeby włączyć lub wyłączyć ścieżkę. Dwuklik zostawia tylko ją.">' + used.map(function (x) { var l = lane(x); return window.LCLanes.row(l, { letter: 'A', total: info.io.full, range: s, on: tracks[x.index], note: l.muted ? 'wyciszona' : '' }); }).join('') + '</div>' : '';
     if (at) $('.lanes', t).scrollTop = at;
     if (!info) r.textContent = 'Otwórz sekwencję na osi czasu.';
     else if (!s) r.textContent = mode === 'sel' ? 'Zaznacz klipy z dźwiękiem na osi czasu.' : 'Sekwencja jest pusta.';
     else r.innerHTML = '<b>' + tc(s.start) + ' – ' + tc(s.end) + '</b><span data-raw>' + esc(info.name) + ', </span><span>' + (mode === 'io' && !info.io.set ? 'bez In i Out, biorę całość' : dur(s.end - s.start)) + '</span>';
-    $('#bGo').disabled = !s || !!busy || !Object.keys(tracks).some(function (k) { return tracks[k]; });
-    var done = !cap && S && info && S.id === info.id;
-    $('#bGo').textContent = cap ? (L.again && L.again() ? 'Analizuj ponownie' : 'Zrób napisy') : done ? 'Analizuj ponownie' : 'Analizuj';
+    $('#bGo').disabled = !s || !!busy || !Object.keys(tracks).some(function (k) { return tracks[k] && own.indexOf(+k) < 0; });
+    var done = set.tab === 'cut' && S && info && S.id === info.id;
+    $('#bGo').textContent = set.tab === 'mus' ? 'Usuń muzykę' : cap ? (L.again && L.again() ? 'Analizuj ponownie' : 'Zrób napisy') : done ? 'Analizuj ponownie' : 'Analizuj';
     document.querySelectorAll('#speech button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.sp === set.speech)); });
     if (L.onSource) L.onSource();
+    if (L.mus) L.mus.onSource();
     strip(); shell();
   }
   var LNG = { pl: 'Polski', en: 'Angielski', de: 'Niemiecki' }, redo = false, working = false;
   /** Co widać: wybór fragmentu, praca w toku albo gotowy wynik. Jedno miejsce decyduje o wszystkich częściach panelu. */
   function shell() {
-    var t = set.tab, run = !!busy && (working || !!$('.prog')), st = t === 'home' ? 'home' : run ? 'run' : t === 'cut' ? (S && S.words.length && !redo ? 'work' : 'setup') : L.capState ? L.capState() : 'setup';
+    var t = set.tab, run = !!busy && (working || !!$('.prog')), st = t === 'home' ? 'home' : run ? 'run' : t === 'cut' ? (S && S.words.length && !redo ? 'work' : 'setup') : t === 'mus' ? (L.mus ? L.mus.state() : 'setup') : L.capState ? L.capState() : 'setup';
     document.body.dataset.state = st;
     $('#home').hidden = t !== 'home'; $('#source').hidden = $('#gofoot').hidden = st !== 'setup'; $('#strip').hidden = st !== 'work';
-    $('#main').hidden = t !== 'cut' || st === 'setup'; $('#caps').hidden = t !== 'cap' || st === 'setup';
-    $('#foot').hidden = t !== 'cut' || st !== 'work'; $('#cfoot').hidden = t !== 'cap' || st !== 'work';
+    $('#main').hidden = t !== 'cut' || st === 'setup'; $('#caps').hidden = t !== 'cap' || st === 'setup'; $('#mus').hidden = t !== 'mus' || st === 'setup';
+    $('#foot').hidden = t !== 'cut' || st !== 'work'; $('#cfoot').hidden = t !== 'cap' || st !== 'work'; $('#mfoot').hidden = t !== 'mus' || st !== 'work';
     if (t !== 'cut' || st !== 'work') $('#insp').hidden = true;
   }
   /** Pasek nad wynikiem: z czego powstał i przycisk do nowej analizy. */
   function strip() {
-    var x = set.tab === 'cap' ? L.K && L.K() : S; if (!x) return;
-    var h = '<b data-raw>' + tc(x.base) + ' – ' + tc(x.end) + '</b><span data-raw>' + x.tracks.map(function (t) { return 'A' + (t + 1); }).join(', ') + '</span><span>' + LNG[x.speech || 'pl'] + '</span><button class="ghost small" id="kAgain">Analizuj ponownie</button>';
+    var mus = set.tab === 'mus', x = mus ? L.mus && L.mus.cur() : set.tab === 'cap' ? L.K && L.K() : S; if (!x) return;
+    var h = '<b data-raw>' + tc(x.base) + ' – ' + tc(x.end) + '</b><span data-raw>' + x.tracks.map(function (t) { return 'A' + (t + 1); }).join(', ') + '</span>' + (mus ? '' : '<span>' + LNG[x.speech || 'pl'] + '</span>') + '<button class="ghost small" id="kAgain">' + (mus ? 'Inny fragment' : 'Analizuj ponownie') + '</button>';
     if ($('#strip')._h !== h) { $('#strip').innerHTML = h; $('#strip')._h = h; }
   }
-  $('#strip').onclick = function (e) { if (busy || !e.target.closest('#kAgain')) return; if (set.tab === 'cap') L.redo(true); else { stop(); note(); redo = true; draw(); drawSource(); refresh(); } };
+  $('#strip').onclick = function (e) { if (busy || !e.target.closest('#kAgain')) return; if (set.tab === 'cap') L.redo(true); else if (set.tab === 'mus') L.mus.leave(); else { stop(); note(); redo = true; draw(); drawSource(); refresh(); } };
   function keepHtml(back) { return '<h2>Nowa analiza nagrania</h2><p>' + (set.tab === 'cap' ? 'Wygląd napisów zostanie. Twoje poprawki tekstu zastąpi nowa transkrypcja.' : 'Nowa transkrypcja zastąpi obecną listę słów.') + '</p><button class="link" id="kKeep">' + back + '</button>'; }
   function drawPre() {
     if (set.tab !== 'cut') return;
@@ -163,7 +164,10 @@
   };
   function picked() { return Object.keys(tracks).filter(function (k) { return tracks[k]; }).map(Number).sort(function (a, b) { return a - b; }); }
   /** Po analizie wybrano inne ścieżki niż te, z których powstała transkrypcja. */
-  function moved() { return !!S && !!info && S.id === info.id && picked().length > 0 && picked().join() !== S.tracks.slice().sort(function (a, b) { return a - b; }).join(); }
+  function moved() {
+    var own = L.mus ? L.mus.tracks() : [], k = function (l) { return l.filter(function (t) { return own.indexOf(t) < 0; }).sort(function (a, b) { return a - b; }).join(); }; // ścieżka z czystym głosem to nie zmiana wyboru
+    return !!S && !!info && S.id === info.id && picked().length > 0 && k(picked()) !== k(S.tracks);
+  }
   /** Położenie klipów do rysunku ścieżek. Pytamy o nie tylko, gdy coś się zmieniło albo minęło trochę czasu. */
   var lanes = null, lanesFor = '', lanesAt = 0;
   function readLanes() {
@@ -185,6 +189,7 @@
         (s.length ? s : voice.length ? voice : live).forEach(function (t) { tracks[t.index] = true; });
         if (!S || S.id !== i.id) openSession(i.id);
         if (L.onSequence) L.onSequence(i);
+        if (L.mus) L.mus.open(i);
       }
       readLanes();
     }, function (e) { info = null; if (e.code !== 'NOSEQ') throw e; }).then(function () { reading = null; drawSource(); }, function (e) { reading = null; drawSource(); oops(e); });
@@ -213,7 +218,7 @@
 
   /* ---------- Analiza ---------- */
   function progress(title, frac, detail) {
-    var m = set.tab === 'cap' ? $('#caps') : $('#main'), p = $('.prog', m);
+    var m = set.tab === 'cap' ? $('#caps') : set.tab === 'mus' ? $('#mus') : $('#main'), p = $('.prog', m);
     if (!p) {
       m.innerHTML = '<div class="prog"><h2></h2><p></p><div class="tail" role="progressbar"><i></i></div><button class="ghost">Przerwij</button></div>';
       p = $('.prog', m); shell();
@@ -249,7 +254,7 @@
         progress('Przygotowuję transkrypcję', null);
         await E.installLocal(set, j, function (t, f, got, total) { progress(t, f, size(got / 1e6) + ' z ' + size(total / 1e6)); });
       }
-      if (hadCuts) { await B.call('undo', S.applied); S.applied = []; }
+      if (hadCuts) await cutOff();
       progress('Pobieram dźwięk z osi czasu', null, 'Premiere na chwilę się zatrzyma');
       await new Promise(function (r) { setTimeout(r, 60); });
       try {
@@ -257,7 +262,7 @@
           .catch(function (e) { if (e.code === 'EXPORT') throw new Error('Premiere nie wyeksportowało dźwięku (' + e.message + '). W ustawieniach możesz wskazać inny preset WAV.'); throw e; });
       } finally {
         if (hadCuts) { // przywróć wyciszenia zdjęte na czas eksportu
-          if (set.tab === 'cap') S.applied = (await B.call('apply', { ranges: cuts().map(function (x) { return { start: S.base + x.start, end: S.base + x.end }; }), fade: FADE, tracks: S.tracks, only: S.only })).clips;
+          if (set.tab === 'cap') S.applied = (await cutOn()).clips;
           else S.sig = '';
           save();
         }
@@ -311,7 +316,7 @@
     }
     finally { busy = null; working = false; draw(); drawSource(); if (L.draw) L.draw(); }
   }
-  $('#bGo').onclick = function () { analyze(false); };
+  $('#bGo').onclick = function () { if (set.tab === 'mus') L.mus.go(); else analyze(false); };
 
   /** Jednorazowy dobór do komputera: mocna karta liczy sama, przy słabej lub wbudowanej zostaje procesor. */
   async function fitGpu() {
@@ -336,9 +341,9 @@
   var moving = false;
   function wmOpen() { return document.body.classList.contains('wm'); }
   function setTab(t) {
-    stop(); note(); if (L.stop) L.stop();
+    stop(); note(); if (L.stop) L.stop(); if (L.mus) L.mus.stop();
     if (wmOpen()) closeSheet();
-    set.tab = t; redo = false; tabs(); draw(); drawSource(); if (L.draw) L.draw();
+    set.tab = t; redo = false; tabs(); draw(); drawSource(); if (L.draw) L.draw(); if (L.mus) L.mus.draw();
     if (t !== 'home') refresh();
   }
   function tabs() {
@@ -643,6 +648,14 @@
   $('#bPlay').onclick = function () { if (P) return stop(); look('text'); play(sel >= 0 ? Math.max(0, heard(S.words[sel]).a - 1) : 0, S.pcm.length / RATE); };
 
   /* ---------- Wyciszanie w Premiere ---------- */
+  /** Muzyka usunięta w zakładce Copyright też zmienia głośność tych samych klipów. Na czas pracy z cięciami ją zdejmujemy, potem wraca na wierzch. */
+  async function under(f) { var up = L.mus && info ? await L.mus.lift(S.base, S.end) : null; try { return await f(); } finally { if (up) await up(); } }
+  function cutOff() { return under(function () { return B.call('undo', S.applied); }).then(function (r) { S.applied = []; return r; }); }
+  /** Cięcia trafiają na ścieżki z analizy i na czysty głos, który je zastąpił. */
+  function cutOn(c) {
+    var more = L.mus ? L.mus.over(S.tracks, S.base, S.end) : [];
+    return under(function () { return B.call('apply', { ranges: (c || cuts()).map(function (x) { return { start: S.base + x.start, end: S.base + x.end }; }), fade: FADE, tracks: S.tracks.concat(more.map(function (m) { return m.track; })), only: S.only ? S.only.concat(more) : null }); });
+  }
   async function apply(force) {
     if (busy) return;
     stop(); note();
@@ -655,14 +668,14 @@
       }
       if (moved()) {
         return note('Zaznaczone ścieżki są inne niż przy analizie.', { err: true, acts: [['Analizuj ponownie', function () { analyze(false); }]].concat(S.only ? [] : [['Wycisz na zaznaczonych', async function () {
-          try { var to = picked(), lay = await B.call('layout', { tracks: to, start: S.base, end: S.end }); if (S.applied.length) { await B.call('undo', S.applied); S.applied = []; } S.tracks = to; S.layout = lay; S.sig = ''; save(); apply(true); } catch (e) { oops(e); }
+          try { var to = picked(), lay = await B.call('layout', { tracks: to, start: S.base, end: S.end }); if (S.applied.length) await cutOff(); S.tracks = to; S.layout = lay; S.sig = ''; save(); apply(true); } catch (e) { oops(e); }
         }]]) });
       }
       while (S.fitting) { note('Dopasowuję cięcia do głosu'); await S.fitting; note(); }
-      if (S.applied.length) { await B.call('undo', S.applied); S.applied = []; S.sig = ''; }
+      if (S.applied.length) { await cutOff(); S.sig = ''; }
       var c = cuts(), sig = signature();
       if (!c.length) { save(); return note('Wszystkie wyciszenia usunięte.'); }
-      var r = await B.call('apply', { ranges: c.map(function (x) { return { start: S.base + x.start, end: S.base + x.end }; }), fade: FADE, tracks: S.tracks, only: S.only });
+      var r = await cutOn(c);
       if (E.log) E.log('Wyciszenia: ' + r.done + ' z ' + c.length + ', zaokrąglone przez Premiere do klatek: ' + r.snapped + ', zmierzone z dźwięku: ' + S.words.filter(function (w, i) { return isOn(i) && C.fitted(w); }).length + ' z ' + S.words.filter(function (w, i) { return isOn(i); }).length);
       S.applied = r.clips; S.sig = r.clips.length ? sig : ''; save();
       var uniq = function (a) { return a.filter(function (x, k) { return a.indexOf(x) === k; }).join(', '); }, bad = [];
@@ -680,7 +693,7 @@
     stop();
     B.call('info').then(function (i) {
       if (i.id !== S.id) throw new Error('Przełącz się na sekwencję, w której wyciszono słowa.');
-      return B.call('undo', S.applied);
+      return cutOff();
     }).then(function (r) {
       S.applied = []; S.sig = ''; save(); drawFoot();
       note(r.missing ? 'Cofnięto. Klipów, których już nie ma w tym miejscu: ' + r.missing + '. Jeśli były pocięte po wyciszeniu, sprawdź ich głośność.' : 'Cofnięto. Głośność klipów jest taka jak przed wyciszeniem.', { err: !!r.missing });
@@ -688,7 +701,7 @@
   };
 
   /* ---------- Ustawienia ---------- */
-  function sheet(h) { document.body.classList.add('sheet'); stop(); var s = $('#sheet'); s.innerHTML = '<div class="sh">' + h + '</div>'; s.hidden = false; s.scrollTop = 0; var f = s.querySelector('button'); if (f) f.focus(); }
+  function sheet(h) { document.body.classList.add('sheet'); stop(); if (L.mus) L.mus.stop(); var s = $('#sheet'); s.innerHTML = '<div class="sh">' + h + '</div>'; s.hidden = false; s.scrollTop = 0; var f = s.querySelector('button'); if (f) f.focus(); }
   function closeSheet() { $('#sheet').hidden = true; $('#sheet').className = ''; document.body.classList.remove('sheet', 'wm'); tabs(); note(); if (S && !busy) { rescan(); if (document.body.dataset.state === 'work' && set.tab === 'cut') changed(); } if (L.draw && set.tab === 'cap' && !busy) L.draw(); }
   function pickPreset() {
     B.call('pick').then(function (f) {
@@ -768,14 +781,16 @@
     // ustawienia uszkodzone albo z innej wersji nie mogą wywrócić panelu: zły typ = wartość domyślna
     Object.keys(DEF).forEach(function (k) { var d = DEF[k], v = set[k]; if (d !== null && (v === null || typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d))) set[k] = JSON.parse(JSON.stringify(d)); else if (d === null && v !== null && typeof v !== 'object') set[k] = null; });
     set.custom = set.custom.filter(function (c) { return c && typeof c.text === 'string' && c.text; }); set.myStyles = set.myStyles.filter(function (c) { return c && c.id && c.name && c.font; }); set.myFonts = set.myFonts.filter(function (c) { return c && c.n && c.f; });
-    if (!E.MODELS[set.model]) set.model = DEF.model; if (!/^(local|eleven|groq)$/.test(set.engine)) set.engine = DEF.engine; if (!/^(pl|en|de)$/.test(set.speech)) set.speech = ''; if (!/^(pl|en|de)$/.test(set.lang)) set.lang = ''; if (!/^(short|long)?$/.test(set.kind)) set.kind = ''; set.pad = Math.max(0, Math.min(80, set.pad || 0)); set.keep = Math.max(0, Math.min(100, isFinite(set.keep) ? set.keep : 50));
+    if (!E.MODELS[set.model]) set.model = DEF.model; if (!/^(local|eleven|groq)$/.test(set.engine)) set.engine = DEF.engine; if (!/^(pl|en|de)$/.test(set.speech)) set.speech = ''; if (!/^(pl|en|de)$/.test(set.lang)) set.lang = ''; if (!/^(short|long)?$/.test(set.kind)) set.kind = ''; if (set.voice.length !== 512 || !set.voice.every(isFinite)) set.voice = []; if (set.musWho !== 'all') set.musWho = 'me'; set.pad = Math.max(0, Math.min(80, set.pad || 0)); set.keep = Math.max(0, Math.min(100, isFinite(set.keep) ? set.keep : 50));
     if (!set.lang) { var nl = (navigator.language || 'pl').slice(0, 2); set.lang = /^(pl|de)$/.test(nl) ? nl : E.store.settings().model ? 'pl' : 'en'; }
     if (!set.speech) set.speech = set.lang;
-    set.tab = /^#(cut|cap)$/.test(location.hash) ? location.hash.slice(1) : 'home';
+    set.tab = /^#(cut|cap|mus)$/.test(location.hash) ? location.hash.slice(1) : 'home';
     window.LCI18N.start(set.lang);
     L.setLang = function (l) { set.lang = l; saveSet(); location.hash = set.tab === 'home' ? '' : set.tab; location.reload(); };
     Object.assign(L, { $: $, esc: esc, tc: tc, pl: pl, dur: dur, size: size, note: note, oops: oops, C: C, B: B, E: E, set: set, saveSet: saveSet, analyze: analyze, refresh: refresh, drawSource: drawSource, progress: progress, stop: stop, sheet: sheet, closeSheet: closeSheet, RATE: RATE, FADE: FADE,
-      info: function () { return info; }, flush: flush, span: span, S: function () { return S; }, go: go, tabs: tabs, shell: shell, keepHtml: keepHtml, marked: marked, busy: function (j) { if (j !== undefined) busy = j; return busy; }, tracks: function () { return tracks; }, setTracks: function (a) { tracks = {}; a.forEach(function (t) { tracks[t] = true; }); },
+      info: function () { return info; }, flush: flush, span: span, S: function () { return S; }, go: go, tabs: tabs, shell: shell, keepHtml: keepHtml, marked: marked, pickPreset: pickPreset, short: short, picked: picked,
+      cutsOff: async function (id) { if (!S || S.id !== id || !S.applied.length) return null; await cutOff(); return async function () { S.applied = (await cutOn()).clips; save(); }; },
+      busy: function (j) { if (j !== undefined) busy = j; return busy; }, tracks: function () { return tracks; }, setTracks: function (a) { tracks = {}; a.forEach(function (t) { tracks[t] = true; }); },
       whole: whole, cutsAt: function (base) { return S && info && S.id === info.id ? cuts().map(function (c) { return { start: c.start + S.base - base, end: c.end + S.base - base }; }) : []; } });
     tabs(); draw(); drawSource(); setTimeout(refresh, 0);
     window.addEventListener('focus', refresh);

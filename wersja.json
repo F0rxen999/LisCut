@@ -1,23 +1,23 @@
 {
- "version": "1.2.2",
- "zip": "LisCut-1.2.2.zip",
- "sha256": "f8f74bf98b18929c19eb94733698b8bed46e623e051ae219e683fc2248962b3e",
- "size": 7590646,
+ "version": "1.3",
+ "zip": "LisCut-1.3.zip",
+ "sha256": "6b5e69854b338fe8d89634db88af95a988a77a05c68a845bbe3c11237859ed59",
+ "size": 7610590,
  "notes": {
   "pl": [
-   "Cisza trafia w słowo także wtedy, gdy transkrypcja pomyli się z czasem.",
-   "Przycisk Sprawdź niepewne miejsca nad listą przekleństw.",
-   "Zapisane analizy mierzą się od nowa same, potem kliknij Zastosuj zmiany."
+   "Copyright: usuwa muzykę z tła razem z wokalistą i zostawia Twój głos.",
+   "Zapamiętuje Twój głos i wycisza pozostałe.",
+   "Przy pierwszym użyciu pobierze 64 MB."
   ],
   "en": [
-   "Mutes land on the word even when the transcript gets its time wrong.",
-   "A Check uncertain spots button above the list of swear words.",
-   "Saved analyses are measured again on their own, then click Apply changes."
+   "Copyright: removes background music together with the singer and keeps your voice.",
+   "Remembers your voice and mutes the others.",
+   "Downloads 64 MB the first time you use it."
   ],
   "de": [
-   "Die Stille trifft das Wort auch dann, wenn das Transkript die Zeit falsch angibt.",
-   "Schaltfläche Unsichere Stellen prüfen über der Liste der Schimpfwörter.",
-   "Gespeicherte Analysen werden automatisch neu gemessen, danach die Änderungen anwenden."
+   "Copyright: entfernt Hintergrundmusik samt Sänger und lässt deine Stimme stehen.",
+   "Merkt sich deine Stimme und schaltet die anderen stumm.",
+   "Lädt bei der ersten Nutzung 64 MB herunter."
   ]
  }
 }

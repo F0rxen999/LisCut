@@ -47,8 +47,9 @@ function mixer(f) {
   throw new Error('Nieobsługiwana głębia bitowa WAV: ' + f.bits);
 }
 
-/** Wczytuje WAV i zwraca Int16Array mono 16 kHz. Oddaje sterowanie, żeby panel nie zamarzał. */
-async function load(file, onProgress) {
+/** Wczytuje WAV i zwraca Int16Array mono 16 kHz (albo rate). Oddaje sterowanie, żeby panel nie zamarzał. */
+async function load(file, onProgress, rate) {
+  const RATE = rate || 16000;
   const fd = fs.openSync(file, 'r');
   try {
     const f = readHeader(fd), mix = mixer(f);
@@ -128,4 +129,4 @@ function chunks(pcm, max) {
   return out;
 }
 
-module.exports = { RATE, load, encode, chunks };
+module.exports = { RATE, readHeader, load, encode, chunks };

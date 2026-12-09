@@ -321,7 +321,7 @@ body.sheet #note{position:fixed;bottom:0;left:0;right:0;z-index:7;box-shadow:0 -
 .t3 em svg{position:absolute;width:20px;height:20px;transition:transform .18s}
 .t3 em svg:first-child{right:5px;top:5px}.t3 em svg:last-child{left:61px;bottom:5px}
 .t3:hover em svg,.t3:focus-visible em svg{transform:scale(1.35)}
-.soons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.soons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .soon{height:50px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--futro2);color:var(--szary);display:flex;align-items:center;justify-content:center;gap:7px;font:600 13px Gabarito,sans-serif}
 .soon svg{width:30px;height:23px;opacity:.75}
 .langs{display:flex;align-items:center;gap:2px;margin-top:4px}
@@ -332,7 +332,7 @@ body.sheet #note{position:fixed;bottom:0;left:0;right:0;z-index:7;box-shadow:0 -
 #wipe svg{width:100%;height:100%}
 @media (max-width:370px){.mark b{font-size:42px}.mark svg{width:46px;height:46px}.tool{padding:12px 14px}.tool b{font-size:19px}.t1 b{font-size:21px}.t3 em{width:112px;height:65px}.t3 em svg:last-child{left:46px}.soon svg{display:none}}
 @media (max-height:700px){.mark{margin-bottom:2px}.mark svg{width:38px;height:38px}.mark b{font-size:34px}.tool{min-height:96px}.t1{min-height:104px}.t2 canvas{height:72px}.t3 em{height:68px;width:118px}.t3 em svg:last-child{left:49px}.soon{height:40px}.menu{gap:8px}}
-@media (max-width:430px){#nav button{padding:0 9px}#nav button:not([aria-current]) span{display:none}}
+@media (max-width:540px){#nav button{padding:0 9px}#nav button:not([aria-current]) span{display:none}}
 
 /* ===== watermark ===== */
 #sheet.wide{top:50px;overflow:hidden}
@@ -411,3 +411,28 @@ body.wm #note{bottom:62px}
 @media (max-width:370px){footer .primary,.wz .primary{white-space:normal;line-height:18px;min-height:40px;padding:4px 22px 4px 13px;text-align:left}}
 #unsure{display:flex;align-items:center;gap:9px;margin:12px 0 8px;font-size:13px;color:var(--lod)}#unsure b{min-width:20px;padding:1px 6px;border-radius:8px;background:var(--lod);color:var(--dno);font-size:12px;text-align:center}#unsure:hover span{text-decoration:underline;text-underline-offset:2px}
 #insp .hint{margin:8px 0 10px}
+
+/* Copyright: muzyka szara i znika, głos rudy i zostaje */
+.bars,.t4 i{display:flex;align-items:center;gap:2px;height:92px;margin-bottom:16px}
+.t4 i{height:76px;margin:0;gap:2px}
+.bars u,.t4 u{position:relative;flex:1 1 0;height:100%;text-decoration:none}
+.bars u::before,.bars u::after,.t4 u::before,.t4 u::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--m);transform:translateY(-50%);border-radius:2px;background:var(--kreska);transition:height .35s}
+.bars u::after,.t4 u::after{height:var(--v);background:var(--ruda)}
+.bars .z::before,.t4 .z::before,.t4:hover u::before,.t4:focus-visible u::before{height:3%}
+body[data-tab=mus] .spk{display:none}
+#who .hint .link{font-size:12px}
+.segs{list-style:none;padding:0;margin-top:14px;display:flex;flex-direction:column;gap:4px}
+.segs li{display:flex;align-items:center;gap:4px}
+.segs [data-i]{flex:1;display:flex;align-items:baseline;gap:10px;min-height:36px;padding:8px 12px;border-radius:9px;background:var(--futro);text-align:left;color:var(--szary);font-size:12.5px}
+.segs [data-i]:hover{background:var(--futro2)}
+.segs b,#mList .row b{font:600 14.5px/1.3 Gabarito,sans-serif;font-variant-numeric:tabular-nums;color:var(--tekst)}
+.mus{max-width:592px;margin:0 auto;padding:14px 16px 18px}
+.mus h3{font-size:14px;font-weight:600;margin:20px 0 8px}.mus h3 small{font:400 12px Onest,sans-serif;color:var(--szary);margin-left:6px}
+.mw{position:relative;height:132px;margin-top:10px;background:var(--dno);border-radius:11px;overflow:hidden;cursor:pointer}
+.mw canvas{width:100%;height:100%;display:block}
+.mt{display:flex;justify-content:space-between;color:var(--szary);font-size:11.5px;font-variant-numeric:tabular-nums;margin-top:4px}
+#mList .hint{margin-top:6px}#mList .row{min-height:42px}#mList .row>span{color:var(--szary);font-size:12.5px}#mList .row.off b{color:var(--szary)}
+.mem{margin-top:14px;padding:11px 13px;border-radius:11px;background:var(--futro)}.mem p{font-size:12.5px;margin-bottom:9px}
+#mClock{color:var(--szary);font-size:12px;font-variant-numeric:tabular-nums;margin-right:auto;white-space:nowrap}
+@media (max-width:370px){#mClock{display:none}#mPlay{margin-right:auto}.mw{height:104px}#mfoot .ghost{padding:8px 9px}}
+@media (max-height:760px){.t4 i{height:56px}}

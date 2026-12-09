@@ -177,6 +177,63 @@ Twoje logo w rogach kadru, na całym filmie.|Your logo in the corners, over the 
 Panel|Panel|Panel
 Sprawdź niepewne miejsca|Check uncertain spots|Unsichere Stellen prüfen
 To słowo słabo słychać, więc cięcie może być obok. Posłuchaj i w razie czego przesuń krawędzie.|This word is hard to hear, so the cut may be off. Listen and drag the edges if needed.|Dieses Wort ist schlecht zu hören, der Schnitt kann danebenliegen. Hör rein und verschiebe bei Bedarf die Ränder.
+Copyright|Copyright|Copyright
+Copyright: usuwanie muzyki|Copyright: music removal|Copyright: Musik entfernen
+Usuwa muzykę z tła i zostawia Twój głos.|Removes background music and keeps your voice.|Entfernt Hintergrundmusik und lässt deine Stimme stehen.
+Usuń muzykę|Remove music|Musik entfernen
+Usuń muzykę, zostaw swój głos|Remove the music, keep your voice|Musik raus, deine Stimme bleibt
+Znika podkład razem z wokalistą. Oryginał zostaje na osi czasu, tylko wyciszony.|The beat goes away together with the singer. The original stays on the timeline, just muted.|Der Beat verschwindet samt Sänger. Das Original bleibt auf der Timeline, nur stumm.
+Na której ścieżce słychać muzykę|Which track has the music|Auf welcher Spur ist die Musik
+Czyj głos zostawić|Whose voice to keep|Wessen Stimme bleibt
+Tylko mój|Only mine|Nur meine
+Każdego, kto mówi|Everyone who speaks|Alle, die sprechen
+Znika muzyka i śpiew. Zostają wszyscy, którzy mówią.|Music and singing go away. Everyone who speaks stays.|Musik und Gesang verschwinden. Alle, die sprechen, bleiben.
+Twój głos jest zapamiętany.|Your voice is remembered.|Deine Stimme ist gespeichert.
+Zapomnij|Forget it|Vergessen
+Głos zapomniany.|Voice forgotten.|Stimme gelöscht.
+Za Ciebie uznam osobę, która mówi najwięcej. Potem możesz zapamiętać swój głos.|The person who speaks the most counts as you. You can save your voice afterwards.|Wer am meisten spricht, gilt als du. Danach kannst du deine Stimme speichern.
+na osi czasu|on the timeline|auf der Timeline
+nie wstawiony|not inserted|nicht eingefügt
+Usuń ten fragment z listy|Remove this part from the list|Diesen Abschnitt aus der Liste entfernen
+Inny fragment|Another part|Anderer Abschnitt
+Usuwanie muzyki działa na razie tylko w Windows.|Music removal only works on Windows for now.|Das Entfernen von Musik geht vorerst nur unter Windows.
+Zaznacz najwyżej godzinę naraz.|Select one hour at most at a time.|Wähle höchstens eine Stunde auf einmal.
+Wybierz ścieżkę z oryginalnym dźwiękiem.|Choose the track with the original audio.|Wähle die Spur mit dem Originalton.
+Przygotowuję usuwanie muzyki|Preparing music removal|Entfernen der Musik wird vorbereitet
+Przygotowuję program do usuwania muzyki|Preparing the music removal program|Programm zum Entfernen der Musik wird vorbereitet
+Pobieram program do usuwania muzyki|Downloading the music removal program|Programm zum Entfernen der Musik wird geladen
+Oddzielam głos od muzyki|Separating the voice from the music|Stimme wird von der Musik getrennt
+Tylko za pierwszym razem|Only the first time|Nur beim ersten Mal
+Nie słyszę tu zapamiętanego głosu, więc wszystko jest wyciszone. Zaznacz na liście, co ma zostać.|The saved voice is not heard here, so everything is muted. Pick what stays in the list.|Die gespeicherte Stimme ist hier nicht zu hören, deshalb ist alles stumm. Wähle in der Liste, was bleibt.
+Przed|Before|Vorher
+Po|After|Nachher
+Miejsce odsłuchu|Playback position|Wiedergabeposition
+Zostawiłem osobę, która mówi tu najwięcej. Jeśli to Ty, zapamiętam Twój głos na następne razy.|I kept the person who speaks the most here. If that is you, I can remember your voice for next time.|Geblieben ist, wer hier am meisten spricht. Wenn du das bist, merke ich mir deine Stimme fürs nächste Mal.
+Zapamiętaj mój głos|Remember my voice|Meine Stimme merken
+Głos zapamiętany na tym komputerze. Od teraz szukam właśnie Ciebie.|Voice saved on this computer. From now on I look for you.|Stimme auf diesem Computer gespeichert. Ab jetzt suche ich genau dich.
+Inne głosy|Other voices|Andere Stimmen
+Wokalista albo ktoś inny. Włącz, jeśli to jednak Ty.|A singer or someone else. Switch it on if it is you after all.|Ein Sänger oder jemand anderes. Schalte es ein, wenn du es doch bist.
+Zostaw ten głos|Keep this voice|Diese Stimme behalten
+Posłuchaj oryginału|Listen to the original|Original anhören
+zostaje|stays|bleibt
+wyciszone|muted|stumm
+Poza Tobą nikogo tu nie słychać.|Nobody but you is heard here.|Außer dir ist hier niemand zu hören.
+Znika muzyka i śpiew w tle. Wokal bez podkładu może miejscami zostać.|Background music and singing go away. Vocals without a beat may stay in places.|Musik und Gesang im Hintergrund verschwinden. Gesang ohne Beat kann stellenweise bleiben.
+Wstaw na oś czasu|Insert on the timeline|In die Timeline einfügen
+Wstawione|Inserted|Eingefügt
+Dźwięk tego fragmentu nie jest już zapisany. Żeby coś zmienić, usuń z niego muzykę jeszcze raz.|The audio of this part is no longer saved. To change something, remove the music again.|Der Ton dieses Abschnitts ist nicht mehr gespeichert. Um etwas zu ändern, entferne die Musik noch einmal.
+Masz otwartą inną sekwencję niż ta, z której pochodzi ten fragment.|A different sequence is open than the one this part comes from.|Es ist eine andere Sequenz offen als die, aus der dieser Abschnitt stammt.
+Montaż zmienił się od usuwania muzyki, więc głos może się rozjechać z obrazem.|The edit has changed since the music was removed, so the voice may be out of sync.|Der Schnitt hat sich seit dem Entfernen der Musik geändert, die Stimme kann asynchron sein.
+Wstaw mimo to|Insert anyway|Trotzdem einfügen
+Składam czysty głos|Building the clean voice|Saubere Stimme wird erstellt
+Nie wstawiłem czystego głosu, bo oryginał dalej byłby słyszalny.|The clean voice was not inserted, because the original would still be heard.|Die saubere Stimme wurde nicht eingefügt, weil das Original weiter zu hören wäre.
+Zastąpił wcześniejszy fragment, który na niego zachodził.|It replaced an earlier part that overlapped it.|Sie ersetzt einen früheren Abschnitt, der sich damit überschnitt.
+Premiere nie zaimportowało pliku z dźwiękiem.|Premiere did not import the audio file.|Premiere hat die Audiodatei nicht importiert.
+Premiere nie dodało nowej ścieżki audio. Dodaj pustą ścieżkę stereo i spróbuj ponownie.|Premiere did not add a new audio track. Add an empty stereo track and try again.|Premiere hat keine neue Audiospur hinzugefügt. Füge eine leere Stereospur hinzu und versuche es erneut.
+Premiere nie wstawiło dźwięku. Plik czeka w projekcie, w koszu LisCut. Możesz go przeciągnąć na oś czasu.|Premiere did not insert the audio. The file is in the project, in the LisCut bin. You can drag it onto the timeline.|Premiere hat den Ton nicht eingefügt. Die Datei liegt im Projekt in der Ablage LisCut. Du kannst sie auf die Timeline ziehen.
+Cofnięto. Oryginalny dźwięk gra jak wcześniej.|Undone. The original audio plays as before.|Rückgängig gemacht. Der Originalton läuft wie vorher.
+Program do usuwania muzyki zatrzymał się z błędem. Szczegóły są w dzienniku.|The music removal program stopped with an error. Details are in the log.|Das Programm zum Entfernen der Musik wurde mit einem Fehler beendet. Details stehen im Protokoll.
+Nie mogę zapisać pliku z dźwiękiem na dysku.|The audio file cannot be saved to disk.|Die Audiodatei kann nicht gespeichert werden.
 Twoje presety|Your presets|Deine Presets
 Zarządzaj|Manage|Verwalten
 Wczytaj z pliku|Load from file|Aus Datei laden
@@ -656,6 +713,11 @@ Przyszłość|Future|Zukunft`;
 
   var X = function (n, a, b) { return +n === 1 ? a : b; };
   var P = [
+    [/^1 miejsce$/, '1 place', '1 Stelle'], [/^(\d+) miejsca?$/, '$1 places', '$1 Stellen'],
+    [/^Oddzielam głos od muzyki na (.+)$/, 'Separating the voice from the music on $1', 'Stimme wird auf $1 von der Musik getrennt'],
+    [/^(.+) nagrania w (.+)\. Posłuchaj i wstaw na oś czasu\.$/, '$1 of recording in $2. Listen and insert it on the timeline.', '$1 Aufnahme in $2. Hör es dir an und füge es in die Timeline ein.'],
+    [/^Czysty głos jest na ścieżce (A\d+)\. .+$/, 'The clean voice is on track $1. The original is muted there.', 'Die saubere Stimme liegt auf Spur $1. Das Original ist dort stumm.'],
+    [/^Czysty głos zaktualizowany na ścieżce (A\d+)\. .+$/, 'The clean voice is updated on track $1. The original is muted there.', 'Die saubere Stimme auf Spur $1 ist aktualisiert. Das Original ist dort stumm.'],
     [/^[\d\s.,:]*(s|px|ms|min|MB|GB)(\s\d+ s)?$/, '$&', '$&'],
     [/^\S*[*#@][\S]*$/, '$&', '$&'],
     [/^Napis (\d+)$/, 'Caption $1', 'Untertitel $1'],

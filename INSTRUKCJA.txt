@@ -1,4 +1,4 @@
-﻿LISCUT 1.2.2 (dawniej LisekCut)
+﻿LISCUT 1.3 (dawniej LisekCut)
 Panel do Premiere Pro 2022 i nowszych
 
 INSTALACJA I AKTUALIZACJA (Windows)
@@ -11,7 +11,7 @@ INSTALACJA I AKTUALIZACJA (Windows)
 Instalator włącza w rejestrze PlayerDebugMode. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
 
 START
-Menu pokazuje narzędzia: Auto cenzura, Napisy i Watermark. Potem przełączasz je u góry panelu, a lis wraca do menu. Na dole zmienisz język panelu: polski, angielski albo niemiecki.
+Menu pokazuje narzędzia: Auto cenzura, Napisy, Watermark i Copyright. Potem przełączasz je u góry panelu, a lis wraca do menu. Na dole zmienisz język panelu: polski, angielski albo niemiecki.
 Język mowy w nagraniu wybierasz osobno, na ekranie wyboru fragmentu.
 Nad gotowym wynikiem jest "Analizuj ponownie": wybierasz zakres, ścieżkę i język, a panel słucha nagrania od nowa.
 
@@ -44,9 +44,21 @@ WATERMARK
 3. W "Ścieżka, zakres i odstęp" wybierz ścieżkę: automatyczną, nową na górze albo konkretną. Zajętej w tym fragmencie nie da się wybrać.
 4. "Dodawaj automatycznie" wstawia watermark razem z wyciszeniem i z napisami.
 
+COPYRIGHT (USUWANIE MUZYKI)
+1. Ustaw In i Out, zaznacz klipy albo wybierz całą sekwencję, najwyżej godzinę naraz. Kliknij "Usuń muzykę".
+2. Przełącznik Przed i Po pozwala porównać dźwięk. Na wykresie szare jest to, co znika, a rude to, co zostaje.
+3. "Tylko mój" zostawia jedną osobę: tę, która mówi najwięcej. Gdy to Ty, kliknij "Zapamiętaj mój głos", a następnym razem panel poszuka właśnie Ciebie. Próbka zostaje na tym komputerze.
+   "Każdego, kto mówi" zostawia też znajomych.
+   Lista "Inne głosy" pokazuje wyciszone miejsca. Włącz te, które jednak mają zostać.
+4. "Wstaw na oś czasu" kładzie czysty głos na wolnej ścieżce audio, a oryginał w tym miejscu wycisza. "Cofnij" przywraca wszystko.
+   Cenzura i Napisy działają potem na czystym głosie.
+Razem z muzyką znikają dźwięki gry i efekty. Najtrudniejszy jest rap, gdy ktoś rapuje dokładnie wtedy, gdy mówisz: posłuchaj takich miejsc.
+To nie jest gwarancja, że YouTube albo Twitch nie rozpozna utworu. Przed publikacją sprawdź film w ich narzędziach.
+Pliki z głosem leżą obok projektu, w folderze "LisCut dźwięk". Nie usuwaj pliku, który jest na osi czasu. Na razie działa tylko w Windows.
+
 KARTA GRAFICZNA
 Transkrypcja może liczyć się na karcie NVIDIA, AMD albo Intel Arc. Panel sam włącza to przy mocnej karcie i pobiera raz około 33 MB.
-W ustawieniach przycisk "Sprawdź kartę" pokazuje, czy karta naprawdę liczy. Przy problemie "Pokaż dziennik" otwiera szczegóły.
+W ustawieniach przycisk "Sprawdź kartę" pokazuje, czy karta naprawdę liczy. Usuwanie muzyki też używa karty, a sprawdza ją przy pierwszym użyciu. Przy problemie "Pokaż dziennik" otwiera szczegóły.
 
 AKTUALIZACJE
 Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja, i sam się aktualizuje. Ustawienia i analizy zostają.
@@ -60,8 +72,8 @@ DOBRZE WIEDZIEĆ
 ODINSTALOWANIE (Windows)
 Usuń dwa foldery:
   %APPDATA%\Adobe\CEP\extensions\com.liscut   (panel)
-  %LOCALAPPDATA%\LisCut                         (model mowy, ustawienia, zapisane analizy)
+  %LOCALAPPDATA%\LisCut                         (model mowy, program do usuwania muzyki, ustawienia, zapisane analizy)
 
 Mac: uruchom Zainstaluj-Mac.command, a do transkrypcji na komputerze wpisz w Terminalu: brew install whisper-cpp
 
-Składniki: whisper.cpp, ggml i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), sieć rozpoznająca głoski uczona na mowie z głosów Piper (gosia, darkman, mc_speech, WG GLOS, thorsten, LibriTTS-R na licencji CC BY 4.0, CMU Arctic), czcionki na licencjach OFL i Apache 2.0 (folder fonts).
+Składniki: whisper.cpp, ggml i modele Whisper (MIT), FFmpeg (GPL, pobierany osobno), sieć rozpoznająca głoski uczona na mowie z głosów Piper (gosia, darkman, mc_speech, WG GLOS, thorsten, LibriTTS-R na licencji CC BY 4.0, CMU Arctic), BandIt Plus z projektu Music-Source-Separation-Training (MIT), WeSpeaker CAM++ (CC BY 4.0), ONNX Runtime (MIT), Microsoft DirectML, czcionki na licencjach OFL i Apache 2.0 (folder fonts).
