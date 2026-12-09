@@ -487,6 +487,22 @@
     return out;
   }
   /** o: {dtw: false = nie ufaj znacznikom DTW, stat: tu trafi liczba zdań z niepewnymi czasami} */
+  /* Podpisy pod filmami, na których uczył się Whisper. Wypisuje je w ciszy i przy muzyce, choć nikt ich nie mówi. */
+  var NAME = "[\\p{Lu}][\\p{L}.'-]*", GHOST = [
+    '(?:Napisy|Tekst|Opracowanie|Tłumaczenie|Transkrypcja|Korekta|Subtitles|Captions|Translated|Transcribed|Untertitel|Untertitelung)(?: i napisy)?:? (?:by|von):? ' + NAME + '(?: ' + NAME + '){0,2}',
+    '[Nn]apisy (?:stworzone|wykonane|zrobione|przygotowane) przez społeczność Amara\\.org', '(?:Subtitles|Captions|Transcription) by (?:the )?Amara\\.org(?: community)?', 'Untertitel (?:der|von der) Amara\\.org-Community',
+    'Untertitel(?:ung)? (?:im Auftrag )?des ZDF(?: für funk)?,? \\d{4}', 'Untertitelung aufgrund der Audioqualität nicht möglich', 'Copyright WDR \\d{4}'
+  ].map(function (x) { return new RegExp('^' + x + '$', 'u'); });
+  C.ghosts = function (words) {
+    var out = [], i, n, t, hit;
+    for (i = 0; i < words.length; i++) {
+      hit = 0;
+      if (/^["„“(]?(napisy|tekst|opracowanie|tłumaczenie|transkrypcja|korekta|subtitles|captions|translated|transcribed|transcription|untertitel|untertitelung|copyright)\b/i.test(String(words[i].text).trim()))
+        for (n = 2; n <= 8 && i + n <= words.length; n++) { t = words.slice(i, i + n).map(function (w) { return String(w.text).trim(); }).join(' ').replace(/^["„“(]+|[\s.,!?"”)…]+$/g, ''); if (GHOST.some(function (r) { return r.test(t); })) hit = n; if (/[.!?…]$/.test(words[i + n - 1].text)) break; }
+      if (hit) i += hit - 1; else out.push(words[i]);
+    }
+    return out;
+  };
   C.fromWhisperCpp = function (json, o) {
     var words = [], prevEnd = 0; o = o || {};
     (json.transcription || []).forEach(function (seg) {

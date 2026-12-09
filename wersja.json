@@ -1,23 +1,23 @@
 {
- "version": "1.3",
- "zip": "LisCut-1.3.zip",
- "sha256": "6b5e69854b338fe8d89634db88af95a988a77a05c68a845bbe3c11237859ed59",
- "size": 7610590,
+ "version": "1.3.1",
+ "zip": "LisCut-1.3.1.zip",
+ "sha256": "4cd39c21a9ae026cb381d01a33b7faf455ae9814dfbf69d06ec36cc9ce6a3428",
+ "size": 7612228,
  "notes": {
   "pl": [
-   "Copyright: usuwa muzykę z tła razem z wokalistą i zostawia Twój głos.",
-   "Zapamiętuje Twój głos i wycisza pozostałe.",
-   "Przy pierwszym użyciu pobierze 64 MB."
+   "Krótki lub długi film zmienisz w gotowych napisach, bez nowej analizy.",
+   "Aktualizacje sprawdzane także w trakcie pracy.",
+   "Nowe od 1.3: Copyright usuwa muzykę z tła i zostawia Twój głos."
   ],
   "en": [
-   "Copyright: removes background music together with the singer and keeps your voice.",
-   "Remembers your voice and mutes the others.",
-   "Downloads 64 MB the first time you use it."
+   "Switch between short and long video in finished captions, without a new analysis.",
+   "Updates are also checked while you work.",
+   "New since 1.3: Copyright removes background music and keeps your voice."
   ],
   "de": [
-   "Copyright: entfernt Hintergrundmusik samt Sänger und lässt deine Stimme stehen.",
-   "Merkt sich deine Stimme und schaltet die anderen stumm.",
-   "Lädt bei der ersten Nutzung 64 MB herunter."
+   "Kurzes oder langes Video lässt sich in fertigen Untertiteln wechseln, ohne neue Analyse.",
+   "Updates werden auch während der Arbeit geprüft.",
+   "Neu seit 1.3: Copyright entfernt Hintergrundmusik und lässt deine Stimme stehen."
   ]
  }
 }

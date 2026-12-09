@@ -436,3 +436,9 @@ body[data-tab=mus] .spk{display:none}
 #mClock{color:var(--szary);font-size:12px;font-variant-numeric:tabular-nums;margin-right:auto;white-space:nowrap}
 @media (max-width:370px){#mClock{display:none}#mPlay{margin-right:auto}.mw{height:104px}#mfoot .ghost{padding:8px 9px}}
 @media (max-height:760px){.t4 i{height:56px}}
+
+#kKind{margin-left:auto;background:var(--dno);padding:2px;border-radius:9px;flex:none}#strip #kKind+button{margin-left:0}
+#kKind button{display:flex;align-items:center;gap:7px;margin:0;padding:4px 9px;font-size:12.5px;border-radius:7px;color:var(--szary)}#kKind [aria-checked=true]{color:var(--tekst)}
+#kKind i{width:9px;height:15px;border:1.6px solid currentColor;border-radius:2.5px;flex:none}#kKind [data-kind=long] i{width:17px;height:11px}#kKind [aria-checked=true] i{border-color:var(--ruda)}
+@media (max-width:620px){#kKind span{display:none}#kKind button{height:26px;padding:0 9px}}
+@media (max-width:400px){#kKind button{padding:0 7px}#strip>span{display:none}}

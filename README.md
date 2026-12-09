@@ -2,7 +2,7 @@
 
 LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowane napisy, wstawia watermark i usuwa muzykę z tła. Działa po polsku, angielsku i niemiecku, na Twoim komputerze.
 
-**[Pobierz LisCut 1.3 na Windows](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3-Setup.exe)**, albo [paczkę ZIP](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3.zip). Co nowego: [lista zmian](ZMIANY.md).
+**[Pobierz LisCut 1.3.1 na Windows](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3.1-Setup.exe)**, albo [paczkę ZIP](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3.1.zip). Co nowego: [lista zmian](ZMIANY.md).
 
 ![Panel LisCut: menu startowe, auto cenzura, watermark i style napisów](zrzuty/panel.png)
 
@@ -16,7 +16,7 @@ LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowan
 - Zmienia wyłącznie głośność klipów, niczego nie tnie. Wszystko można cofnąć.
 
 **Napisy**
-- Osobne ustawienia dla krótkich (9:16) i długich filmów.
+- Osobne ustawienia dla krótkich (9:16) i długich filmów. Rodzaj zmienisz w każdej chwili, bez nowej analizy.
 - Tekst poprawiasz, zanim cokolwiek trafi na oś czasu.
 - 179 animowanych stylów i ponad 100 czcionek z polskimi znakami. Możesz dodać własne.
 - Własne presety: zapisujesz cały wygląd i używasz go jednym kliknięciem. Preset możesz zapisać do pliku i wysłać komuś innemu.
@@ -45,12 +45,12 @@ LisCut to panel do Premiere Pro, który sam wycisza przekleństwa, robi animowan
 
 ![Instalator LisCut](zrzuty/instalator.png)
 
-1. Pobierz [`LisCut-1.3-Setup.exe`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3-Setup.exe) i uruchom.
+1. Pobierz [`LisCut-1.3.1-Setup.exe`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3.1-Setup.exe) i uruchom.
 2. Jeśli Windows ostrzeże o nieznanym wydawcy, wybierz „Więcej informacji”, potem „Uruchom mimo to”. Plik nie ma płatnego podpisu.
 3. Zamknij Premiere Pro, gdy instalator o to poprosi.
 4. Otwórz Premiere i wybierz **Window > Extensions > LisCut**.
 
-Bez instalatora: pobierz [`LisCut-1.3.zip`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3.zip), rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
+Bez instalatora: pobierz [`LisCut-1.3.1.zip`](https://github.com/F0rxen999/LisCut/raw/main/pobierz/LisCut-1.3.1.zip), rozpakuj całość, zamknij Premiere i uruchom `Zainstaluj-Windows.bat`.
 
 Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premiere wczytać panele bez podpisu, także inne niż LisCut.
 
@@ -58,7 +58,7 @@ Instalator włącza w rejestrze `PlayerDebugMode`. To ustawienie pozwala Premier
 
 Wersja na Maca nie była jeszcze testowana.
 
-1. Pobierz i rozpakuj `LisCut-1.3.zip`, a potem w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
+1. Pobierz i rozpakuj `LisCut-1.3.1.zip`, a potem w Terminalu, w rozpakowanym folderze, wpisz `bash Zainstaluj-Mac.command`.
 2. Do transkrypcji na komputerze zainstaluj Whisper: `brew install whisper-cpp`.
 
 ## Wymagania
@@ -73,7 +73,7 @@ Domyślnie mowa jest spisywana na Twoim komputerze i nagranie nigdzie nie trafia
 
 ## Aktualizacje
 
-Od wersji 1.1.5 panel przy włączeniu sprawdza w tym repozytorium, czy jest nowsza wersja, i sam się aktualizuje. Wysyła tylko zwykłe zapytanie o plik do GitHuba. Można to wyłączyć w ustawieniach.
+Od wersji 1.1.5 panel przy włączeniu, a od 1.3.1 także co 20 minut, sprawdza w tym repozytorium, czy jest nowsza wersja, i sam się aktualizuje. Wysyła tylko zwykłe zapytanie o plik do GitHuba. Można to wyłączyć w ustawieniach.
 
 Dokładny opis obsługi jest w pliku [INSTRUKCJA.txt](INSTRUKCJA.txt).
 
@@ -82,7 +82,7 @@ Dokładny opis obsługi jest w pliku [INSTRUKCJA.txt](INSTRUKCJA.txt).
 Źródła są w folderze `instalator`. Skrypt `buduj.sh` działa na Linuksie i wymaga pakietów `mono-mcs` i `zip` oraz pakietów Pythona `ziglang`, `cairosvg` i `pillow`:
 
 ```
-bash instalator/buduj.sh LisCut LisCut-1.3-Setup.exe
+bash instalator/buduj.sh LisCut LisCut-1.3.1-Setup.exe
 ```
 
 Program do usuwania muzyki ma źródło w `silnik/glos.cpp` i korzysta z nagłówka `onnxruntime_c_api.h` z ONNX Runtime 1.20.1:

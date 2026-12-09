@@ -1,5 +1,13 @@
 # Lista zmian
 
+# 1.3.1
+
+Szybka poprawka do 1.3.
+
+- **Krótki i długi film**: rodzaj filmu zmienisz w gotowych napisach, przełącznikiem nad edytorem. Tekst zostaje, a wygląd każdego rodzaju panel pamięta osobno
+- Panel sprawdza aktualizacje także w trakcie pracy, co 20 minut
+- Z transkrypcji znikają podpisy w stylu „Napisy by…”, których nikt nie powiedział
+
 # 1.3
 
 ## Nowości

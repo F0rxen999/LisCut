@@ -54,6 +54,22 @@
     K.kind = p.kind; K.style = copy(N.full(styleById(p.id))); K.place = copy(p.place); K.punct = p.punct; K.censor = p.censor; K.perWords = p.perWords; K.perChars = p.perChars; K.preset = p.id; return cut;
   }
 
+  /** Odcisk tekstu: podział na napisy można przywrócić tylko, gdy słowa są te same. */
+  function wsig() { var h = 5381; K.words.forEach(function (w) { var t = w.text + ' '; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) % 4294967296; }); return K.words.length + ':' + h; }
+  /** Krótki albo długi film w gotowych napisach. Tekst zostaje, a wygląd każdego rodzaju czeka na powrót. */
+  L.turn = function (kind) {
+    if (!K || K.kind === kind || !KIND[kind]) return;
+    L.stop(); L.note(); var F = ['style', 'place', 'punct', 'perWords', 'perChars', 'preset', 'breaks'], k = KIND[kind], now = { w: wsig() }, a; F.forEach(function (f) { now[f] = copy(K[f] === undefined ? '' : K[f]); });
+    K.alt = K.alt && typeof K.alt === 'object' ? K.alt : {}; K.alt[K.kind] = now; a = K.alt[kind];
+    K.kind = kind; cat = ''; query = '';
+    if (a && a.style && a.place && Array.isArray(a.breaks)) F.forEach(function (f) { K[f] = copy(a[f]); });
+    else { a = null; K.style = copy(N.full(styleById(set.capStyle[kind]) || styleById(k.style))); K.place = copy(k.place); K.punct = k.punct; K.perWords = k.words; K.perChars = k.chars; K.preset = ''; }
+    if (!a || a.w !== now.w) rechunk(); else build();
+    set.kind = kind; set.capPreset = preById(K.preset) ? K.preset : ''; L.saveSet();
+    if (!N.at(caps, T) && caps.length) T = caps[0].words[0].end - 0.01;
+    save(); L.drawSource(); L.draw(); var b = $('#kKind [aria-checked=true]'); if (b) b.focus();
+  };
+
   /* ---------- Dane ---------- */
   L.create = function (d, pcm) {
     var old = again && K && K.id === L.info().id ? K : null; again = srcOpen = false;
@@ -62,7 +78,7 @@
       id: L.info().id, kind: set.kind || 'short', raw: d.words, words: d.words.map(function (w) { return { text: w.text, start: w.start, end: w.end }; }),
       base: d.base, end: d.end, tracks: d.tracks, only: d.only, layout: d.layout, speech: d.speech || 'pl', pcm: pcm, style: copy(N.full(st)), place: copy(k.place), punct: k.punct, censor: set.capCensor || 'mid', perWords: k.words, perChars: k.chars, clip: K && K.id === L.info().id ? K.clip : null, sig: '', preset: ''
     };
-    var pre = preById(set.capPreset); if (old) ['kind', 'style', 'place', 'punct', 'censor', 'perWords', 'perChars', 'preset'].forEach(function (f) { K[f] = old[f]; }); else if (pre) wear(pre); // nowa analiza zmienia tekst, wygląd zostaje
+    var pre = preById(set.capPreset); if (old) ['kind', 'style', 'place', 'punct', 'censor', 'perWords', 'perChars', 'preset'].forEach(function (f) { K[f] = old[f]; }), K.alt = old.alt; else if (pre) wear(pre); // nowa analiza zmienia tekst, wygląd zostaje
     rechunk(); T = caps.length ? caps[0].words[0].end - 0.01 : 0; pane = 'text';
     E.store.saveAudio(K.id + ':cap', pcm); save(); grab();
   };
@@ -398,7 +414,7 @@
   }
   function usePreset(id) {
     var p = preById(id); if (!p) return;
-    var cut = wear(p); set.capPreset = id; set.kind = p.kind; L.saveSet(); if (cut) rechunk();
+    var cut = wear(p); set.capPreset = id; set.kind = p.kind; L.saveSet(); if (cut) rechunk(); L.drawSource();
     if (!N.at(caps, T) && caps.length) T = caps[0].words[0].end;
     restyle().then(function () { changed(); drawPane(); });
   }

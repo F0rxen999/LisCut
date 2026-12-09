@@ -145,10 +145,10 @@
   /** Pasek nad wynikiem: z czego powstał i przycisk do nowej analizy. */
   function strip() {
     var mus = set.tab === 'mus', x = mus ? L.mus && L.mus.cur() : set.tab === 'cap' ? L.K && L.K() : S; if (!x) return;
-    var h = '<b data-raw>' + tc(x.base) + ' – ' + tc(x.end) + '</b><span data-raw>' + x.tracks.map(function (t) { return 'A' + (t + 1); }).join(', ') + '</span>' + (mus ? '' : '<span>' + LNG[x.speech || 'pl'] + '</span>') + '<button class="ghost small" id="kAgain">' + (mus ? 'Inny fragment' : 'Analizuj ponownie') + '</button>';
+    var h = '<b data-raw>' + tc(x.base) + ' – ' + tc(x.end) + '</b><span data-raw>' + x.tracks.map(function (t) { return 'A' + (t + 1); }).join(', ') + '</span>' + (mus ? '' : '<span>' + LNG[x.speech || 'pl'] + '</span>') + (set.tab === 'cap' ? '<div class="seg" id="kKind" role="radiogroup" aria-label="Rodzaj filmu">' + [['short', 'Krótki film'], ['long', 'Długi film']].map(function (k) { return '<button role="radio" data-kind="' + k[0] + '" aria-checked="' + (x.kind === k[0]) + '" title="' + k[1] + '" aria-label="' + k[1] + '"><i></i><span>' + k[1] + '</span></button>'; }).join('') + '</div>' : '') + '<button class="ghost small" id="kAgain">' + (mus ? 'Inny fragment' : 'Analizuj ponownie') + '</button>';
     if ($('#strip')._h !== h) { $('#strip').innerHTML = h; $('#strip')._h = h; }
   }
-  $('#strip').onclick = function (e) { if (busy || !e.target.closest('#kAgain')) return; if (set.tab === 'cap') L.redo(true); else if (set.tab === 'mus') L.mus.leave(); else { stop(); note(); redo = true; draw(); drawSource(); refresh(); } };
+  $('#strip').onclick = function (e) { var kd = e.target.closest('[data-kind]'); if (kd && !busy) return L.turn(kd.dataset.kind); if (busy || !e.target.closest('#kAgain')) return; if (set.tab === 'cap') L.redo(true); else if (set.tab === 'mus') L.mus.leave(); else { stop(); note(); redo = true; draw(); drawSource(); refresh(); } };
   function keepHtml(back) { return '<h2>Nowa analiza nagrania</h2><p>' + (set.tab === 'cap' ? 'Wygląd napisów zostanie. Twoje poprawki tekstu zastąpi nowa transkrypcja.' : 'Nowa transkrypcja zastąpi obecną listę słów.') + '</p><button class="link" id="kKeep">' + back + '</button>'; }
   function drawPre() {
     if (set.tab !== 'cut') return;
@@ -243,7 +243,7 @@
       var d = Math.max(0, s.start - x.base), e = s.end - x.base;   // granice głosek (fit) liczymy od nowa, bo czasy się przesuwają
       return {
         reused: true, pcm: x.pcm.subarray(Math.round(d * RATE), Math.round(e * RATE)), // widok, nie kopia: dwie godziny dźwięku to ponad 200 MB
-        words: (x.raw || x.words).filter(function (w) { var m = (w.start + w.end) / 2; return m >= d && m <= e; }).map(function (w) { return Object.assign({}, w, { fit: undefined, start: Math.max(0, w.start - d), end: w.end - d, anchors: w.anchors ? w.anchors.map(function (a) { return { n: a.n, start: a.start - d, end: a.end - d }; }) : undefined }); })
+        words: C.ghosts(x.raw || x.words).filter(function (w) { var m = (w.start + w.end) / 2; return m >= d && m <= e; }).map(function (w) { return Object.assign({}, w, { fit: undefined, start: Math.max(0, w.start - d), end: w.end - d, anchors: w.anchors ? w.anchors.map(function (a) { return { n: a.n, start: a.start - d, end: a.end - d }; }) : undefined }); })
       };
     }
     var preset = set.preset || E.findPreset(info.app);

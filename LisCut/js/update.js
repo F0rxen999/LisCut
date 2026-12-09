@@ -49,4 +49,6 @@
     L.note('LisCut zaktualizowany do ' + d.to + '.', { more: n.slice(0, 4).map(function (x) { return { raw: String(x).slice(0, 160) }; }).concat(d.restart ? ['Uruchom ponownie Premiere, żeby dokończyć.'] : []), acts: [['Co nowego', function () { B.openUrl(U.PAGE + '/blob/main/ZMIANY.md'); }]] });
   }
   setTimeout(function () { go('start'); }, 2500);
+  // panel potrafi być otwarty cały dzień, więc sprawdzamy też w trakcie. GitHub przez kilka minut po wydaniu podaje stary plik
+  setInterval(function () { if (set.update && !ready && !run && !(set.updFail && set.updFail.n >= 3)) go('start'); }, 20 * 60000);
 })();

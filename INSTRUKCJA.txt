@@ -1,4 +1,4 @@
-﻿LISCUT 1.3 (dawniej LisekCut)
+﻿LISCUT 1.3.1 (dawniej LisekCut)
 Panel do Premiere Pro 2022 i nowszych
 
 INSTALACJA I AKTUALIZACJA (Windows)
@@ -18,6 +18,7 @@ Nad gotowym wynikiem jest "Analizuj ponownie": wybierasz zakres, ścieżkę i j�
 NAPISY
 1. Wybierz: krótki film, długi film albo swój preset.
 2. Ustaw In i Out, zaznacz klipy albo wybierz całą sekwencję i kliknij "Zrób napisy".
+   Rodzaj filmu zmienisz też później, przełącznikiem nad edytorem. Tekst zostaje, a wygląd każdego rodzaju panel pamięta osobno.
 3. Tekst: popraw słowa. Enter dzieli napis w miejscu kursora, Backspace na początku łączy z poprzednim. "Opcje tekstu" chowają interpunkcję, cenzurę i "Zamień wszędzie", które poprawia powtarzający się błąd.
    Kliknij słowo obok "Wyróżnij", żeby miało inny kolor.
    "Cenzura przekleństw" zasłania je w tekście, np. k***a. Pole w edycji pokazuje pełne słowo, a przy "Ocenzuruj" zasłonisz lub odsłonisz dowolne.
@@ -61,7 +62,7 @@ Transkrypcja może liczyć się na karcie NVIDIA, AMD albo Intel Arc. Panel sam 
 W ustawieniach przycisk "Sprawdź kartę" pokazuje, czy karta naprawdę liczy. Usuwanie muzyki też używa karty, a sprawdza ją przy pierwszym użyciu. Przy problemie "Pokaż dziennik" otwiera szczegóły.
 
 AKTUALIZACJE
-Przy włączeniu panel sprawdza na GitHubie, czy jest nowsza wersja, i sam się aktualizuje. Ustawienia i analizy zostają.
+Przy włączeniu i potem co 20 minut panel sprawdza na GitHubie, czy jest nowsza wersja, i sam się aktualizuje. Ustawienia i analizy zostają.
 Wyłączysz to w ustawieniach, w zakładce Panel. Tam też sprawdzisz wersję ręcznie.
 
 DOBRZE WIEDZIEĆ

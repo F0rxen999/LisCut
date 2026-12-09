@@ -540,7 +540,7 @@ async function transcribe(pcm, set, j, onProgress, onCard) {
   const f = { local, eleven, groq }[set.engine];
   const r = await f(pcm, set, j, onProgress || (() => {}), onCard);
   const end = pcm.length / A.RATE;
-  r.words = C.audible(r.words.filter(w => w.start < end && w.end > w.start), pcm, A.RATE);
+  r.words = C.audible(C.ghosts(r.words).filter(w => w.start < end && w.end > w.start), pcm, A.RATE);
   C.refine(r.words, pcm, A.RATE);
   return r;
 }
